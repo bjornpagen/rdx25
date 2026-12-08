@@ -1,7 +1,7 @@
 import type { GmailRoute, OidcTokenBinding } from "@rdx25/adapters/gmail"
 import { SecUserAgent } from "@rdx25/adapters/sec"
 import type { LedgerConnection } from "@rdx25/ledger/ledger"
-import { Config, Effect, Schema } from "effect"
+import { Config, Effect } from "effect"
 
 /** What the owner's commands on a machine read: the ledger, over the cluster's socket or a forward of it. */
 export type OwnerEnvironment = Readonly<{ ledger: LedgerConnection }>
@@ -9,14 +9,11 @@ export type OwnerEnvironment = Readonly<{ ledger: LedgerConnection }>
 /** What a Worker reads: the ledger through cloudflare-gate's door under its gate secret, and its way out for email. */
 export type WorkerEnvironment = Readonly<{ ledger: LedgerConnection; gmail: GmailRoute }>
 
-/** The Worker's `GOOGLE_OIDC` (`oidc_tokens`) binding is absent or malformed in the runtime bindings object. */
-class OidcBindingMissing extends Schema.TaggedError<
-	OidcBindingMissing,
-	{ readonly brand: unique symbol }
->()("OidcBindingMissing", { message: Schema.String }) {}
-
-/** Extracts the Cloudflare `oidc_tokens` binding (`GOOGLE_OIDC`) from the Worker's raw runtime bindings. */
-const oidcBindingOf = Effect.fn("rdx25.bot.env.oidcBinding")(function* (bindings: unknown) {
+/**
+ * The Cloudflare `oidc_tokens` binding (`GOOGLE_OIDC`) from the Worker's raw runtime bindings. Without it the Worker still
+ * runs and trades, and every email fails at the token binding's step, since an empty token is no token.
+ */
+const oidcBindingOf = (bindings: unknown): OidcTokenBinding => {
 	const candidate =
 		typeof bindings === "object" && bindings !== null && "GOOGLE_OIDC" in bindings
 			? bindings.GOOGLE_OIDC
@@ -27,16 +24,15 @@ const oidcBindingOf = Effect.fn("rdx25.bot.env.oidcBinding")(function* (bindings
 		!("getToken" in candidate) ||
 		typeof candidate.getToken !== "function"
 	) {
-		return yield* OidcBindingMissing.make({
-			message: "missing Cloudflare oidc_tokens binding GOOGLE_OIDC"
-		})
+		const absent: OidcTokenBinding = { getToken: () => Promise.resolve("") }
+		return absent
 	}
 	const getToken = candidate.getToken
 	const oidc: OidcTokenBinding = {
 		getToken: () => Promise.resolve(getToken.call(candidate))
 	}
 	return oidc
-})
+}
 
 /** The ledger's database: rdx25, on every cluster that holds it. */
 const database = Config.String("RDX25_LEDGER_DATABASE").pipe(Config.withDefault("rdx25"))
@@ -68,7 +64,7 @@ export const ownerEnvironment = Effect.gen(function* () {
  */
 export const workerEnvironment = Effect.fn("rdx25.bot.env.worker")(function* (bindings: unknown) {
 	const gate = yield* Config.Redacted("RDX25_GATE_SECRET")
-	const oidc = yield* oidcBindingOf(bindings)
+	const oidc = oidcBindingOf(bindings)
 	const found: WorkerEnvironment = {
 		ledger: {
 			via: {
