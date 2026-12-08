@@ -33,7 +33,7 @@ const decides = (instant: DateTime.DateTime): boolean => {
  */
 const servicesOf = (bindings: unknown) =>
 	Layer.unwrap(
-		Effect.map(workerEnvironment, (env) =>
+		Effect.map(workerEnvironment(bindings), (env) =>
 			Layer.mergeAll(grantStoreLive, gmailLayer(env.gmail), SolverLive).pipe(
 				Layer.provideMerge(ledgerStoreLive(env.ledger)),
 				Layer.provideMerge(FetchHttpClient.layer)

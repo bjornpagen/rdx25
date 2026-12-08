@@ -19,7 +19,7 @@ type ScheduledController = Readonly<{ noRetry: () => void }>
 const servicesOf = (bindings: unknown) =>
 	Layer.unwrap(
 		Effect.gen(function* () {
-			const env = yield* workerEnvironment
+			const env = yield* workerEnvironment(bindings)
 			const userAgent = yield* secUserAgent
 			return Layer.mergeAll(
 				secLive({ userAgent }),

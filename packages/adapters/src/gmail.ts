@@ -1,18 +1,20 @@
 import { type Json, jsonTextOf } from "@rdx25/json"
 import { regex } from "arkregex"
-import { Array as Arr, Clock, Effect, Redacted, Random, Schema } from "effect"
+import { Array as Arr, Clock, Effect, Random, Schema } from "effect"
 import { Base64, Base64Url } from "effect/encoding"
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http"
 
+/** A Cloudflare Workers `oidc_tokens` binding: mints a short-lived JWT for one configured audience. */
+export type OidcTokenBinding = Readonly<{ getToken: () => Promise<string> }>
+
 /**
- * How a Worker's email reaches Gmail, keyless. cloudflare-gate's identity door (`issuer`) answers the Worker's gate
- * secret with google-issuer's token for the Worker's app; Google's token service exchanges it at the workload identity
- * provider (`provider`, the audience) for a federated token; the mail service account (`account`) signs a domain-wide
+ * How a Worker's email reaches Gmail, keyless. The Worker's Cloudflare `oidc_tokens` binding (`oidc`) mints a
+ * short-lived JWT for this Worker's identity; Google's token service exchanges it at the workload identity provider
+ * (`provider`, the audience) for a federated token; the mail service account (`account`) signs a domain-wide
  * delegation for the sender, and Gmail sends as it. No Google key, refresh token or password exists.
  */
 export type GmailRoute = Readonly<{
-	gate: Redacted.Redacted
-	issuer: string
+	oidc: OidcTokenBinding
 	provider: string
 	account: string
 }>
@@ -117,10 +119,11 @@ const mimeOf = (from: Address, to: ReadonlyArray<Address>, message: Message, bou
 	)
 
 /**
- * Sends one email as `from` to `to` through Gmail's API, keyless: the identity door's token for the Worker's app,
- * exchanged at Google's token service for a federated token; the mail service account's signature, through
- * iamcredentials, of a jwt-bearer assertion acting as the sender with gmail.send alone; Google's OAuth endpoint's access
- * token for it; and Gmail's raw send. Every failure names its step and Google's answer, never a token.
+ * Sends one email as `from` to `to` through Gmail's API, keyless: the Worker's Cloudflare `oidc_tokens` binding
+ * mints a short-lived JWT for this Worker's identity, exchanged directly at Google's token service for a federated
+ * token; the mail service account's signature, through iamcredentials, of a jwt-bearer assertion acting as the sender
+ * with gmail.send alone; Google's OAuth endpoint's access token for it; and Gmail's raw send. Every failure names its
+ * step and the error, never a token.
  */
 export const sendGmail = Effect.fn("rdx25.adapters.gmail.send")(function* (
 	route: GmailRoute,
@@ -143,18 +146,22 @@ export const sendGmail = Effect.fn("rdx25.adapters.gmail.send")(function* (
 		Effect.map(jsonTextOf(body), (text) =>
 			HttpClientRequest.post(url).pipe(HttpClientRequest.bodyText(text, "application/json"))
 		)
-	const issued = yield* ok
-		.execute(
-			HttpClientRequest.get(route.issuer).pipe(
-				HttpClientRequest.bearerToken(Redacted.value(route.gate))
+	const issued = yield* Effect.tryPromise({
+		try: () => route.oidc.getToken(),
+		catch: (cause) =>
+			GmailFailed.make({
+				step: "the OIDC token binding",
+				message: String(cause)
+			})
+	}).pipe(
+		Effect.flatMap((token) =>
+			Schema.decodeEffect(Schema.NonEmptyString)(token).pipe(
+				Effect.mapError((cause) =>
+					GmailFailed.make({ step: "the OIDC token binding", message: cause.message })
+				)
 			)
 		)
-		.pipe(
-			Effect.flatMap((response) => response.text),
-			Effect.mapError((cause) =>
-				GmailFailed.make({ step: "the identity door", message: cause.message })
-			)
-		)
+	)
 	const exchange = yield* posted("https://sts.googleapis.com/v1/token", {
 		grantType: "urn:ietf:params:oauth:grant-type:token-exchange",
 		audience: route.provider,

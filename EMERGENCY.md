@@ -18,14 +18,14 @@ leaves the account holding its current positions and nothing else happens.
 
 ## Topology
 
-| component     | role                                                                                                                                 |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| brokerage     | Dedicated taxable Robinhood account (orders placed there only; reads span all accounts of the login for wash-sale guards)            |
-| Workers       | `rdx25-tick` (`30 19,20 * * 1-5` UTC; runs tick + digest at 15:30 ET) and `rdx25-refresh` (`0 11 * * 1-5` UTC; SEC filings refresh)  |
-| ledger        | PostgreSQL 19 database `rdx25` (four grizzle schemas: `config`, `sec`, `account`, `desk`)                                            |
-| database gate | WebSocket proxy terminating Worker requests under `RDX25_GATE_SECRET` (`rdx25-tick` → `desk__bot`, `rdx25-refresh` → `sec__refresh`) |
-| mail          | Gmail API via workload identity federation (`GOOGLE_WIF_PROVIDER`, `GOOGLE_MAIL_ACCOUNT`, `RDX25_ISSUER_URL`)                        |
-| secrets       | Worker secret bindings (`RDX25_GATE_SECRET`, `RDX25_GRANT_KEY`); Robinhood OAuth grant sealed with AES-256-GCM inside the ledger     |
+| component     | role                                                                                                                                          |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| brokerage     | Dedicated taxable Robinhood account (orders placed there only; reads span all accounts of the login for wash-sale guards)                     |
+| Workers       | `rdx25-tick` (`30 19,20 * * 1-5` UTC; runs tick + digest at 15:30 ET) and `rdx25-refresh` (`0 11 * * 1-5` UTC; SEC filings refresh)           |
+| ledger        | PostgreSQL 19 database `rdx25` (four grizzle schemas: `config`, `sec`, `account`, `desk`)                                                     |
+| database gate | WebSocket proxy terminating Worker requests under `RDX25_GATE_SECRET` (`rdx25-tick` → `desk__bot`, `rdx25-refresh` → `sec__refresh`)          |
+| mail          | Gmail API via Cloudflare `oidc_tokens` (`GOOGLE_OIDC`) and Google workload identity federation (`GOOGLE_WIF_PROVIDER`, `GOOGLE_MAIL_ACCOUNT`) |
+| secrets       | Worker secret bindings (`RDX25_GATE_SECRET`, `RDX25_GRANT_KEY`); Robinhood OAuth grant sealed with AES-256-GCM inside the ledger              |
 
 ## Operator commands over a forwarded socket
 
@@ -51,7 +51,7 @@ rdx25 runs no backup job of its own; PostgreSQL backups are owned by the cluster
 authoritative positions and lots.
 
 1. **Lost Workers:** redeploy the Cloudflare Workers with the required bindings (`RDX25_GATE_SECRET`, `RDX25_GRANT_KEY`,
-   `RDX25_LEDGER_URL`, `RDX25_ISSUER_URL`, `RDX25_RUN_URL`, `GOOGLE_WIF_PROVIDER`, `GOOGLE_MAIL_ACCOUNT`, and
+   `RDX25_LEDGER_URL`, `RDX25_RUN_URL`, `GOOGLE_OIDC`, `GOOGLE_WIF_PROVIDER`, `GOOGLE_MAIL_ACCOUNT`, and
    `SEC_USER_AGENT` for refresh).
 2. **Lost ledger:** migrate an empty `rdx25` database (`pnpm --filter @rdx25/ledger migrate`), restore configuration and
    facts (`owner.ts set …`, `owner.ts fact …`), re-authorize (`node packages/bot/src/auth.ts`), and run `adopt.ts` to
