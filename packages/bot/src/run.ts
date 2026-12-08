@@ -41,15 +41,20 @@ const admits = (request: Request) =>
 		return presented.reduce((differ, byte, at) => differ | (byte ^ (expected[at] ?? 0)), 0) === 0
 	})
 
+/** An admitted run's answer: the job, 204 when it ends and 500 when it fails, having logged its whole cause. */
+export const ran = <E, R>(job: Effect.Effect<void, E, R>) =>
+	Effect.exit(job.pipe(Effect.tapCause((cause) => Effect.logError("the run failed", cause)))).pipe(
+		Effect.map((ended) => new Response(null, { status: Exit.isSuccess(ended) ? 204 : 500 }))
+	)
+
 /**
  * The answer to the run's request: 404 to anything but a POST under the gate secret, which reaches no service; otherwise
- * the job, 204 when it ends and 500 when it fails, having logged its cause.
+ * the run's.
  */
 export const answer = <E, R>(request: Request, job: Effect.Effect<void, E, R>) =>
 	Effect.gen(function* () {
 		if (request.method !== "POST" || !(yield* admits(request))) {
 			return new Response(null, { status: 404 })
 		}
-		const ran = yield* Effect.exit(job)
-		return new Response(null, { status: Exit.isSuccess(ran) ? 204 : 500 })
+		return yield* ran(job)
 	})
