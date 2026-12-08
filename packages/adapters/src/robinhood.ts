@@ -169,8 +169,8 @@ const AccountsAnswer = Schema.Struct({
  * What the account is worth and holds in cash. `total` is its whole value, holdings at their last trade and cash, to the
  * micro-dollar every dollar of the bot and the ledger keeps: the broker sums fractional shares times prices and writes
  * the sum at every place its products leave, past the sixth once the account holds a fraction. `settled` is the
- * unleveraged buying power, the broker's own order-gating figure without margin: settled cash on a cash account, never unsettled proceeds or a pending deposit's early access, which the
- * broker's `cash` includes. Negative when the account is in deficit.
+ * unleveraged buying power, the broker's own order-gating figure without margin: what an order may spend now, which on
+ * an account with instant settlement counts a deposit still in flight. Negative when the account is in deficit.
  */
 export type Portfolio = Readonly<{ total: BigDecimal.BigDecimal; settled: BigDecimal.BigDecimal }>
 
