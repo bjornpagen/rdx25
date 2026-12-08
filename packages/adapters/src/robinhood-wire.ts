@@ -53,8 +53,14 @@ const sixPlaces = placesText(6)
 /** Buying power as the live server writes it: four places. */
 const fourPlaces = placesText(4)
 
-/** Account values and dollar amounts as the live server writes them: two places. */
+/** Dollar amounts and an account's cash as the live server writes them: two places. */
 const twoPlaces = placesText(2)
+
+/**
+ * An account's total as the live server writes it: its holdings' fractional shares times their prices and its cash, summed
+ * at every place the products leave.
+ */
+const everyPlace = (value: BigDecimal.BigDecimal): string => decimalText(value.scale)(value)
 
 /** An instant as the live server writes it: ISO text in UTC. */
 const instantText = (instant: DateTime.Utc): string => DateTime.formatIso(instant)
@@ -89,7 +95,7 @@ export const portfolioWire = (
 		settled: BigDecimal.BigDecimal
 	}>
 ): Json => ({
-	total_value: twoPlaces(BigDecimal.sum(portfolio.equity, portfolio.cash)),
+	total_value: everyPlace(BigDecimal.sum(portfolio.equity, portfolio.cash)),
 	equity_value: twoPlaces(portfolio.equity),
 	options_value: "0",
 	futures_value: "0",

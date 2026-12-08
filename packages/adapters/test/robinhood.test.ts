@@ -11,11 +11,11 @@
 import { assert } from "@bjornpagen/testing/assert"
 import { agree, exact } from "@bjornpagen/testing/oracle"
 import { property } from "@bjornpagen/testing/property"
-import { dayOf, ZERO } from "@rdx25/core/model"
+import { DOLLAR_SCALE, dayOf, ZERO } from "@rdx25/core/model"
 import { decimalText } from "@rdx25/json"
 import { Array as Arr, BigDecimal, Effect, Exit, Option, Schema } from "effect"
 import { answerOf } from "#oauth.ts"
-import { answerOf as written, conformance } from "#robinhood-wire.ts"
+import { answerOf as written, conformance, portfolioWire } from "#robinhood-wire.ts"
 import { botTagOfRef, OrderTag, robinhoodOf, tagOf } from "#robinhood.ts"
 import { SINCE } from "#test/boundary.fixtures.ts"
 import {
@@ -31,6 +31,7 @@ import {
 	pageOf,
 	pagesGen,
 	placeAnswerOf,
+	portfolioGen,
 	pricesOf,
 	RECORDED,
 	RECORDED_ALERT,
@@ -564,6 +565,51 @@ export const closesReadOfTheirDay = property.explore(closeGen, {
 			original: "\t\tinterpolated: Schema.optionalKey(Schema.Literal(false))",
 			replacement: "\t\tinterpolated: Schema.optionalKey(Schema.Boolean)",
 			why: "A close carried forward from an earlier session is read as the close of the day it is dated."
+		}
+	]
+})
+
+export const totalReadToTheMicroDollar = property.explore(portfolioGen, {
+	needs: {},
+	situations: ["cash alone", "fractional holdings"],
+	check: (_resources, c) => (drawn) =>
+		Effect.gen(function* () {
+			c.note(drawn.holdings.length === 0 ? "cash alone" : "fractional holdings")
+			const equity = BigDecimal.sumAll(
+				Arr.map(drawn.holdings, (holding) => BigDecimal.multiply(holding.shares, holding.price))
+			)
+			const portfolio = yield* robinhoodOf(
+				scriptedPort(
+					[written(portfolioWire({ equity, cash: drawn.cash, settled: drawn.cash }))],
+					[]
+				)
+			).portfolio("500000000")
+			yield* agree(
+				[
+					[
+						"the broker's total to the micro-dollar",
+						BigDecimal.round(BigDecimal.sum(equity, drawn.cash), {
+							scale: DOLLAR_SCALE,
+							mode: "half-even"
+						})
+					],
+					["the total read", portfolio.total]
+				],
+				exact
+			)
+		}),
+	oracle: {
+		kind: "specification",
+		name: "get_portfolio's total_value, the broker's sum of fractional shares times prices, against the ledger's dollars: numeric(18, 6)"
+	},
+	kept: [],
+	kills: [
+		{
+			file: "packages/adapters/src/robinhood.ts",
+			original:
+				'\t\t\t\ttotal: BigDecimal.round(answer.data.total_value, {\n\t\t\t\t\tscale: DOLLAR_SCALE,\n\t\t\t\t\tmode: "half-even"\n\t\t\t\t}),',
+			replacement: "\t\t\t\ttotal: answer.data.total_value,",
+			why: "An account holding fractional shares is valued past the micro-dollar, the ledger refuses the day's decision, and the tick sends no order."
 		}
 	]
 })

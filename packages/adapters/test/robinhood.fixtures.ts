@@ -1,4 +1,4 @@
-import { boolean, element, type Gen, int } from "@bjornpagen/testing/gen"
+import { array, boolean, element, type Gen, int } from "@bjornpagen/testing/gen"
 import { Cik, type Day, dayOf, type Issuer, isoOf, issuerOfCik, ZERO } from "@rdx25/core/model"
 import { decimalText, type Json, jsonTextOf } from "@rdx25/json"
 import { Array as Arr, BigDecimal, DateTime, Effect, Option, String as Str } from "effect"
@@ -382,6 +382,30 @@ export const pricesOf = (
 	bid: BigDecimal.BigDecimal,
 	ask: BigDecimal.BigDecimal
 ): ReadonlyArray<BigDecimal.BigDecimal> => Arr.filter([bid, ask], BigDecimal.isPositive)
+
+/**
+ * An account as the live server values it: up to six holdings, each fractional shares to the millionth at a price to
+ * the cent, and cash to the cent.
+ */
+export const portfolioGen: Gen<
+	Readonly<{
+		holdings: ReadonlyArray<
+			Readonly<{ shares: BigDecimal.BigDecimal; price: BigDecimal.BigDecimal }>
+		>
+		cash: BigDecimal.BigDecimal
+	}>
+> = (source) => ({
+	holdings: source.draw(
+		array(
+			(holding) => ({
+				shares: unitsOf(holding.draw(int(1, 99_999_999)), 6),
+				price: unitsOf(holding.draw(int(1, 9_999_999)), 2)
+			}),
+			{ min: 0, max: 6 }
+		)
+	),
+	cash: unitsOf(source.draw(int(0, 99_999_999)), 2)
+})
 
 /**
  * One quote of the recorded answer with the close paired with it drawn: its day and price, interpolated from an
