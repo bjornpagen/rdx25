@@ -1,6 +1,6 @@
 import { type Json, jsonTextOf } from "@rdx25/json"
 import { regex } from "arkregex"
-import { Array as Arr, Clock, Effect, Random, Schema } from "effect"
+import { Array as Arr, Clock, Effect, Option, Random, Schema } from "effect"
 import { Base64, Base64Url } from "effect/encoding"
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http"
 
@@ -11,10 +11,11 @@ export type OidcTokenBinding = Readonly<{ getToken: () => Promise<string> }>
  * How a Worker's email reaches Gmail, keyless. The Worker's Cloudflare `oidc_tokens` binding (`oidc`) mints a
  * short-lived JWT for this Worker's identity; Google's token service exchanges it at the workload identity provider
  * (`provider`, the audience) for a federated token; the mail service account (`account`) signs a domain-wide
- * delegation for the sender, and Gmail sends as it. No Google key, refresh token or password exists.
+ * delegation for the sender, and Gmail sends as it. No Google key, refresh token or password exists. A Worker Cloudflare
+ * gives no binding has none, and every email it sends fails at the binding's step.
  */
 export type GmailRoute = Readonly<{
-	oidc: OidcTokenBinding
+	oidc: Option.Option<OidcTokenBinding>
 	provider: string
 	account: string
 }>
@@ -146,8 +147,16 @@ export const sendGmail = Effect.fn("rdx25.adapters.gmail.send")(function* (
 		Effect.map(jsonTextOf(body), (text) =>
 			HttpClientRequest.post(url).pipe(HttpClientRequest.bodyText(text, "application/json"))
 		)
+	const binding = yield* Effect.fromOption(route.oidc).pipe(
+		Effect.mapError(() =>
+			GmailFailed.make({
+				step: "the OIDC token binding",
+				message: "the Worker has no oidc_tokens binding"
+			})
+		)
+	)
 	const issued = yield* Effect.tryPromise({
-		try: () => route.oidc.getToken(),
+		try: () => binding.getToken(),
 		catch: (cause) =>
 			GmailFailed.make({
 				step: "the OIDC token binding",

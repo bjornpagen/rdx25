@@ -1,7 +1,7 @@
 import type { GmailRoute, OidcTokenBinding } from "@rdx25/adapters/gmail"
 import { SecUserAgent } from "@rdx25/adapters/sec"
 import type { LedgerConnection } from "@rdx25/ledger/ledger"
-import { Config, Effect } from "effect"
+import { Config, Effect, Option } from "effect"
 
 /** What the owner's commands on a machine read: the ledger, over the cluster's socket or a forward of it. */
 export type OwnerEnvironment = Readonly<{ ledger: LedgerConnection }>
@@ -10,10 +10,10 @@ export type OwnerEnvironment = Readonly<{ ledger: LedgerConnection }>
 export type WorkerEnvironment = Readonly<{ ledger: LedgerConnection; gmail: GmailRoute }>
 
 /**
- * The Cloudflare `oidc_tokens` binding (`GOOGLE_OIDC`) from the Worker's raw runtime bindings. Without it the Worker still
- * runs and trades, and every email fails at the token binding's step, since an empty token is no token.
+ * The Cloudflare `oidc_tokens` binding (`GOOGLE_OIDC`) from the Worker's raw runtime bindings, absent while Cloudflare
+ * gives the account none: the Worker still runs and trades, and only its email fails.
  */
-const oidcBindingOf = (bindings: unknown): OidcTokenBinding => {
+const oidcBindingOf = (bindings: unknown): Option.Option<OidcTokenBinding> => {
 	const candidate =
 		typeof bindings === "object" && bindings !== null && "GOOGLE_OIDC" in bindings
 			? bindings.GOOGLE_OIDC
@@ -24,14 +24,13 @@ const oidcBindingOf = (bindings: unknown): OidcTokenBinding => {
 		!("getToken" in candidate) ||
 		typeof candidate.getToken !== "function"
 	) {
-		const absent: OidcTokenBinding = { getToken: () => Promise.resolve("") }
-		return absent
+		return Option.none()
 	}
 	const getToken = candidate.getToken
 	const oidc: OidcTokenBinding = {
 		getToken: () => Promise.resolve(getToken.call(candidate))
 	}
-	return oidc
+	return Option.some(oidc)
 }
 
 /** The ledger's database: rdx25, on every cluster that holds it. */

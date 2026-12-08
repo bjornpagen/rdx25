@@ -15,6 +15,7 @@ export const gmailUsesCloudflareOidc = property.explore(outcomeGen, {
 	needs: {},
 	situations: [
 		"sent through Cloudflare oidc_tokens and Google STS",
+		"a Worker without the binding fails typed before STS",
 		"empty OIDC token refused before STS",
 		"OIDC binding rejection fails typed before STS",
 		"STS refusal fails typed"
@@ -45,6 +46,14 @@ export const gmailUsesCloudflareOidc = property.explore(outcomeGen, {
 						],
 						"requests go straight to Google STS, IAM Credentials, OAuth2 and Gmail"
 					)
+					return
+				case "oidc-unbound":
+					c.note("a Worker without the binding fails typed before STS")
+					assert.ok(
+						Option.exists(failure, Schema.is(GmailFailed)),
+						"a Worker without the binding fails as GmailFailed"
+					)
+					assert.deepEqual(visited, [], "no HTTP call happens without the binding")
 					return
 				case "oidc-empty":
 					c.note("empty OIDC token refused before STS")

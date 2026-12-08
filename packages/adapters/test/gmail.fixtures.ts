@@ -1,11 +1,11 @@
 import { element, type Gen } from "@bjornpagen/testing/gen"
 import { type Json, jsonTextOf } from "@rdx25/json"
-import { Effect, Ref } from "effect"
+import { Effect, Option, Ref } from "effect"
 import { HttpClient, HttpClientResponse } from "effect/http"
 import type { GmailRoute } from "#gmail.ts"
 
 /** Outcomes exercised against the Cloudflare `oidc_tokens` → Google WIF → Gmail chain. */
-const OUTCOMES = ["ok", "oidc-empty", "oidc-throws", "sts-error"] as const
+const OUTCOMES = ["ok", "oidc-unbound", "oidc-empty", "oidc-throws", "sts-error"] as const
 
 /** One outcome drawn for the keyless Gmail send property. */
 type Outcome = (typeof OUTCOMES)[number]
@@ -62,12 +62,15 @@ export const googleClient = (
 
 /** A GmailRoute backed by a test `OidcTokenBinding` behaving according to `outcome`. */
 export const routeOf = (outcome: Outcome): GmailRoute => ({
-	oidc: {
-		getToken: () =>
-			outcome === "oidc-throws"
-				? Promise.reject(new Error("oidc binding unavailable"))
-				: Promise.resolve(outcome === "oidc-empty" ? "" : "cf.oidc.jwt")
-	},
+	oidc:
+		outcome === "oidc-unbound"
+			? Option.none()
+			: Option.some({
+					getToken: () =>
+						outcome === "oidc-throws"
+							? Promise.reject(new Error("oidc binding unavailable"))
+							: Promise.resolve(outcome === "oidc-empty" ? "" : "cf.oidc.jwt")
+				}),
 	provider: PROVIDER,
 	account: ACCOUNT
 })
