@@ -1,0 +1,10 @@
+{
+	"$schema": "https://turbo.build/schema.json",
+	"extends": ["//"],
+	"tasks": {
+		"test": {
+			"description": "The decision's properties run against the real solver, which loads its WebAssembly build, so that builds first.",
+			"dependsOn": ["@rdx25/qp#build"]
+		}
+	}
+}

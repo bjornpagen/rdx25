@@ -1,0 +1,11 @@
+{
+	"$schema": "https://turbo.build/schema.json",
+	"extends": ["//"],
+	"tasks": {
+		"build": {
+			"description": "The solver: cargo builds the clarabel crate in release for wasm32-wasip1, copied beside the package as qp.wasm.",
+			"inputs": ["crate/src/**", "crate/Cargo.toml", "crate/Cargo.lock", "rust-toolchain.toml"],
+			"outputs": ["qp.wasm"]
+		}
+	}
+}

@@ -1,0 +1,111 @@
+{
+	"data": {
+		"results": [
+			{
+				"symbol": "AAPL",
+				"quote": {
+					"symbol": "AAPL",
+					"last_trade_price": "351.040000",
+					"venue_last_trade_time": "2026-12-02T20:59:59.990481265Z",
+					"last_non_reg_trade_price": "351.260000",
+					"venue_last_non_reg_trade_time": "2026-12-03T02:32:40.05252788Z",
+					"adjusted_previous_close": "350.950000",
+					"previous_close": "350.950000",
+					"previous_close_date": "2026-12-02",
+					"bid_price": "351.210000",
+					"venue_bid_time": "2026-12-03T02:35:26.080824265Z",
+					"ask_price": "351.250000",
+					"venue_ask_time": "2026-12-03T02:35:26.080824265Z",
+					"has_traded": true,
+					"state": "active"
+				},
+				"close": {
+					"symbol": "AAPL",
+					"date": "2026-12-02",
+					"price": "350.95",
+					"interpolated": false,
+					"source": "sip-list-exchange-close"
+				}
+			},
+			{
+				"symbol": "PANW",
+				"quote": {
+					"symbol": "PANW",
+					"last_trade_price": "404.590000",
+					"venue_last_trade_time": "2026-12-02T20:59:59.90726927Z",
+					"last_non_reg_trade_price": "409.060000",
+					"venue_last_non_reg_trade_time": "2026-12-03T02:35:17.413899656Z",
+					"adjusted_previous_close": "404.580000",
+					"previous_close": "404.580000",
+					"previous_close_date": "2026-12-02",
+					"bid_price": "409.060000",
+					"venue_bid_time": "2026-12-03T02:35:21.406826604Z",
+					"ask_price": "409.840000",
+					"venue_ask_time": "2026-12-03T02:35:21.406826604Z",
+					"has_traded": true,
+					"state": "active"
+				},
+				"close": {
+					"symbol": "PANW",
+					"date": "2026-12-02",
+					"price": "404.58",
+					"interpolated": false,
+					"source": "sip-list-exchange-close"
+				}
+			},
+			{
+				"symbol": "SPCX",
+				"quote": {
+					"symbol": "SPCX",
+					"last_trade_price": "139.880000",
+					"venue_last_trade_time": "2026-12-02T20:59:59.911342658Z",
+					"last_non_reg_trade_price": "140.050000",
+					"venue_last_non_reg_trade_time": "2026-12-03T02:35:27.13918971Z",
+					"adjusted_previous_close": "139.870000",
+					"previous_close": "139.870000",
+					"previous_close_date": "2026-12-02",
+					"bid_price": "140.040000",
+					"venue_bid_time": "2026-12-03T02:35:26.782043126Z",
+					"ask_price": "140.050000",
+					"venue_ask_time": "2026-12-03T02:35:26.782043126Z",
+					"has_traded": true,
+					"state": "active"
+				},
+				"close": {
+					"symbol": "SPCX",
+					"date": "2026-12-02",
+					"price": "139.87",
+					"interpolated": false,
+					"source": "sip-list-exchange-close"
+				}
+			},
+			{
+				"symbol": "ANT",
+				"quote": {
+					"symbol": "ANT",
+					"last_trade_price": "111.900000",
+					"venue_last_trade_time": "2026-12-02T20:59:59.950893064Z",
+					"last_non_reg_trade_price": "111.880000",
+					"venue_last_non_reg_trade_time": "2026-12-03T02:35:24.343Z",
+					"adjusted_previous_close": "111.780000",
+					"previous_close": "111.780000",
+					"previous_close_date": "2026-12-02",
+					"bid_price": "111.910000",
+					"venue_bid_time": "2026-12-03T02:35:27.270049464Z",
+					"ask_price": "111.940000",
+					"venue_ask_time": "2026-12-03T02:35:27.270049464Z",
+					"has_traded": true,
+					"state": "active"
+				},
+				"close": {
+					"symbol": "ANT",
+					"date": "2026-12-02",
+					"price": "111.78",
+					"interpolated": false,
+					"source": "sip-list-exchange-close"
+				}
+			}
+		]
+	},
+	"guide": "Each entry in results pairs the live quote with the official prior-session close for the same symbol. Current price: pick whichever of quote.last_trade_price / quote.last_non_reg_trade_price has the more recent timestamp, then verify that timestamp is recent before calling it \"current\" — otherwise phrase as \"as of <time>\". Daily change uses quote.adjusted_previous_close. \"Yesterday's close\" uses results[].close.price (official settled close); when a result is missing close — either closes_error is set tool-wide, or this symbol had no close in an otherwise-successful batch — fall back to quote.previous_close and tell the user the official close lookup is unavailable. Drop bid/ask when zero. Surface has_traded=false or any non-'active' state before quoting a price."
+}

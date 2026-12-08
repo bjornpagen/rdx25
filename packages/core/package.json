@@ -1,0 +1,40 @@
+{
+	"name": "@rdx25/core",
+	"private": true,
+	"description": "The strategy's math, pure: the index rule, Ledoit\u2013Wolf, the daily decision assembled in Clarabel's standard form and its post-processing, the lot fold with wash sales and schedule D, the execution audit, and the universe the screen ranks from SEC's facts as filed. Plain data in, plain data out; no service, IO, clock or randomness.",
+	"type": "module",
+	"sideEffects": false,
+	"imports": {
+		"#test/*": "./test/*",
+		"#*": "./src/*"
+	},
+	"exports": {
+		"./model": "./src/model.ts",
+		"./rules": "./src/rules.ts",
+		"./covariance": "./src/covariance.ts",
+		"./decide": "./src/decide.ts",
+		"./tax": "./src/tax.ts",
+		"./execution": "./src/execution.ts",
+		"./policy": "./src/policy.ts",
+		"./test/scenarios": "./test/scenarios.fixtures.ts",
+		"./kkt": "./src/kkt.ts",
+		"./universe": "./src/universe.ts"
+	},
+	"scripts": {
+		"typecheck": "toolchain-typecheck",
+		"oxlint": "toolchain-oxlint",
+		"load": "toolchain-test load",
+		"test": "toolchain-test run",
+		"mutate": "toolchain-test mutate"
+	},
+	"dependencies": {
+		"arkregex": "catalog:",
+		"effect": "catalog:"
+	},
+	"devDependencies": {
+		"@bjornpagen/devtools": "workspace:*",
+		"@bjornpagen/testing": "workspace:*",
+		"@types/node": "catalog:",
+		"typescript": "catalog:"
+	}
+}

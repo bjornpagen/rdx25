@@ -1,0 +1,44 @@
+{
+	"name": "@rdx25/ledger",
+	"private": true,
+	"description": "The ledger: grizzle's levels (Config, Sec, Account, Desk), the logins of the owner, the refresh and the bot, their runtimes, and the migrations.",
+	"type": "module",
+	"imports": {
+		"#test/*": "./test/*",
+		"#migrations/*": "./migrations/*",
+		"#*": "./src/*"
+	},
+	"scripts": {
+		"typecheck": "toolchain-typecheck",
+		"oxlint": "toolchain-oxlint",
+		"load": "toolchain-test load",
+		"test": "toolchain-test run",
+		"mutate": "toolchain-test mutate",
+		"generate": "sh scripts/with-cluster.sh grizzle generate grizzle.config.ts",
+		"migrations": "sh scripts/with-cluster.sh grizzle check grizzle.config.ts",
+		"migrate": "sh scripts/with-cluster.sh grizzle migrate grizzle.config.ts",
+		"drift": "sh scripts/with-cluster.sh grizzle drift grizzle.config.ts"
+	},
+	"dependencies": {
+		"@bjornpagen/grizzle": "workspace:*",
+		"@rdx25/core": "workspace:*",
+		"arkregex": "catalog:",
+		"effect": "catalog:",
+		"pg": "catalog:"
+	},
+	"devDependencies": {
+		"@bjornpagen/devtools": "workspace:*",
+		"@bjornpagen/testing": "workspace:*",
+		"@types/node": "catalog:",
+		"@types/pg": "catalog:",
+		"typescript": "catalog:"
+	},
+	"exports": {
+		"./ledger": "./src/ledger.ts",
+		"./owner": "./src/owner.ts",
+		"./ingest": "./src/ingest.ts",
+		"./configuration": "./src/configuration.ts",
+		"./facts": "./src/facts.ts",
+		"./desk": "./src/desk.ts"
+	}
+}

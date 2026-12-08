@@ -1,0 +1,34 @@
+{
+	"name": "@rdx25/backtest",
+	"private": true,
+	"description": "The replay of the market history through core and qp with a simulated broker, its §11 rates, and the properties that hold the decision to its optimum and its symmetries against the real solver.",
+	"type": "module",
+	"imports": {
+		"#test/*": "./test/*",
+		"#*": "./src/*"
+	},
+	"exports": {
+		"./history": "./src/history.ts",
+		"./metrics": "./src/metrics.ts",
+		"./replay": "./src/replay.ts",
+		"./sessions": "./src/sessions.ts"
+	},
+	"scripts": {
+		"typecheck": "toolchain-typecheck",
+		"oxlint": "toolchain-oxlint",
+		"load": "toolchain-test load",
+		"test": "toolchain-test run",
+		"mutate": "toolchain-test mutate"
+	},
+	"dependencies": {
+		"@rdx25/core": "workspace:*",
+		"@rdx25/qp": "workspace:*",
+		"effect": "catalog:"
+	},
+	"devDependencies": {
+		"@bjornpagen/devtools": "workspace:*",
+		"@types/node": "catalog:",
+		"typescript": "catalog:",
+		"@bjornpagen/testing": "workspace:*"
+	}
+}

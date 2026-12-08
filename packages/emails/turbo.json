@@ -1,0 +1,19 @@
+{
+	"$schema": "https://turbo.build/schema.json",
+	"extends": ["//"],
+	"tasks": {
+		"build": {
+			"description": "The templates for Node: esbuild compiles src/templates.tsx and what it imports into dist/templates.js.",
+			"inputs": ["src/**", "build.ts", "package.json"],
+			"outputs": ["dist/**"]
+		},
+		"load": {
+			"description": "The render properties import the built templates, so the build runs first.",
+			"dependsOn": ["build"]
+		},
+		"test": {
+			"description": "The render properties import the built templates, so the build runs first.",
+			"dependsOn": ["build"]
+		}
+	}
+}

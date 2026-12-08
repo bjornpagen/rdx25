@@ -1,0 +1,21 @@
+{
+	"name": "@rdx25/json",
+	"private": true,
+	"description": "The one door for JSON text: the JSON value type and the total function from a value of that type to its text, and the streaming reader that takes only the values a selector names from a text of any size. Browser-safe.",
+	"type": "module",
+	"sideEffects": false,
+	"exports": {
+		".": "./src/json.ts",
+		"./reader": "./src/reader.ts"
+	},
+	"scripts": {
+		"typecheck": "toolchain-typecheck",
+		"oxlint": "toolchain-oxlint"
+	},
+	"dependencies": {
+		"effect": "catalog:"
+	},
+	"devDependencies": {
+		"typescript": "catalog:"
+	}
+}

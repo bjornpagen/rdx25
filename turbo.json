@@ -1,0 +1,106 @@
+{
+	"$schema": "https://turbo.build/schema.json",
+	"agentGuidance": false,
+	"concurrency": "100%",
+	"globalDependencies": ["**/*.tgz", "tsconfig.json", "oxlint.config.ts"],
+	"globalEnv": ["NODE_ENV"],
+	"globalPassThroughEnv": [
+		"NODE_OPTIONS",
+		"COREPACK_HOME",
+		"TMPDIR",
+		"HTTP_PROXY",
+		"HTTPS_PROXY",
+		"NO_PROXY",
+		"ALL_PROXY",
+		"http_proxy",
+		"https_proxy",
+		"no_proxy",
+		"all_proxy"
+	],
+	"tasks": {
+		"source": {
+			"description": "Carries each package's source hash to its dependents, so a check reruns when a package it loads changes, without waiting for that package's checks.",
+			"dependsOn": ["^source"]
+		},
+		"surface": {
+			"description": "What a dependent can read of a package: its whole source but its tests, SQL, docs and scratch, which no package imports. A package's checks wait on its dependencies' surface, not their whole source, so a commit that changes only a dependency's tests, migration SQL or docs re-checks nothing downstream. The build still waits on the whole source.",
+			"dependsOn": ["^surface"],
+			"inputs": [
+				"$TURBO_DEFAULT$",
+				"!**/*.test.ts",
+				"!**/*.test.tsx",
+				"!**/*.sql",
+				"!**/docs/**",
+				"!**/work/**"
+			]
+		},
+		"build": {
+			"dependsOn": ["^build", "^source"],
+			"outputs": ["dist/**"]
+		},
+		"typecheck": {
+			"description": "The incremental typecheck pnpm types runs after every edit: the dev tools' tsconfig base keeps each program's build info in its package's node_modules/.cache/typecheck.tsbuildinfo, so a re-check checks only what changed since. The build info is no output: a hit replays the diagnostics, and a miss reads whatever build info the directory holds, which tsrs proves against the files' hashes. `pnpm check:full` runs this same task from scratch, with --incremental false passed through, which turbo hashes, so it never replays an incremental pass. The dev tools' tsconfig bases, which the root tsconfig and every Effect-free package extend, are inputs too.",
+			"dependsOn": ["^surface"],
+			"inputs": [
+				"$TURBO_DEFAULT$",
+				"$TURBO_ROOT$/vendor/toolchain/packages/devtools/tsconfig.base.json",
+				"$TURBO_ROOT$/vendor/toolchain/packages/devtools/tsconfig.effect-free.json"
+			]
+		},
+		"oxlint": {
+			"description": "The dev tools' preset and plugin and the repository's toolchain config, which oxlint.config.ts reads, are inputs too.",
+			"dependsOn": ["^surface"],
+			"inputs": [
+				"$TURBO_DEFAULT$",
+				"$TURBO_ROOT$/toolchain.config.ts",
+				"$TURBO_ROOT$/vendor/toolchain/packages/devtools/src/**"
+			]
+		},
+		"//#typecheck": {
+			"description": "The root's own program, its tsconfig's include: oxlint.config.ts, oxlint.ast.config.ts and toolchain.config.ts, with what they import. turbo runs a root script only for a task registered as //#<name>, never for the generic task of the same name, so without this entry `pnpm types` and `pnpm check` skipped the root's files. A root task's inputs are the whole repository."
+		},
+		"//#oxlint": {
+			"description": "The root's own lint over its config files, type-aware against the root tsconfig."
+		},
+		"//#workspace-gate": {
+			"description": "The repository-wide checks: every tsconfig and package manifest against the Effect diagnostics the standard sets and toolchain.config.ts rejects, and every file name git shows. It reads the whole tree and opens no TypeScript program, so it costs about a second, and a cache would have to hash the whole tree to know it could skip it.",
+			"cache": false
+		},
+		"//#format": {},
+		"//#dead-code": {
+			"description": "fallow resolves every import, and the solver's module imports its WebAssembly build, which no commit holds, so the solver builds first.",
+			"dependsOn": ["@rdx25/qp#build"]
+		},
+		"//#architecture": {
+			"description": "fallow's cycles, boundaries and policy rules, which dead-code reports too until fallow's next major drops them from it."
+		},
+		"//#dedupe": {
+			"description": "The lockfile is already deduplicated: pnpm dedupe would change nothing. It reads the manifests, the lockfile and what they install, never source.",
+			"inputs": [
+				"**/package.json",
+				"**/*.tgz",
+				"pnpm-lock.yaml",
+				"pnpm-workspace.yaml",
+				".npmrc",
+				"patches/**",
+				"!**/node_modules/**"
+			]
+		},
+		"load": {
+			"description": "Every package's test modules loaded apart, through toolchain-test load: a module whose closure loaded before is a cached answer in toolchain-test's own load cache, keyed by its closure hash, so turbo caches nothing of it. A module loads its dependencies' built output (the solver's WebAssembly, the templates' dist/), which no commit holds, so their builds run first.",
+			"dependsOn": ["^build"],
+			"cache": false
+		},
+		"test": {
+			"description": "Every package's properties on the toolchain's runner. Each run draws fresh rotating seeds, so a test never replays from cache; the run's seed, a replay, and a fuzz run come through the environment, and the test cluster a package's database properties clone from is the one TOOLCHAIN_PG_CLUSTER names, the test cluster's own port when unset.",
+			"cache": false,
+			"passThroughEnv": [
+				"TEST_SEED",
+				"TEST_REPLAY",
+				"TEST_FUZZ",
+				"TEST_FUZZTIME",
+				"TOOLCHAIN_PG_CLUSTER"
+			]
+		}
+	}
+}

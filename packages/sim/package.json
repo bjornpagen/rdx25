@@ -1,0 +1,35 @@
+{
+	"name": "@rdx25/sim",
+	"private": true,
+	"description": "The deterministic simulation: the bot's real day run against a simulated Robinhood and an in-memory ledger over the market history, with faults, fill models and lot reliefs, and the invariants the broker judges on its own books.",
+	"type": "module",
+	"imports": {
+		"#test/*": "./test/*",
+		"#*": "./src/*"
+	},
+	"scripts": {
+		"typecheck": "toolchain-typecheck",
+		"oxlint": "toolchain-oxlint",
+		"load": "toolchain-test load",
+		"test": "toolchain-test run",
+		"report": "node src/report.ts",
+		"mutate": "toolchain-test mutate"
+	},
+	"dependencies": {
+		"@effect/platform-node": "catalog:",
+		"@rdx25/adapters": "workspace:*",
+		"@rdx25/backtest": "workspace:*",
+		"@rdx25/bot": "workspace:*",
+		"@rdx25/core": "workspace:*",
+		"@rdx25/json": "workspace:*",
+		"@rdx25/ledger": "workspace:*",
+		"@rdx25/qp": "workspace:*",
+		"effect": "catalog:"
+	},
+	"devDependencies": {
+		"@bjornpagen/devtools": "workspace:*",
+		"@bjornpagen/testing": "workspace:*",
+		"@types/node": "catalog:",
+		"typescript": "catalog:"
+	}
+}

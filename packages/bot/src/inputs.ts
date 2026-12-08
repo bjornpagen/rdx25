@@ -1,0 +1,105 @@
+import type { Book as QuoteBook } from "@rdx25/adapters/robinhood"
+import type { Book, ByCharacter, Cik, Day, Issuer, Ticker } from "@rdx25/core/model"
+import type { Policy } from "@rdx25/core/policy"
+import type { Operations } from "@rdx25/ledger/configuration"
+import type { Carried } from "@rdx25/ledger/ledger"
+import { BigDecimal, type DateTime, type Option } from "effect"
+
+/**
+ * The broker's settled cash (§5), read once into what it is: cash a purchase may spend, or a deficit the account owes,
+ * which no purchase may deepen and no day trades through.
+ */
+type Settled =
+	| Readonly<{ kind: "cash"; dollars: BigDecimal.BigDecimal }>
+	| Readonly<{ kind: "deficit"; owed: BigDecimal.BigDecimal }>
+
+/** The broker's settled figure as what it is: a negative one is a deficit, never cash of zero. */
+export const settledOf = (settled: BigDecimal.BigDecimal): Settled =>
+	BigDecimal.isNegative(settled)
+		? { kind: "deficit", owed: BigDecimal.negate(settled) }
+		: { kind: "cash", dollars: settled }
+
+/** The settled figure signed again: cash, or the deficit below zero. */
+export const signedOf = (settled: Settled): BigDecimal.BigDecimal => {
+	switch (settled.kind) {
+		case "cash":
+			return settled.dollars
+		case "deficit":
+			return BigDecimal.negate(settled.owed)
+	}
+}
+
+/**
+ * One tax lot as the broker reports it: the issuer, the id a sale names it by, its shares, and its basis: synced, its
+ * whole cost as the broker states it and the day it was acquired, or still syncing (bought today), with neither, which
+ * no sale may name.
+ */
+export type BrokerLot = Readonly<{
+	issuer: Issuer
+	id: string
+	shares: BigDecimal.BigDecimal
+	basis:
+		| Readonly<{ kind: "synced"; cost: BigDecimal.BigDecimal; acquired: Day }>
+		| Readonly<{ kind: "syncing" }>
+}>
+
+/**
+ * A quote at the decision: the issuer, the ticker it trades through, the last regular-session trade, none when it never
+ * traded, and the book exactly as the broker wrote it.
+ */
+export type Quote = Readonly<{
+	issuer: Issuer
+	ticker: Ticker
+	traded: Option.Option<DateTime.Utc>
+	book: QuoteBook
+}>
+
+/** An issuer's daily closes, oldest first, exactly as the broker wrote them. */
+type Closes = Readonly<{
+	issuer: Issuer
+	closes: ReadonlyArray<readonly [Day, BigDecimal.BigDecimal]>
+}>
+
+/** One issuer the screen may rank (§3): its CIK, its ticker, shares of every class and r&d filings. */
+type Candidate = Readonly<{
+	cik: Cik
+	ticker: Ticker
+	shares: number
+	filings: ReadonlyArray<Readonly<{ available: Day; intensity: number }>>
+}>
+
+/** A buy the broker filled that the bot did not place, in an issuer the account holds (§6.4): which account, which order. */
+type ForeignBuy = Readonly<{ issuer: Issuer; account: string; order: string }>
+
+/**
+ * Everything one day's decision reads, and nothing it does not, gathered by observe once: issuers by CIK, every share,
+ * dollar and price exact; the decision never reads the world. The account's total value is the broker's own, which the
+ * decision does not read and the ledger stores with the day. The return's loss carried in and its gains realized
+ * outside this account are the owner's facts, which with the ledger's own gains make the year that prices each lot
+ * (§4.2).
+ */
+export type DecisionInputs = Readonly<{
+	day: Day
+	now: DateTime.Utc
+	live: boolean
+	policy: Policy
+	ops: Operations
+	book: Book
+	settled: Settled
+	total: BigDecimal.BigDecimal
+	brokerLots: ReadonlyArray<BrokerLot>
+	unknownSymbols: ReadonlyArray<string>
+	quotes: ReadonlyArray<Quote>
+	closes: ReadonlyArray<Closes>
+	candidates: ReadonlyArray<Candidate>
+	hand: ReadonlyArray<readonly [Cik, number]>
+	carried: Option.Option<Carried>
+	week: ReadonlyArray<ReadonlyArray<Cik>>
+	reserved: BigDecimal.BigDecimal
+	flipLocked: ReadonlyArray<Issuer>
+	purchases: ReadonlyArray<readonly [Issuer, Day]>
+	carriedIn: ByCharacter
+	realizedOutside: ByCharacter
+	foreignBuys: ReadonlyArray<ForeignBuy>
+	foreignUnread: ReadonlyArray<Readonly<{ account: string; why: string }>>
+}>

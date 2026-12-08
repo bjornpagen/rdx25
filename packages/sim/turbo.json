@@ -1,0 +1,10 @@
+{
+	"$schema": "https://turbo.build/schema.json",
+	"extends": ["//"],
+	"tasks": {
+		"test": {
+			"description": "The simulation runs the bot's real day, which loads the native solver and renders the built email templates.",
+			"dependsOn": ["@rdx25/qp#build", "@rdx25/emails#build"]
+		}
+	}
+}

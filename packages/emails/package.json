@@ -1,0 +1,47 @@
+{
+	"name": "@rdx25/emails",
+	"private": true,
+	"description": "The bot's emails as React Email templates (Tick, Digest, Alert, Refresh) composed of the owner's shared look (@bjornpagen/email), built to dist/ by esbuild and rendered in-process by the bot.",
+	"type": "module",
+	"imports": {
+		"#test/*": "./test/*",
+		"#dist/templates.js": {
+			"types": "./src/templates.tsx",
+			"default": "./dist/templates.js"
+		},
+		"#*": "./src/*"
+	},
+	"exports": {
+		"./payloads": "./src/payloads.ts",
+		"./send": "./src/send.ts",
+		"./views": "./src/views.ts",
+		"./templates": {
+			"types": "./src/templates.tsx",
+			"default": "./dist/templates.js"
+		}
+	},
+	"scripts": {
+		"build": "node build.ts",
+		"typecheck": "toolchain-typecheck",
+		"oxlint": "toolchain-oxlint",
+		"load": "toolchain-test load",
+		"test": "toolchain-test run",
+		"mutate": "toolchain-test mutate"
+	},
+	"dependencies": {
+		"@bjornpagen/email": "workspace:*",
+		"@rdx25/core": "workspace:*",
+		"effect": "catalog:",
+		"react": "catalog:",
+		"react-dom": "catalog:"
+	},
+	"devDependencies": {
+		"@bjornpagen/devtools": "workspace:*",
+		"@bjornpagen/testing": "workspace:*",
+		"@types/node": "catalog:",
+		"typescript": "catalog:",
+		"@types/react": "catalog:",
+		"@types/react-dom": "catalog:",
+		"esbuild": "catalog:"
+	}
+}

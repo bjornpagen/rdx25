@@ -1,0 +1,29 @@
+# Unanchored, so each also matches inside every workspace package.
+node_modules/
+dist/
+*.tsbuildinfo
+.turbo/
+.env*
+!.env.example
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+.pnpm-debug.log*
+.idea
+
+# Personal skills: local-<name> is discovered by every harness, local/ is nested so none discovers it.
+/.agents/skills/local/*
+/.agents/skills/local-*
+
+# tooling scratch
+.fallow/
+.vitest/
+
+# A package's run output: a measurement's command and its records, which a limit's evidence names.
+out/
+
+# The solver's WebAssembly build, and cargo's.
+packages/qp/qp.wasm
+packages/qp/crate/target/

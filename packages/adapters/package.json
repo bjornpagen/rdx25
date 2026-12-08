@@ -1,0 +1,38 @@
+{
+	"name": "@rdx25/adapters",
+	"private": true,
+	"description": "The outside world, read and written through one door each: the MCP client for Robinhood (trading) with its OAuth, and SEC filings.",
+	"type": "module",
+	"imports": {
+		"#test/*": "./test/*",
+		"#*": "./src/*"
+	},
+	"exports": {
+		"./gmail": "./src/gmail.ts",
+		"./oauth": "./src/oauth.ts",
+		"./robinhood": "./src/robinhood.ts",
+		"./sec": "./src/sec.ts",
+		"./time": "./src/time.ts",
+		"./robinhood-wire": "./src/robinhood-wire.ts"
+	},
+	"scripts": {
+		"typecheck": "toolchain-typecheck",
+		"oxlint": "toolchain-oxlint",
+		"load": "toolchain-test load",
+		"test": "toolchain-test run",
+		"mutate": "toolchain-test mutate"
+	},
+	"dependencies": {
+		"@modelcontextprotocol/sdk": "catalog:",
+		"@rdx25/core": "workspace:*",
+		"@rdx25/json": "workspace:*",
+		"arkregex": "catalog:",
+		"effect": "catalog:"
+	},
+	"devDependencies": {
+		"@bjornpagen/devtools": "workspace:*",
+		"@bjornpagen/testing": "workspace:*",
+		"@types/node": "catalog:",
+		"typescript": "catalog:"
+	}
+}

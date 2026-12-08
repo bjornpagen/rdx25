@@ -1,0 +1,81 @@
+import type { GmailRoute } from "@rdx25/adapters/gmail"
+import { SecUserAgent } from "@rdx25/adapters/sec"
+import type { LedgerConnection } from "@rdx25/ledger/ledger"
+import { Config, Effect } from "effect"
+
+/** What the owner's commands on a machine read: the ledger, over the cluster's socket or a forward of it. */
+export type OwnerEnvironment = Readonly<{ ledger: LedgerConnection }>
+
+/** What a Worker reads: the ledger through cloudflare-gate's door under its gate secret, and its way out for email. */
+export type WorkerEnvironment = Readonly<{ ledger: LedgerConnection; gmail: GmailRoute }>
+
+/** The ledger's database: rdx25, on every cluster that holds it. */
+const database = Config.String("RDX25_LEDGER_DATABASE").pipe(Config.withDefault("rdx25"))
+
+/**
+ * The owner's commands' environment: RDX25_LEDGER_SOCKET, the directory of the cluster's socket or of its forward
+ * (none by default: only the owner knows where the forward lands), RDX25_LEDGER_PORT, the port that names the socket
+ * file (PostgreSQL's default, 5432), and RDX25_LEDGER_DATABASE.
+ */
+export const ownerEnvironment = Effect.gen(function* () {
+	const found: OwnerEnvironment = {
+		ledger: {
+			via: {
+				kind: "socket",
+				directory: yield* Config.NonEmptyString("RDX25_LEDGER_SOCKET"),
+				port: yield* Config.Port("RDX25_LEDGER_PORT").pipe(Config.withDefault(5432))
+			},
+			database: yield* database
+		}
+	}
+	return found
+})
+
+/**
+ * A Worker's environment, its bindings: RDX25_GATE_SECRET, the secret the database/identity gate admits the Worker by;
+ * RDX25_LEDGER_URL, the WebSocket URL of the database gate; RDX25_ISSUER_URL, the identity token endpoint;
+ * GOOGLE_WIF_PROVIDER, the workload identity provider's resource name (Google's token service audience);
+ * GOOGLE_MAIL_ACCOUNT, the mail service account's address; and RDX25_LEDGER_DATABASE.
+ */
+export const workerEnvironment = Effect.gen(function* () {
+	const gate = yield* Config.Redacted("RDX25_GATE_SECRET")
+	const found: WorkerEnvironment = {
+		ledger: {
+			via: {
+				kind: "gate",
+				url: yield* Config.NonEmptyString("RDX25_LEDGER_URL"),
+				secret: gate
+			},
+			database: yield* database
+		},
+		gmail: {
+			gate,
+			issuer: yield* Config.NonEmptyString("RDX25_ISSUER_URL"),
+			provider: yield* Config.NonEmptyString("GOOGLE_WIF_PROVIDER"),
+			account: yield* Config.NonEmptyString("GOOGLE_MAIL_ACCOUNT")
+		}
+	}
+	return found
+})
+
+/**
+ * SEC_USER_AGENT, the refresh's User-Agent: a name, then the contact address SEC reads to reach the operator of a client
+ * it would otherwise block. There is no default: a User-Agent without a contact is refused.
+ */
+export const secUserAgent = Config.schema(SecUserAgent, "SEC_USER_AGENT")
+
+/**
+ * RDX25_GRANT_KEY, the key the broker's grant is sealed under: 32 bytes, written base64url, which a
+ * Worker holds as a secret binding and the owner's commands read from their environment. There is no default: a run
+ * that reads or keeps a grant refuses to start without it.
+ */
+export const grantKeyText = Config.Redacted("RDX25_GRANT_KEY")
+
+/**
+ * A Worker's run route: RDX25_RUN_URL, the Worker's own HTTPS route in its zone where its cron sends the run,
+ * and RDX25_GATE_SECRET, which the run's request carries. There is no default for either.
+ */
+export const runRoute = Config.all({
+	url: Config.NonEmptyString("RDX25_RUN_URL"),
+	secret: Config.Redacted("RDX25_GATE_SECRET")
+})

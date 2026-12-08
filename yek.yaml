@@ -1,0 +1,8 @@
+ignore_patterns:
+  - "yek.yaml"
+  - "vendor/**"
+  - "pnpm-lock.yaml"
+  - "packages/backtest/golden/**"
+priority_rules:
+  - score: 100
+    pattern: "^oxlint\\.config\\.ts$"

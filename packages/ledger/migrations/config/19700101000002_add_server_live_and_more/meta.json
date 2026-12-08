@@ -1,0 +1,1230 @@
+{
+	"meta": {
+		"declared": {
+			"drops": [
+				{
+					"field": "mercuryFloor",
+					"kind": "field",
+					"relation": "Alerts"
+				},
+				{
+					"handle": "mercury",
+					"kind": "handle",
+					"roster": "Server"
+				}
+			],
+			"renames": [],
+			"writes": []
+		},
+		"files": [
+			{
+				"advice": "",
+				"locks": 12,
+				"name": "01-setup.sql",
+				"steps": [
+					{
+						"digest": "a4c8da85f2d2b70b523ec1b9b5f5fc2615330124106d318c792e3296ad399c47",
+						"kind": "digest"
+					},
+					{
+						"digest": "1ac3e37a94e4dba1d9d3ccca646530a78835dcbab9e0ec75feb5bed58f444013",
+						"kind": "digest"
+					},
+					{
+						"digest": "52e24baf7f0a26b1185b01c96340b4ad827d552ed4461f5ed96cd46a7ae90aac",
+						"kind": "digest"
+					},
+					{
+						"digest": "e801cdde62457ece9e9231485864726adbe647409ef669f0b932e35fb2feeef1",
+						"kind": "digest"
+					},
+					{
+						"digest": "a0f21d4766bf308fd197016dce7fa76ddf7ee3598ab858ae751e4ff25ab37f5d",
+						"kind": "digest"
+					},
+					{
+						"digest": "4fd677899381c6b41d68b0fa5a78a2d8ff8b3dc7ee87cfd0ec6d7e57b2b8c5b1",
+						"kind": "digest"
+					}
+				]
+			},
+			{
+				"advice": "",
+				"locks": 55,
+				"name": "02-structure.sql",
+				"steps": [
+					{
+						"digest": "7ec1451b828b25fa8c4bb3c95cd3005dd2ca6c41ead4066ce3fe93c543795ee2",
+						"kind": "digest"
+					},
+					{
+						"digest": "442303939d8940a02ac9f188550eac65de4c0608a6a4fcee18446d64b01d3f2c",
+						"kind": "digest"
+					},
+					{
+						"digest": "069d97e3e30628e498b3dc1648a249bf345153a08981c64e48d7f417fd770a05",
+						"kind": "digest"
+					},
+					{
+						"digest": "b7c053745145d5cced8bfafccaac878693f34f97a5d9acca65ef987b511789a5",
+						"kind": "digest"
+					},
+					{
+						"digest": "d37a8ca8dc0e8057ebbca754cab8feb784f792ef9fa28914f8a8afcd29126e45",
+						"kind": "digest"
+					},
+					{
+						"digest": "05a7bd3d59a1f880e545492cf2682d6e6dbbce85f5fc25d9ea05a8a0c88f7ac2",
+						"kind": "digest"
+					},
+					{
+						"digest": "86036e27e81be4cd0bc311262f9612ed957979bf7974d73d1edd9ec68474ebae",
+						"kind": "digest"
+					},
+					{
+						"digest": "a4281b62bb056dac47f89e40e21864200c158aab542d9e776e4c62a7eef96af6",
+						"kind": "digest"
+					},
+					{
+						"digest": "d36fef36d9f11c8a48e06eb5c4157e30a7c4ec7f06bb32befc12c260a822f530",
+						"kind": "digest"
+					},
+					{
+						"digest": "b2acd9c248a4519fb0a109369966d22b2ae7b4eeb49ee728d0ddfe6b3b1251f3",
+						"kind": "digest"
+					},
+					{
+						"digest": "04ce28c6b1761796bfa963a222c042cbbcc0eec9d72be3e3fbe87e003fff44b5",
+						"kind": "digest"
+					},
+					{
+						"digest": "3dafce75d0880734fdd132158458ac47b00b0b8d4247bf43762628a4c0fd3349",
+						"kind": "digest"
+					},
+					{
+						"digest": "65fab494ef2fb76d4494f34da2c0261dff3c8b14c4605d6c44957bfd0a4f252e",
+						"kind": "digest"
+					},
+					{
+						"digest": "a506bb1c7abd4dfcca22af7f9a643958af491ca6c6d6cf4d3e43931c312dc1bb",
+						"kind": "digest"
+					},
+					{
+						"digest": "692a9a85ac6eead6cbd176112f2309df07b397d4594e7b20cd917463e5314910",
+						"kind": "digest"
+					},
+					{
+						"digest": "5d05a7b6a11179154cd7c39d8ddc93806425c3b1548d5d82409c11b8e0c163ca",
+						"kind": "digest"
+					},
+					{
+						"digest": "28cf4501822e4253794806f42dc328b65e474eff4eb53017dc508de4df844b3d",
+						"kind": "digest"
+					},
+					{
+						"digest": "031b4f95f57c5f350ae3b8b46b3e7359de382096ea949afb64ef378584ff9756",
+						"kind": "digest"
+					},
+					{
+						"digest": "94f71e02ec6ae60b0846e23e862a7b565c52d659fd00bc081ed5b00685994746",
+						"kind": "digest"
+					}
+				]
+			},
+			{
+				"advice": "SEQ_SCAN(r4@r3) NO_GATHER(r4@r3) SEQ_SCAN(r2@r1) NO_GATHER(r2@r1) NO_GATHER(r1) SEQ_SCAN(r8@r7) NO_GATHER(r8@r7) SEQ_SCAN(r6@r5) NO_GATHER(r6@r5) NO_GATHER(r5)",
+				"locks": 18,
+				"name": "03-validate.sql",
+				"steps": [
+					{
+						"digest": "89b837941b5119aae3d171d6c497c5ba6f41f708409d67eee70e72ab29fce183",
+						"kind": "digest"
+					},
+					{
+						"digest": "368f1a4b725c798476ccd00d340c363480c235235566ecbbf5f8434d768fe4ed",
+						"kind": "digest"
+					},
+					{
+						"digest": "a462e6ef3bd929f5537f5383845f7621c28b4f64b3c5b317a95193228229200a",
+						"kind": "digest"
+					},
+					{
+						"digest": "ee1dcfe0f92bcce402ff508f69073d5d486c62e63854376c8e06a97954ffcca2",
+						"kind": "digest"
+					}
+				]
+			},
+			{
+				"advice": "",
+				"locks": 35,
+				"name": "04-publish.sql",
+				"steps": [
+					{
+						"digest": "93fb7c61dc381f292d172bdf9635eb0194e05ab389ec376ebe065d6873044583",
+						"kind": "digest"
+					},
+					{
+						"digest": "813f1fe5c8be4f722f47b10aabc4665f8ab9284e63d1856fc24b16a005f80a3b",
+						"kind": "digest"
+					},
+					{
+						"digest": "08598aea02134ccd474e4cf157eb4ec4ebb94be2b45149ad56d621f68087b488",
+						"kind": "digest"
+					},
+					{
+						"digest": "dcd517cd67ae5bb35e1a860a0cf5c14f3de745e744be5de1e5e65ee5b363d170",
+						"kind": "digest"
+					},
+					{
+						"digest": "e2bad35cf2404b9d66531092debafc26953a9d4cebb9f5c215b9f4b10be2350b",
+						"kind": "digest"
+					},
+					{
+						"digest": "fc051d6e4629969276e4c7cf20e313dd38a10b4946df9fc2f9b445eee5e33971",
+						"kind": "digest"
+					}
+				]
+			}
+		],
+		"kind": "drafted",
+		"laws": {
+			"constraintToLaw": {
+				"domains": {
+					"__domain_3fcmko5jy4": {
+						"check": [
+							"__dollars_t2ppx3tnji",
+							"__factor_m6za4wm6s7",
+							"__price_uh2quj7bxr",
+							"__shares_eku6adx6ut"
+						]
+					},
+					"__domain_azhscbpabj": {
+						"check": [
+							"__edition_no_ik3vt3fhqw",
+							"__instant_k6qske2co7",
+							"__natural_gmmo37xygd"
+						]
+					},
+					"__domain_ck3xxummmy": {
+						"check": [
+							"__count_bprunqkdbf"
+						]
+					},
+					"__domain_eccfo2bncw": {
+						"check": [
+							"__cik_l3hxs2qqmq"
+						]
+					},
+					"__domain_gbguwyw25u": {
+						"check": [
+							"__tax_year_fisnpsr4m4"
+						]
+					},
+					"__domain_mbior6hifm": {
+						"check": [
+							"__fees_wkk642ndeh",
+							"__holding_spzvjrnyen"
+						]
+					},
+					"__domain_mlpio6xvip": {
+						"check": [
+							"__ticker_hql5mfxmt4"
+						]
+					},
+					"__domain_qxyt3skugt": {
+						"check": [
+							"__fraction_urbbegh6qh"
+						]
+					},
+					"__domain_vclsdy7vyh": {
+						"check": [
+							"__stood_variant_standing_yxukacs5dn"
+						]
+					},
+					"__text_2nx3hima3n": {
+						"check": [
+							"__spanned_pattern_form_ph2notf5ci",
+							"__stated_pattern_form_oyeumrkk2v"
+						]
+					},
+					"__text_3lsrt4l3su": {
+						"check": [
+							"__adopted_pattern_lot_sntukjsrzj",
+							"__bought_pattern_lot_ljdakjpysp",
+							"__lot_pattern_id_4vobfrkwmj",
+							"__names_pattern_lot_oxs2ierqhn",
+							"__paired_pattern_lot_5jq7m5dguf",
+							"__relief_pattern_lot_pnwpzklegm"
+						]
+					},
+					"__text_5ev4yhj7y2": {
+						"check": [
+							"__spanned_pattern_unit_u4fr43ki2p",
+							"__stated_pattern_unit_hsh54wdagy"
+						]
+					},
+					"__text_7wzwz65nxd": {
+						"check": [
+							"__recipient_pattern_to_77tomf6gqo"
+						]
+					},
+					"__text_ct7ngqzdfk": {
+						"check": [
+							"__depositary_pattern_reason_hdb2fwjdtf",
+							"__edition_pattern_note_m3zgp7khvb",
+							"__hand_intensity_pattern_reason_evys4t5nex",
+							"__hand_shares_pattern_reason_qm7zgtz7ow",
+							"__rd_override_pattern_sentence_wrk3elvw3f"
+						]
+					},
+					"__text_ds5ub52haj": {
+						"check": [
+							"__spanned_pattern_accession_dqvyohmsgb",
+							"__stated_pattern_accession_vmhfwqua23"
+						]
+					},
+					"__text_mfcdhjaw6p": {
+						"check": [
+							"__held_pattern_line_xpoyfg4d4w"
+						]
+					},
+					"__text_mvtvgfpro4": {
+						"check": [
+							"__client_secret_pattern_secret_zxxl352zkv",
+							"__grant_pattern_client_r7utshlnvs",
+							"__grant_pattern_issuer_jr64og4wic",
+							"__grant_pattern_refresh_2z2xlgxdmz"
+						]
+					},
+					"__text_mz6waibcdu": {
+						"check": [
+							"__sender_pattern_from_ndswkizhzt"
+						]
+					},
+					"__text_owocrozpj7": {
+						"check": [
+							"__granted_scope_pattern_scope_r4gsbr2i7w"
+						]
+					},
+					"__text_yaxdse7h4y": {
+						"check": [
+							"__awaiting_pattern_approval_76gc4fafyr",
+							"__paired_pattern_broker_lot_ou6rzjt4jq",
+							"__placed_pattern_order_iysd7fzpnl",
+							"__sold_pattern_order_34fmoh26az"
+						]
+					},
+					"__text_ygwhfbvgnv": {
+						"check": [
+							"__rd_concept_pattern_concept_flsvimudzv",
+							"__spanned_pattern_concept_gs4hggfhb5",
+							"__stated_pattern_concept_gwguw7pwp6"
+						]
+					},
+					"outcome": {
+						"check": [
+							"__finished_variant_outcome_qex27upx7u"
+						]
+					},
+					"standing": {
+						"check": [
+							"__stood_variant_standing_yxukacs5dn"
+						]
+					}
+				},
+				"tables": {
+					"adopted": {
+						"__adopted_fk_lot_cik_ewflvmhvjd": [
+							"__adopted_in_lot_ulkv5joe6u"
+						],
+						"__adopted_key_lot_34afggnkch": [
+							"__adopted_key_lot_73ma52tu5f"
+						],
+						"__adopted_key_lot_cik_ggsj5w7auv": [
+							"__adopted_key_lot_73ma52tu5f"
+						],
+						"__adopted_pk_qfl7o2zylu": [
+							"__adopted_pk_tick_seq_rdleshyieu"
+						],
+						"__rule_adopted_in_event_m7yh2qork7": [
+							"__adopted_in_event_23iqg4ictd"
+						]
+					},
+					"alerts": {
+						"__alerts_fk_edition_gz44zlharc": [
+							"__alerts_in_edition_q6q2p3bfbv"
+						],
+						"__alerts_pk_gd2jen4yva": [
+							"__alerts_pk_edition_bw5cbw7cnw"
+						],
+						"__sealed": [
+							"__edition_unit_sealed_ir3zlsqtbv"
+						]
+					},
+					"alias": {
+						"__alias_fk_edition_of_5oolwn3sfm": [
+							"__alias_in_identity_kpojq4sdr4"
+						],
+						"__alias_pk_c3romjjh4r": [
+							"__alias_pk_edition_cik_qd2se7xi6z"
+						],
+						"__sealed": [
+							"__edition_unit_sealed_ir3zlsqtbv"
+						],
+						"alias_is_another": [
+							"__alias_check_alias_is_another_b7dqtnafnh"
+						]
+					},
+					"awaiting": {
+						"__awaiting_fk_on_cik_side_part_nfjwsddgl7": [
+							"__awaiting_in_claim_x6on3emd7i"
+						],
+						"__awaiting_pk_6gy2cla5vf": [
+							"__awaiting_pk_approval_6ghs5umpyh"
+						]
+					},
+					"bought": {
+						"__bought_fk_lot_cik_d7yoea46bp": [
+							"__bought_in_lot_o5krsqbbms"
+						],
+						"__bought_key_lot_ap73wrlmb7": [
+							"__bought_key_lot_34cm5rezll"
+						],
+						"__bought_key_lot_cik_47l5kntgcj": [
+							"__bought_key_lot_34cm5rezll"
+						],
+						"__bought_pk_uuacwfwel2": [
+							"__bought_pk_tick_seq_vaac2rpgld"
+						],
+						"__rule_bought_in_event_5a5spsbcgl": [
+							"__bought_in_event_k3aw6sfdx2"
+						]
+					},
+					"candidate": {
+						"__candidate_fk_edition_hpkwtbtmra": [
+							"__candidate_in_edition_5zwtcmsp62"
+						],
+						"__candidate_pk_c5s6kqnafq": [
+							"__candidate_pk_edition_cik_5aktz5ztiq"
+						],
+						"__sealed": [
+							"__edition_unit_sealed_ir3zlsqtbv"
+						]
+					},
+					"carried_in": {
+						"__carried_in_pk_s4lmuezdqt": [
+							"__carried_in_pk_year_character_as_of_356nnekhu5"
+						]
+					},
+					"claim": {
+						"__claim_fk_holder_mwsix5xp4e": [
+							"__claim_in_run_rdqnx7pb5w"
+						],
+						"__claim_pk_yzokh2nlym": [
+							"__claim_pk_on_cik_side_part_6w4k3xhiey"
+						],
+						"__rule_claim_side_in_part_tukkryugfk": [
+							"__claim_side_in_part_tdaxyoigjw"
+						],
+						"__rule_claim_side_in_purchase_pjacc7zl57": [
+							"__claim_side_in_purchase_73whdn46sq"
+						],
+						"purchase_is_one_part": [
+							"__claim_check_purchase_is_one_part_wex6fqjght"
+						]
+					},
+					"client_secret": {
+						"__client_secret_pk_h2abpziyxv": [
+							"__client_secret_pk_server_6yas4mjvsy"
+						],
+						"__rule_client_secret_in_grant_c3bb3ohbm5": [
+							"__client_secret_in_grant_doqlokatml"
+						]
+					},
+					"decided": {
+						"__decided_fk_day_pred_purchases_pred_purchases_y5vfpsgavq": [
+							"__purchase_counted_decided_purchases_yosabzxqpo"
+						],
+						"__decided_fk_day_pred_sales_pred_sales_mpfk37t6iv": [
+							"__sale_counted_decided_sales_na5ngz5vq2"
+						],
+						"__decided_fk_day_pred_standings_pred_standings_lomdoy3ax6": [
+							"__stood_counted_decided_standings_iz6po2w26x"
+						],
+						"__decided_key_day_3vckwxrnlt": [
+							"__decided_pk_day_4j4uahkhln",
+							"__purchase_counted_decided_purchases_yosabzxqpo"
+						],
+						"__decided_key_day_b67o4zusjc": [
+							"__decided_pk_day_4j4uahkhln",
+							"__stood_counted_decided_standings_iz6po2w26x"
+						],
+						"__decided_key_day_iczob5hvwm": [
+							"__decided_pk_day_4j4uahkhln",
+							"__sale_counted_decided_sales_na5ngz5vq2"
+						],
+						"__decided_pk_zmfflsre7x": [
+							"__decided_pk_day_4j4uahkhln"
+						],
+						"__sealed": [
+							"__day_unit_sealed_2wzovfndqm"
+						]
+					},
+					"decision": {
+						"__decision_fk_edition_is3mp4uptw": [
+							"__decision_in_edition_llgvzoeuec"
+						],
+						"__decision_pk_udqfk5liyt": [
+							"__decision_pk_edition_r33tefxjy3"
+						],
+						"__sealed": [
+							"__edition_unit_sealed_ir3zlsqtbv"
+						]
+					},
+					"depositary": {
+						"__depositary_fk_edition_al4bpasbam": [
+							"__depositary_in_edition_cul7grteyo"
+						],
+						"__depositary_pk_uauk4hxyj6": [
+							"__depositary_pk_edition_ticker_6gedwckf54"
+						],
+						"__sealed": [
+							"__edition_unit_sealed_ir3zlsqtbv"
+						]
+					},
+					"dividends": {
+						"__dividends_pk_utthhkossd": [
+							"__dividends_pk_year_as_of_cuxho72iby"
+						]
+					},
+					"edition": {
+						"__edition_fk_edition_atbylzl3qd": [
+							"__edition_in_sender_5pnaajf4xg"
+						],
+						"__edition_fk_edition_dovl6hff73": [
+							"__edition_in_operations_46vjjmar4l"
+						],
+						"__edition_fk_edition_lg2yapz6fy": [
+							"__edition_in_alerts_2tyanwswjg"
+						],
+						"__edition_fk_edition_ngbuwzzd4w": [
+							"__edition_in_trading_7lkladhpaq"
+						],
+						"__edition_fk_edition_qdvfojd6pw": [
+							"__edition_in_index_rule_plgrxej7or"
+						],
+						"__edition_fk_edition_wde7opr3fz": [
+							"__edition_in_decision_vy3teqtklm"
+						],
+						"__edition_fk_pred_edition_vzc3qmcuwa": [
+							"__edition_in_edition_7igv5ppqos"
+						],
+						"__edition_pk_66mnp43cha": [
+							"__edition_pk_edition_e2qwnqykov"
+						],
+						"__sealed": [
+							"__edition_unit_sealed_ir3zlsqtbv"
+						],
+						"edition_governs": [
+							"__edition_check_edition_governs_retybkg2o2"
+						]
+					},
+					"event": {
+						"__event_check_event_counted_tick_events_2pw3jjijxo": [
+							"__event_counted_tick_events_voodt4ep3c"
+						],
+						"__event_fk_tick_nfehbnpvkd": [
+							"__event_counted_tick_events_voodt4ep3c"
+						],
+						"__event_fk_tick_pred_seq_aafofckyul": [
+							"__event_in_event_dadgc67h3q"
+						],
+						"__event_fk_tick_predecessor_events_index_events_3cbfv7r77o": [
+							"__event_counted_tick_events_voodt4ep3c"
+						],
+						"__event_key_tick_index_events_next_events_n5fs65gunl": [
+							"__event_counted_tick_events_voodt4ep3c"
+						],
+						"__event_key_tick_index_events_zruu6b2noz": [
+							"__event_counted_tick_events_voodt4ep3c"
+						],
+						"__event_key_tick_predecessor_events_ebarmrlq4k": [
+							"__event_counted_tick_events_voodt4ep3c"
+						],
+						"__event_pk_naiipqznk3": [
+							"__event_pk_tick_seq_pi6n3rqryx"
+						],
+						"__rule_event_kind_in_adopted_ao2emgimws": [
+							"__event_kind_in_adopted_zjgq7kfub5"
+						],
+						"__rule_event_kind_in_bought_nfifsiqp7t": [
+							"__event_kind_in_bought_jw3c5f72nx"
+						],
+						"__rule_event_kind_in_sold_rjyylpz26w": [
+							"__event_kind_in_sold_wtar77doo6"
+						],
+						"__rule_event_kind_in_split_pfgazg7tfv": [
+							"__event_kind_in_split_bli7arvqex"
+						]
+					},
+					"fetched": {
+						"__fetched_check_fetched_counted_refresh_fetched_6y422ekyhn": [
+							"__fetched_counted_refresh_fetched_uztxuriymj"
+						],
+						"__fetched_fk_refresh_predecessor_fetched_index_agudwdwiwu": [
+							"__fetched_counted_refresh_fetched_uztxuriymj"
+						],
+						"__fetched_fk_refresh_sqew4g3nzu": [
+							"__fetched_counted_refresh_fetched_uztxuriymj"
+						],
+						"__fetched_key_refresh_index_fetched_next_fetched_77le57aaqk": [
+							"__fetched_counted_refresh_fetched_uztxuriymj"
+						],
+						"__fetched_key_refresh_index_fetched_xrgflw4hgk": [
+							"__fetched_counted_refresh_fetched_uztxuriymj"
+						],
+						"__fetched_key_refresh_predecessor_fetched_ff7l2nxngl": [
+							"__fetched_counted_refresh_fetched_uztxuriymj"
+						],
+						"__fetched_pk_ybxfjbnzsx": [
+							"__fetched_pk_refresh_cik_fcgdiixjm3"
+						],
+						"__sealed": [
+							"__refresh_unit_sealed_zs7hw3ekel"
+						]
+					},
+					"finished": {
+						"__finished_fk_at_toj63ugcr2": [
+							"__finished_in_run_g4yv47pqvc"
+						],
+						"__finished_pk_t5jdirz2qc": [
+							"__finished_pk_at_dzey4bcdsd"
+						]
+					},
+					"grant": {
+						"__grant_pk_2d6hyqo7h6": [
+							"__grant_pk_server_4itun4lx6p"
+						],
+						"__rule_client_secret_in_grant_c3bb3ohbm5": [
+							"__client_secret_in_grant_doqlokatml"
+						],
+						"__rule_granted_scope_in_grant_qs5ym4wjfa": [
+							"__granted_scope_in_grant_xkrwxngwcz"
+						]
+					},
+					"granted_scope": {
+						"__granted_scope_pk_eldfa6rl2y": [
+							"__granted_scope_pk_server_scope_e6cb3u2mc2"
+						],
+						"__rule_granted_scope_in_grant_qs5ym4wjfa": [
+							"__granted_scope_in_grant_xkrwxngwcz"
+						]
+					},
+					"hand_intensity": {
+						"__hand_intensity_fk_edition_zdxeqtkhu5": [
+							"__hand_intensity_in_edition_eg4in5dp7k"
+						],
+						"__hand_intensity_pk_pj7z5nkjr3": [
+							"__hand_intensity_pk_edition_ticker_2ppymol4w6"
+						],
+						"__sealed": [
+							"__edition_unit_sealed_ir3zlsqtbv"
+						]
+					},
+					"hand_shares": {
+						"__hand_shares_fk_edition_2nuq3i5rbj": [
+							"__hand_shares_in_edition_4zzra4llug"
+						],
+						"__hand_shares_pk_lc6l3zghr7": [
+							"__hand_shares_pk_edition_ticker_firh7lscut"
+						],
+						"__sealed": [
+							"__edition_unit_sealed_ir3zlsqtbv"
+						]
+					},
+					"held": {
+						"__held_fk_day_h6u5wsy4iv": [
+							"__held_in_decided_v7mi6r4n5v"
+						],
+						"__held_pk_ppg5d46yfj": [
+							"__held_pk_day_gate_line_lwg5ubuiuy"
+						],
+						"__sealed": [
+							"__day_unit_sealed_2wzovfndqm"
+						]
+					},
+					"identity": {
+						"__identity_fk_edition_6zn2yd5d4i": [
+							"__identity_in_edition_epxsa67sn5"
+						],
+						"__identity_pk_hprdisy66z": [
+							"__identity_pk_edition_cik_hbl7jfrpju"
+						],
+						"__sealed": [
+							"__edition_unit_sealed_ir3zlsqtbv"
+						]
+					},
+					"index_rule": {
+						"__index_rule_fk_edition_c5q6iklrju": [
+							"__index_rule_in_edition_d7htcj4o7q"
+						],
+						"__index_rule_pk_eflgts5dst": [
+							"__index_rule_pk_edition_vhzf57cp6u"
+						],
+						"__sealed": [
+							"__edition_unit_sealed_ir3zlsqtbv"
+						]
+					},
+					"ipo_request": {
+						"__ipo_request_pk_5pzojf2rhw": [
+							"__ipo_request_pk_cik_made_w36gwylkqm"
+						],
+						"request_before_ipo": [
+							"__ipo_request_check_request_before_ipo_sh5kazmvxq"
+						]
+					},
+					"issuer": {
+						"__issuer_pk_ot7ocwp7lf": [
+							"__issuer_pk_cik_23zoebqyjw"
+						]
+					},
+					"last_year_tax": {
+						"__last_year_tax_pk_xoisw5bc4h": [
+							"__last_year_tax_pk_year_as_of_shawvuvi3z"
+						]
+					},
+					"law": {
+						"__law_fk_edition_ibx7h3mzad": [
+							"__law_in_edition_42b3n5djsw"
+						],
+						"__law_pk_bryetenwav": [
+							"__law_pk_edition_year_n5xarmbchq"
+						],
+						"__sealed": [
+							"__edition_unit_sealed_ir3zlsqtbv"
+						]
+					},
+					"listing": {
+						"__listing_fk_edition_hwbm5vax2y": [
+							"__listing_in_edition_mm5rvi3kfm"
+						],
+						"__listing_pk_zfzx4grjf3": [
+							"__listing_pk_edition_cik_npexrpzcxi"
+						],
+						"__sealed": [
+							"__edition_unit_sealed_ir3zlsqtbv"
+						]
+					},
+					"lot": {
+						"__lot_fk_cik_ahlxlobhvc": [
+							"__lot_in_issuer_36awy6so3h"
+						],
+						"__lot_fk_id_cik_em3d4bddke": [
+							"__lot_opening_in_bought_mndqq2ajsj"
+						],
+						"__lot_fk_id_cik_j574gyyrxz": [
+							"__lot_opening_in_adopted_k7unvu63by"
+						],
+						"__lot_key_id_cik_3augle676h": [
+							"__lot_pk_id_azk5ofuggo"
+						],
+						"__lot_key_id_cik_3ev7aesdwc": [
+							"__lot_pk_id_azk5ofuggo"
+						],
+						"__lot_key_id_cik_ndyb5szi7s": [
+							"__lot_pk_id_azk5ofuggo"
+						],
+						"__lot_pk_lbs6zl6woj": [
+							"__lot_pk_id_azk5ofuggo"
+						]
+					},
+					"mailed": {
+						"__mailed_pk_cbnuitr7mg": [
+							"__mailed_pk_on_mail_c33ms36hvw"
+						]
+					},
+					"names": {
+						"__names_check_names_counted_part_lots_dhfpy5h6qk": [
+							"__names_counted_part_lots_mqy6sxk7d5"
+						],
+						"__names_fk_day_cik_part_msdilahffw": [
+							"__names_counted_part_lots_mqy6sxk7d5"
+						],
+						"__names_fk_day_cik_part_predecessor_lots_index_lots_h5owl7tblc": [
+							"__names_counted_part_lots_mqy6sxk7d5"
+						],
+						"__names_fk_lot_jnsooy4ljv": [
+							"__names_in_lot_ey4qetqnks"
+						],
+						"__names_key_day_cik_part_index_lots_jtzaa73dhp": [
+							"__names_counted_part_lots_mqy6sxk7d5"
+						],
+						"__names_key_day_cik_part_index_lots_next_lots_q7qahsgbgo": [
+							"__names_counted_part_lots_mqy6sxk7d5"
+						],
+						"__names_key_day_cik_part_predecessor_lots_ls4iliyxrj": [
+							"__names_counted_part_lots_mqy6sxk7d5"
+						],
+						"__names_pk_qyxiiysuly": [
+							"__names_pk_day_cik_part_lot_bc2jm76nln"
+						],
+						"__sealed": [
+							"__day_unit_sealed_2wzovfndqm"
+						]
+					},
+					"operations": {
+						"__operations_fk_edition_x3qyrchsjj": [
+							"__operations_in_edition_vef2hgml6m"
+						],
+						"__operations_pk_sgorfjf25k": [
+							"__operations_pk_edition_ehhd7gre44"
+						],
+						"__sealed": [
+							"__edition_unit_sealed_ir3zlsqtbv"
+						]
+					},
+					"paired": {
+						"__paired_fk_day_cik_part_lot_u2xuuf37tj": [
+							"__paired_in_names_eg76kmzllh"
+						],
+						"__paired_key_day_broker_lot_hzaizvdzzp": [
+							"__paired_key_day_broker_lot_n26ytkaaj6"
+						],
+						"__paired_pk_4suaxtpc2q": [
+							"__paired_pk_day_cik_part_lot_wr4ig2bd7o"
+						],
+						"__sealed": [
+							"__day_unit_sealed_2wzovfndqm"
+						]
+					},
+					"part": {
+						"__part_check_part_counted_sale_parts_yv5huartws": [
+							"__part_counted_sale_parts_dxkvbm2zdx"
+						],
+						"__part_fk_day_cik_erc5lgrq5n": [
+							"__part_counted_sale_parts_dxkvbm2zdx"
+						],
+						"__part_fk_day_cik_part_pred_lots_pred_lots_3y5waxh3wr": [
+							"__names_counted_part_lots_mqy6sxk7d5"
+						],
+						"__part_fk_day_cik_pred_part_belrkgaly6": [
+							"__part_in_part_udchevron5"
+						],
+						"__part_fk_day_cik_predecessor_parts_index_parts_btttgppuox": [
+							"__part_counted_sale_parts_dxkvbm2zdx"
+						],
+						"__part_key_day_cik_index_parts_next_parts_fu4c23hovx": [
+							"__part_counted_sale_parts_dxkvbm2zdx"
+						],
+						"__part_key_day_cik_index_parts_wcbfhvcufn": [
+							"__part_counted_sale_parts_dxkvbm2zdx"
+						],
+						"__part_key_day_cik_part_rd4y7syzws": [
+							"__names_counted_part_lots_mqy6sxk7d5",
+							"__part_pk_day_cik_part_2zfokykrd4"
+						],
+						"__part_key_day_cik_predecessor_parts_cc6d4w6xdv": [
+							"__part_counted_sale_parts_dxkvbm2zdx"
+						],
+						"__part_pk_qvpanwjnvi": [
+							"__part_pk_day_cik_part_2zfokykrd4"
+						],
+						"__sealed": [
+							"__day_unit_sealed_2wzovfndqm"
+						],
+						"part_names_lots": [
+							"__part_check_part_names_lots_ce5lp3zz4s"
+						]
+					},
+					"placed": {
+						"__placed_fk_on_cik_side_part_5zaughb5xu": [
+							"__placed_in_claim_nabhezyhrr"
+						],
+						"__placed_pk_fl3dzaqwqb": [
+							"__placed_pk_order_ubswbpo7in"
+						]
+					},
+					"purchase": {
+						"__purchase_check_purchase_counted_decided_purchases_ovvfu7bwlk": [
+							"__purchase_counted_decided_purchases_yosabzxqpo"
+						],
+						"__purchase_fk_day_predecessor_purchases_index_25vtp3yngp": [
+							"__purchase_counted_decided_purchases_yosabzxqpo"
+						],
+						"__purchase_fk_day_tgzsuxjagx": [
+							"__purchase_counted_decided_purchases_yosabzxqpo"
+						],
+						"__purchase_key_day_index_purchases_next_purchases_ncx34tvnx3": [
+							"__purchase_counted_decided_purchases_yosabzxqpo"
+						],
+						"__purchase_key_day_index_purchases_t4ne66zpo3": [
+							"__purchase_counted_decided_purchases_yosabzxqpo"
+						],
+						"__purchase_key_day_predecessor_purchases_pfe2tj3l2u": [
+							"__purchase_counted_decided_purchases_yosabzxqpo"
+						],
+						"__purchase_pk_cos3ghimhb": [
+							"__purchase_pk_day_cik_tuhmdhae25"
+						],
+						"__sealed": [
+							"__day_unit_sealed_2wzovfndqm"
+						]
+					},
+					"rd_concept": {
+						"__rd_concept_check_rd_concept_counted_rd_override_uniu32n6wt": [
+							"__rd_concept_counted_rd_override_concepts_eyl2kjqavm"
+						],
+						"__rd_concept_fk_edition_cik_o5l7pxedz3": [
+							"__rd_concept_counted_rd_override_concepts_eyl2kjqavm"
+						],
+						"__rd_concept_fk_edition_cik_predecessor_concepts_uwztpkxwis": [
+							"__rd_concept_counted_rd_override_concepts_eyl2kjqavm"
+						],
+						"__rd_concept_key_edition_cik_index_concepts_ieyozsqyru": [
+							"__rd_concept_counted_rd_override_concepts_eyl2kjqavm"
+						],
+						"__rd_concept_key_edition_cik_index_concepts_next_2o6ckvhitw": [
+							"__rd_concept_counted_rd_override_concepts_eyl2kjqavm"
+						],
+						"__rd_concept_key_edition_cik_predecessor_concepts_rkol7myoae": [
+							"__rd_concept_counted_rd_override_concepts_eyl2kjqavm"
+						],
+						"__rd_concept_pk_levspvf5gq": [
+							"__rd_concept_pk_edition_cik_concept_d2mx5pefia"
+						],
+						"__sealed": [
+							"__edition_unit_sealed_ir3zlsqtbv"
+						]
+					},
+					"rd_override": {
+						"__rd_override_fk_edition_36q2rbyvtd": [
+							"__rd_override_in_edition_xn6bulwmfj"
+						],
+						"__rd_override_fk_edition_cik_pred_concepts_pred_7szlegyrt4": [
+							"__rd_concept_counted_rd_override_concepts_eyl2kjqavm"
+						],
+						"__rd_override_key_edition_cik_mcgcrmpi5b": [
+							"__rd_concept_counted_rd_override_concepts_eyl2kjqavm",
+							"__rd_override_pk_edition_cik_2bnpepnegl"
+						],
+						"__rd_override_pk_6jpk2nithz": [
+							"__rd_override_pk_edition_cik_2bnpepnegl"
+						],
+						"__sealed": [
+							"__edition_unit_sealed_ir3zlsqtbv"
+						],
+						"override_reads_concepts": [
+							"__rd_override_check_override_reads_concepts_7j6vslzety"
+						]
+					},
+					"realized_outside": {
+						"__realized_outside_pk_pdhvf46efe": [
+							"__realized_outside_pk_year_character_as_of_5fjjmnbd3f"
+						]
+					},
+					"recipient": {
+						"__recipient_check_recipient_counted_sender_3n255tpwtz": [
+							"__recipient_counted_sender_recipients_yi7adhf5mh"
+						],
+						"__recipient_fk_edition_kyt2lzhgyt": [
+							"__recipient_counted_sender_recipients_yi7adhf5mh"
+						],
+						"__recipient_fk_edition_predecessor_recipients_index_by2qnqcvs4": [
+							"__recipient_counted_sender_recipients_yi7adhf5mh"
+						],
+						"__recipient_key_edition_index_recipients_next_nscz5tl4rb": [
+							"__recipient_counted_sender_recipients_yi7adhf5mh"
+						],
+						"__recipient_key_edition_index_recipients_rep7yjizvl": [
+							"__recipient_counted_sender_recipients_yi7adhf5mh"
+						],
+						"__recipient_key_edition_predecessor_recipients_4tll3tc2w2": [
+							"__recipient_counted_sender_recipients_yi7adhf5mh"
+						],
+						"__recipient_pk_n3xedeb6mt": [
+							"__recipient_pk_edition_to_dt22fg6apx"
+						],
+						"__sealed": [
+							"__edition_unit_sealed_ir3zlsqtbv"
+						]
+					},
+					"refresh": {
+						"__refresh_fk_refresh_pred_fetched_pred_fetched_usc3c44kho": [
+							"__fetched_counted_refresh_fetched_uztxuriymj"
+						],
+						"__refresh_key_refresh_it63py56he": [
+							"__fetched_counted_refresh_fetched_uztxuriymj",
+							"__refresh_pk_refresh_pgxi5almyo"
+						],
+						"__refresh_pk_rhttv4vcsh": [
+							"__refresh_pk_refresh_pgxi5almyo"
+						],
+						"__sealed": [
+							"__refresh_unit_sealed_zs7hw3ekel"
+						]
+					},
+					"refused": {
+						"__refused_fk_on_cik_side_part_jmjpw5dzt4": [
+							"__refused_in_claim_ddr2vtqmf3"
+						],
+						"__refused_pk_h2d2gbniqo": [
+							"__refused_pk_on_cik_side_part_ymojpim5gx"
+						]
+					},
+					"relief": {
+						"__relief_check_relief_counted_sold_lots_plurkl5caw": [
+							"__relief_counted_sold_lots_ye3uba7q4x"
+						],
+						"__relief_fk_lot_cik_znvoyjczsk": [
+							"__relief_in_lot_puv5mb26dq"
+						],
+						"__relief_fk_tick_seq_cik_vkgt263exa": [
+							"__relief_counted_sold_lots_ye3uba7q4x",
+							"__relief_in_sold_o7eygiabps"
+						],
+						"__relief_fk_tick_seq_etqzt5brdr": [
+							"__relief_counted_sold_lots_ye3uba7q4x"
+						],
+						"__relief_fk_tick_seq_predecessor_lots_index_lots_inw3dt25pt": [
+							"__relief_counted_sold_lots_ye3uba7q4x"
+						],
+						"__relief_key_tick_seq_index_lots_cmvlnrbep7": [
+							"__relief_counted_sold_lots_ye3uba7q4x"
+						],
+						"__relief_key_tick_seq_index_lots_next_lots_vfzfukqujl": [
+							"__relief_counted_sold_lots_ye3uba7q4x"
+						],
+						"__relief_key_tick_seq_predecessor_lots_xrq2m5c2yv": [
+							"__relief_counted_sold_lots_ye3uba7q4x"
+						],
+						"__relief_pk_dzup6ft3jc": [
+							"__relief_pk_tick_seq_lot_aoqvlzj3fd"
+						]
+					},
+					"roth": {
+						"__roth_pk_cbzolzrmpf": [
+							"__roth_pk_as_of_j7ockxqjoq"
+						]
+					},
+					"run": {
+						"__run_pk_sbjqzd626k": [
+							"__run_pk_at_evgyhxuvyo"
+						]
+					},
+					"sale": {
+						"__sale_check_sale_counted_decided_sales_emmmc2fu77": [
+							"__sale_counted_decided_sales_na5ngz5vq2"
+						],
+						"__sale_fk_day_cik_pred_parts_pred_parts_jawi5hko2j": [
+							"__part_counted_sale_parts_dxkvbm2zdx"
+						],
+						"__sale_fk_day_predecessor_sales_index_sales_zwadqdecmq": [
+							"__sale_counted_decided_sales_na5ngz5vq2"
+						],
+						"__sale_fk_day_raxh76cyos": [
+							"__sale_counted_decided_sales_na5ngz5vq2"
+						],
+						"__sale_key_day_cik_mjzshcbuol": [
+							"__part_counted_sale_parts_dxkvbm2zdx",
+							"__sale_pk_day_cik_6e2zfegj74"
+						],
+						"__sale_key_day_index_sales_gb4azrc3ig": [
+							"__sale_counted_decided_sales_na5ngz5vq2"
+						],
+						"__sale_key_day_index_sales_next_sales_i43xfq6sex": [
+							"__sale_counted_decided_sales_na5ngz5vq2"
+						],
+						"__sale_key_day_predecessor_sales_a4v56325db": [
+							"__sale_counted_decided_sales_na5ngz5vq2"
+						],
+						"__sale_pk_756pldcwjn": [
+							"__sale_pk_day_cik_6e2zfegj74"
+						],
+						"__sealed": [
+							"__day_unit_sealed_2wzovfndqm"
+						],
+						"sale_goes_out": [
+							"__sale_check_sale_goes_out_lbw75x5p3i"
+						]
+					},
+					"sender": {
+						"__sealed": [
+							"__edition_unit_sealed_ir3zlsqtbv"
+						],
+						"__sender_fk_edition_pred_recipients_pred_recipients_bhribbm74s": [
+							"__recipient_counted_sender_recipients_yi7adhf5mh"
+						],
+						"__sender_fk_edition_v7dkidy47m": [
+							"__sender_in_edition_t6qmcreiyr"
+						],
+						"__sender_key_edition_cd3znygdj7": [
+							"__recipient_counted_sender_recipients_yi7adhf5mh",
+							"__sender_pk_edition_iqrdaniht3"
+						],
+						"__sender_pk_lllvowqz3u": [
+							"__sender_pk_edition_iqrdaniht3"
+						],
+						"sender_reaches_someone": [
+							"__sender_check_sender_reaches_someone_m4rawgks6j"
+						]
+					},
+					"sold": {
+						"__rule_sold_in_event_6wdeuj27nt": [
+							"__sold_in_event_w57gzplxym"
+						],
+						"__sold_fk_cik_tief2qf3qv": [
+							"__sold_in_issuer_ptfoqt5owv"
+						],
+						"__sold_fk_order_2g3foij35u": [
+							"__sold_in_placed_qvagg5tij7"
+						],
+						"__sold_fk_tick_seq_pred_lots_pred_lots_fxwmjvqeo2": [
+							"__relief_counted_sold_lots_ye3uba7q4x"
+						],
+						"__sold_key_order_jg747bzf4t": [
+							"__sold_key_order_36hzet7grx"
+						],
+						"__sold_key_tick_seq_cik_yqg4ybxqkf": [
+							"__relief_counted_sold_lots_ye3uba7q4x",
+							"__sold_pk_tick_seq_qaul5ghats"
+						],
+						"__sold_key_tick_seq_pbavwcyole": [
+							"__relief_counted_sold_lots_ye3uba7q4x",
+							"__sold_pk_tick_seq_qaul5ghats"
+						],
+						"__sold_pk_hybp3qhulv": [
+							"__sold_pk_tick_seq_qaul5ghats"
+						],
+						"sale_relieves_lots": [
+							"__sold_check_sale_relieves_lots_g7xlwz2avb"
+						]
+					},
+					"spanned": {
+						"__sealed": [
+							"__refresh_unit_sealed_zs7hw3ekel"
+						],
+						"__spanned_fk_refresh_cik_eczby5srer": [
+							"__spanned_in_fetched_72tip2lyx6"
+						],
+						"__spanned_pk_y4riyrn47g": [
+							"__spanned_pk_refresh_cik_taxonomy_concept_unit_6y6hhaanmv"
+						],
+						"span_ends_after_start": [
+							"__spanned_check_span_ends_after_start_tpmipmomjy"
+						]
+					},
+					"split": {
+						"__rule_split_in_event_6x52bh6vej": [
+							"__split_in_event_ca222clvpx"
+						],
+						"__split_fk_cik_qbehuwspff": [
+							"__split_in_issuer_fh27455xgw"
+						],
+						"__split_key_cik_day_rkwph22ifz": [
+							"__split_key_cik_day_tzoiwvm3ux"
+						],
+						"__split_pk_qxnzjg74xz": [
+							"__split_pk_tick_seq_hyjradzgh4"
+						],
+						"split_splits": [
+							"__split_check_split_splits_tfuchn4ofx"
+						]
+					},
+					"stated": {
+						"__sealed": [
+							"__refresh_unit_sealed_zs7hw3ekel"
+						],
+						"__stated_fk_refresh_cik_luvk5myuql": [
+							"__stated_in_fetched_ng3rdv3lhk"
+						],
+						"__stated_pk_vynio5v53d": [
+							"__stated_pk_refresh_cik_taxonomy_concept_unit_2igoovujv4"
+						]
+					},
+					"stood": {
+						"__sealed": [
+							"__day_unit_sealed_2wzovfndqm"
+						],
+						"__stood_check_stood_counted_decided_standings_ua7kcufcm3": [
+							"__stood_counted_decided_standings_iz6po2w26x"
+						],
+						"__stood_fk_day_d4kqin6hgw": [
+							"__stood_counted_decided_standings_iz6po2w26x"
+						],
+						"__stood_fk_day_predecessor_standings_index_standings_fers3wi6u4": [
+							"__stood_counted_decided_standings_iz6po2w26x"
+						],
+						"__stood_key_day_index_standings_ne4ohrtxwx": [
+							"__stood_counted_decided_standings_iz6po2w26x"
+						],
+						"__stood_key_day_index_standings_next_standings_2tbdlhaerf": [
+							"__stood_counted_decided_standings_iz6po2w26x"
+						],
+						"__stood_key_day_predecessor_standings_jr2erzdjei": [
+							"__stood_counted_decided_standings_iz6po2w26x"
+						],
+						"__stood_pk_n23pmrd5uc": [
+							"__stood_pk_day_cik_o3txyjiebe"
+						]
+					},
+					"target": {
+						"__sealed": [
+							"__day_unit_sealed_2wzovfndqm"
+						],
+						"__target_fk_day_ro2qnt2jx2": [
+							"__target_in_decided_fm43alkefx"
+						],
+						"__target_pk_bgvh4gh7mf": [
+							"__target_pk_day_cik_pxd3vkptmc"
+						]
+					},
+					"tick": {
+						"__tick_fk_at_pred_events_n5jzv6b5ge": [
+							"__tick_in_event_v5k35mi4d2"
+						],
+						"__tick_fk_at_pred_events_pred_events_gui7qs3r6d": [
+							"__event_counted_tick_events_voodt4ep3c"
+						],
+						"__tick_key_at_d23xtoya3b": [
+							"__event_counted_tick_events_voodt4ep3c",
+							"__tick_pk_at_hwd2e3lhhy"
+						],
+						"__tick_pk_lm5iylq3xr": [
+							"__tick_pk_at_hwd2e3lhhy"
+						],
+						"tick_holds_events": [
+							"__tick_check_tick_holds_events_nnl2kifsrf"
+						]
+					},
+					"trading": {
+						"__sealed": [
+							"__edition_unit_sealed_ir3zlsqtbv"
+						],
+						"__trading_fk_edition_cw3wu2zkhk": [
+							"__trading_in_edition_5uyasnjc3q"
+						],
+						"__trading_pk_3a7qz3lpbm": [
+							"__trading_pk_edition_x23t7pqhsi"
+						]
+					},
+					"withheld": {
+						"__withheld_pk_fybq63zxkj": [
+							"__withheld_pk_year_as_of_j7ryxvhooi"
+						]
+					}
+				}
+			},
+			"schemas": [
+				"config",
+				"sec",
+				"account",
+				"desk"
+			]
+		},
+		"schema": "config",
+		"schemaName": "Config",
+		"source": "fa4f966ebce3ad4553c3d7c5ac5d721363ccb5373833492054cba96175d15a03",
+		"target": "259df96748c4cae7657ddc058b83ee3b5aa8898afe14d032f4293ab7366b64ea"
+	},
+	"seal": "8af55147db2508eded9ae3120b60f5302bb2bf7e4b9ade8df06dc8499ae974a8"
+}

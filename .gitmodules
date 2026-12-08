@@ -1,0 +1,9 @@
+[submodule "vendor/toolchain"]
+	path = vendor/toolchain
+	url = https://github.com/bjornpagen/toolchain.git
+[submodule "vendor/grizzle"]
+	path = vendor/grizzle
+	url = https://github.com/bjornpagen/grizzle.git
+[submodule "vendor/email"]
+	path = vendor/email
+	url = https://github.com/bjornpagen/email.git

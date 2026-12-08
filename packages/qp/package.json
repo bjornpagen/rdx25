@@ -1,0 +1,26 @@
+{
+	"name": "@rdx25/qp",
+	"private": true,
+	"description": "The solver: the clarabel crate built to WebAssembly (wasm32-wasip1), which takes a sparse convex QP in Clarabel's standard form and returns its status and primal vector. It knows nothing of lots, taxes or weights.",
+	"type": "module",
+	"imports": {
+		"#qp.wasm": "./qp.wasm",
+		"#*": "./src/*"
+	},
+	"exports": {
+		".": "./src/solver.ts"
+	},
+	"scripts": {
+		"build": "cargo build --manifest-path crate/Cargo.toml --release --target wasm32-wasip1 && cp crate/target/wasm32-wasip1/release/rdx25_qp.wasm qp.wasm",
+		"typecheck": "toolchain-typecheck",
+		"oxlint": "toolchain-oxlint"
+	},
+	"dependencies": {
+		"effect": "catalog:"
+	},
+	"devDependencies": {
+		"@bjornpagen/devtools": "workspace:*",
+		"@types/node": "catalog:",
+		"typescript": "catalog:"
+	}
+}

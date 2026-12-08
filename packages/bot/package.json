@@ -1,0 +1,50 @@
+{
+	"name": "@rdx25/bot",
+	"private": true,
+	"description": "The daily program: the 15:30 job and the refresh as Workers, the owner's commands, the one-time consent and the environment.",
+	"type": "module",
+	"imports": {
+		"#test/*": "./test/*",
+		"#*": "./src/*"
+	},
+	"exports": {
+		"./act": "./src/act.ts",
+		"./day": "./src/day.ts",
+		"./decision": "./src/decision.ts",
+		"./env": "./src/env.ts",
+		"./mail": "./src/mail.ts",
+		"./settings": "./src/settings.ts",
+		"./store": "./src/store.ts",
+		"./world": "./src/world.ts",
+		"./universe": "./src/universe.ts"
+	},
+	"scripts": {
+		"typecheck": "toolchain-typecheck",
+		"oxlint": "toolchain-oxlint",
+		"load": "toolchain-test load",
+		"test": "toolchain-test run",
+		"mutate": "toolchain-test mutate",
+		"auth": "node src/auth.ts",
+		"owner": "node src/owner.ts",
+		"adopt": "node src/adopt.ts",
+		"shadow": "node src/report-shadow.ts",
+		"split": "node src/record-split.ts"
+	},
+	"dependencies": {
+		"@effect/platform-node": "catalog:",
+		"@rdx25/adapters": "workspace:*",
+		"@rdx25/core": "workspace:*",
+		"@rdx25/emails": "workspace:*",
+		"@rdx25/json": "workspace:*",
+		"@rdx25/ledger": "workspace:*",
+		"@rdx25/qp": "workspace:*",
+		"arkregex": "catalog:",
+		"effect": "catalog:"
+	},
+	"devDependencies": {
+		"@bjornpagen/devtools": "workspace:*",
+		"@bjornpagen/testing": "workspace:*",
+		"@types/node": "catalog:",
+		"typescript": "catalog:"
+	}
+}

@@ -1,0 +1,9 @@
+{
+	"$schema": "../../node_modules/@effect/tsgo/schema.json",
+	"extends": "../../tsconfig.json",
+	"compilerOptions": {
+		"types": ["node"],
+		"jsx": "react-jsx"
+	},
+	"include": ["**/*"]
+}

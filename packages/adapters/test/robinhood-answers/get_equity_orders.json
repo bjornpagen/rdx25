@@ -1,0 +1,81 @@
+{
+	"data": {
+		"orders": [
+			{
+				"id": "00000000-0000-4000-8000-000000000003",
+				"ref_id": "00000000-0000-4000-8000-000000000004",
+				"instrument_id": "00000000-0000-4000-8000-000000000005",
+				"symbol": "AAPL",
+				"side": "buy",
+				"type": "market",
+				"state": "filled",
+				"quantity": "3.979108",
+				"cumulative_quantity": "3.979108",
+				"price": "26.645220",
+				"stop_price": null,
+				"average_price": "33.409962",
+				"fees": "0.000000",
+				"dollar_based_amount": {
+					"amount": "132.941847",
+					"currency_code": "USD"
+				},
+				"time_in_force": "gfd",
+				"market_hours": "regular_hours",
+				"trigger": "immediate",
+				"placed_agent": "user",
+				"agent_initiated": false,
+				"created_at": "2026-10-08T17:49:22.323946Z",
+				"last_transaction_at": "2026-10-08T17:49:22.479Z",
+				"executions": [
+					{
+						"id": "00000000-0000-4000-8000-000000000006",
+						"price": "33.409962",
+						"quantity": "1.000000",
+						"timestamp": "2026-10-08T17:49:22.478Z",
+						"fees": "0.000000"
+					},
+					{
+						"id": "00000000-0000-4000-8000-000000000007",
+						"price": "33.409962",
+						"quantity": "2.979108",
+						"timestamp": "2026-10-08T17:49:22.479Z",
+						"fees": "0.000000"
+					}
+				]
+			},
+			{
+				"id": "00000000-0000-4000-8000-000000000012",
+				"ref_id": "00000000-0000-4000-8000-000000000013",
+				"instrument_id": "00000000-0000-4000-8000-000000000014",
+				"symbol": "NVDA",
+				"side": "sell",
+				"type": "market",
+				"state": "filled",
+				"quantity": "181.920000",
+				"cumulative_quantity": "181.920000",
+				"price": null,
+				"stop_price": null,
+				"average_price": "94.236660",
+				"fees": "0.573000",
+				"dollar_based_amount": null,
+				"time_in_force": "gfd",
+				"market_hours": "regular_hours",
+				"trigger": "immediate",
+				"placed_agent": "user",
+				"agent_initiated": false,
+				"created_at": "2026-09-04T14:51:25.072718Z",
+				"last_transaction_at": "2026-09-04T14:51:25.164Z",
+				"executions": [
+					{
+						"id": "00000000-0000-4000-8000-000000000015",
+						"price": "94.236660",
+						"quantity": "181.920000",
+						"timestamp": "2026-09-04T14:51:25.164Z",
+						"fees": "0.573000"
+					}
+				]
+			}
+		]
+	},
+	"guide": "For dollar-based orders (dollar_based_amount populated, quantity sometimes null) describe in dollars until cumulative_quantity is meaningful. Describe agent_initiated=true orders as agent-initiated even when placed_agent is 'user' (the customer approved them in the app), without claiming this agent placed them; mention placed_agent when it is not 'user'. Recover the user-facing order type from type+trigger or from price/stop_price. Present symbol, side, type, state, quantity (or dollar_based_amount), cumulative_quantity when partially filled, price for limit orders, average_price once filled, last_transaction_at (or created_at), and id when cancellation may follow; suppress other fields unless asked. When next is non-empty more pages exist — it is an opaque cursor, not a URL, so call this tool again with cursor set to that value verbatim and the same filters; keep paging until next is empty whenever the user asks for their full history."
+}

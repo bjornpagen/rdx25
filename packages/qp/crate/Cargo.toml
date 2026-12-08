@@ -1,0 +1,16 @@
+[package]
+name = "rdx25-qp"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+clarabel = "=0.11.1"
+
+[profile.release]
+lto = true
+codegen-units = 1
