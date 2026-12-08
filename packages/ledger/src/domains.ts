@@ -37,8 +37,11 @@ export const BrokerLotId = g.str.regex("^[0-9A-Za-z_.:-]{1,160}$")
 /** Prose the owner writes: why a rule reads as it does, or what an edition changed. */
 export const Prose = g.str.bytes(4000, g.str.regex("^[^\\n]+$", "su"))
 
-/** An email address as a message names it, with or without a display name. */
-export const Mailbox = g.str.bytes(320, g.str.regex("^[^\\n<>]+(<[^\\n<>@]+@[^\\n<>@]+>)?$", "su"))
+/**
+ * An email address, bare: a local part and a domain. A sender is one too, never a mailbox with a display name: Gmail's
+ * domain-wide delegation names the user it acts as by the bare address alone, and refuses any other subject.
+ */
+export const Address = g.str.bytes(320, g.str.regex("^[^\\n<>@ ]+@[^\\n<>@ ]+$", "su"))
 
 const sharesKey = Symbol("Shares")
 

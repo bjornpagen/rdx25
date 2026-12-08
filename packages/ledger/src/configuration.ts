@@ -74,7 +74,7 @@ export type Listing = Readonly<{
 	intensity: number
 }>
 
-/** An email address a recipient is reached at, as the ledger types its field: a local part and a domain. */
+/** An email address, as the ledger types its fields: a local part and a domain, bare (domains.ts). */
 export type Address = `${string}@${string}`
 
 /** An edition whole, as core reads it: every rule and number of the strategy and of the bot's operation. */
@@ -85,7 +85,7 @@ export type Configuration = Readonly<{
 	index: IndexRule
 	operations: Operations
 	alerts: AlertLimits
-	email: Readonly<{ from: string; to: Arr.NonEmptyReadonlyArray<Address> }>
+	email: Readonly<{ from: Address; to: Arr.NonEmptyReadonlyArray<Address> }>
 	laws: ReadonlyArray<YearLaw>
 	candidates: ReadonlyArray<Readonly<{ cik: Cik; ticker: Ticker }>>
 	identities: ReadonlyArray<Identity>
@@ -138,7 +138,7 @@ type EditionRows = Readonly<{
 		}>
 	>
 	alerts: ReadonlyArray<Readonly<{ slippageCeiling: g.Numeric }>>
-	sender: ReadonlyArray<Readonly<{ from: string }>>
+	sender: ReadonlyArray<Readonly<{ from: Address }>>
 	recipients: ReadonlyArray<Readonly<{ to: Address }>>
 	laws: ReadonlyArray<
 		Readonly<{

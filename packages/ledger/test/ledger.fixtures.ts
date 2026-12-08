@@ -1017,7 +1017,7 @@ const configurationGen =
 				slippageCeiling: source.draw(factorGen)
 			},
 			email: {
-				from: source.draw(element(["rdx25 <bot@example.com>", "bot@example.com"])),
+				from: source.draw(element(["bot@example.com", "rdx25@example.com"])),
 				to: [Arr.getUnsafe(recipients, 0), ...Arr.drop(recipients, 1)]
 			},
 			laws: Arr.map(source.draw(uniqueKeys(int(2024, 2030), { min: 0, max: 2 })), (year) =>

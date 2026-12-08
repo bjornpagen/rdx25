@@ -1453,7 +1453,6 @@
 			{"kind":"comment","on":{"kind":"DOMAIN","name":{"name":"__text_mvtvgfpro4","schema":"config"}},"text":"text domain of definition 7d8939aa40ed4177feaf90a3620c42bad520955558719cab694746c2ab338bbe"},
 			{"kind":"comment","on":{"kind":"DOMAIN","name":{"name":"__text_5ev4yhj7y2","schema":"config"}},"text":"text domain of definition 7f90e1109039649be45726da35428325a763aa237c1cd71f771405ccea7065f3"},
 			{"kind":"comment","on":{"kind":"DOMAIN","name":{"name":"__text_ds5ub52haj","schema":"config"}},"text":"text domain of definition 98f7e04d3182feea77abf17fe24e98c5f3f57223bec7c373e5227e1539ad0c2b"},
-			{"kind":"comment","on":{"kind":"DOMAIN","name":{"name":"__text_mz6waibcdu","schema":"config"}},"text":"text domain of definition aea740b6760fa1e821f26190e49f4ae01b589c4334bb42539f150019b988369b"},
 			{"kind":"comment","on":{"kind":"DOMAIN","name":{"name":"__text_3lsrt4l3su","schema":"config"}},"text":"text domain of definition cf8fc65967fce29ef6bf7b711b5944f7576d3b6a5b0d3eb8a891acd302379f15"},
 			{"kind":"comment","on":{"kind":"DOMAIN","name":{"name":"__text_yaxdse7h4y","schema":"config"}},"text":"text domain of definition d3cdcd8a6b2fe06096ceb40b3e6ed99c6c767ee3c4f0cec03f84fefed98463e6"},
 			{"kind":"comment","on":{"kind":"TYPE","name":{"name":"__delta_news_adopted_giddh4vzmv","schema":"config"}},"text":"delta of news of Adopted"},
@@ -2529,16 +2528,6 @@
 					"schema:config"
 				],
 				"ddl": [
-					{"base":{"array":false,"kind":"builtin","name":"text"},"collation":{"name":"pg_c_utf8","schema":"pg_catalog"},"constraints":[{"name":"check","predicate":{"args":[{"kind":"binary","left":{"args":[{"kind":"domainValue"}],"distinct":false,"fn":{"kind":"builtin","name":"octet_length"},"kind":"call","orderBy":[],"star":false,"withinGroup":[]},"op":"<=","right":{"kind":"literal","type":{"array":false,"kind":"builtin","name":"integer"},"value":{"kind":"int","value":"~n:320"}}},{"kind":"binary","left":{"kind":"domainValue"},"op":"~~","right":{"kind":"literal","type":{"array":false,"kind":"builtin","name":"text"},"value":{"kind":"text","value":"\\A[\\u0001-\\u0009\\u000B-\\;\\=\\?-\\U0010FFFF]+(?:\\<[\\u0001-\\u0009\\u000B-\\;\\=\\?A-\\U0010FFFF]+\\@[\\u0001-\\u0009\\u000B-\\;\\=\\?A-\\U0010FFFF]+\\>)?\\Z"}}}],"kind":"and"}}],"kind":"createDomain","name":{"name":"__text_mz6waibcdu","schema":"config"}}
-				],
-				"ident": "domain:config.__text_mz6waibcdu",
-				"kind": "domain"
-			},
-			{
-				"after": [
-					"schema:config"
-				],
-				"ddl": [
 					{"base":{"array":false,"kind":"builtin","name":"text"},"collation":{"name":"pg_c_utf8","schema":"pg_catalog"},"constraints":[{"name":"check","predicate":{"kind":"binary","left":{"kind":"domainValue"},"op":"~~","right":{"kind":"literal","type":{"array":false,"kind":"builtin","name":"text"},"value":{"kind":"text","value":"\\A[ \\-\\.0-\\:A-Z\\_a-z]{1,200}\\Z"}}}}],"kind":"createDomain","name":{"name":"__text_3lsrt4l3su","schema":"config"}}
 				],
 				"ident": "domain:config.__text_3lsrt4l3su",
@@ -3341,11 +3330,11 @@
 			{
 				"after": [
 					"domain:config.__domain_azhscbpabj",
-					"domain:config.__text_mz6waibcdu",
+					"domain:config.__text_7wzwz65nxd",
 					"schema:config"
 				],
 				"ddl": [
-					{"columns":[{"name":"edition","type":{"array":false,"kind":"named","name":"__domain_azhscbpabj","schema":"config","typmod":[]}},{"name":"from","type":{"array":false,"kind":"named","name":"__text_mz6waibcdu","schema":"config","typmod":[]}},{"name":"recipients","type":{"array":false,"kind":"named","name":"__domain_azhscbpabj","schema":"config","typmod":[]}}],"kind":"createTable","primaryKey":{"columns":[{"column":"edition","withoutOverlaps":false}],"kind":"primaryKey","name":"__sender_pk_lllvowqz3u"},"secondary":[{"kind":"check","name":"sender_reaches_someone","predicate":{"kind":"binary","left":{"column":"recipients","kind":"column"},"op":">=","right":{"kind":"literal","type":{"array":false,"kind":"builtin","name":"bigint"},"value":{"kind":"int","value":"~n:1"}}}}],"table":{"name":"sender","schema":"config"}}
+					{"columns":[{"name":"edition","type":{"array":false,"kind":"named","name":"__domain_azhscbpabj","schema":"config","typmod":[]}},{"name":"from","type":{"array":false,"kind":"named","name":"__text_7wzwz65nxd","schema":"config","typmod":[]}},{"name":"recipients","type":{"array":false,"kind":"named","name":"__domain_azhscbpabj","schema":"config","typmod":[]}}],"kind":"createTable","primaryKey":{"columns":[{"column":"edition","withoutOverlaps":false}],"kind":"primaryKey","name":"__sender_pk_lllvowqz3u"},"secondary":[{"kind":"check","name":"sender_reaches_someone","predicate":{"kind":"binary","left":{"column":"recipients","kind":"column"},"op":">=","right":{"kind":"literal","type":{"array":false,"kind":"builtin","name":"bigint"},"value":{"kind":"int","value":"~n:1"}}}}],"table":{"name":"sender","schema":"config"}}
 				],
 				"ident": "table:config.sender",
 				"kind": "table"
@@ -11325,7 +11314,7 @@
 			{
 				"after": [
 					"domain:config.__domain_azhscbpabj",
-					"domain:config.__text_mz6waibcdu",
+					"domain:config.__text_7wzwz65nxd",
 					"schema:__config",
 					"schema:config",
 					"table:config.sender"
@@ -11715,7 +11704,6 @@
 					"domain:config.__text_ct7ngqzdfk",
 					"domain:config.__text_ds5ub52haj",
 					"domain:config.__text_mvtvgfpro4",
-					"domain:config.__text_mz6waibcdu",
 					"domain:config.__text_owocrozpj7",
 					"domain:config.__text_yaxdse7h4y",
 					"domain:config.__text_ygwhfbvgnv",
@@ -11890,7 +11878,6 @@
 					"domain:config.__text_ds5ub52haj",
 					"domain:config.__text_mfcdhjaw6p",
 					"domain:config.__text_mvtvgfpro4",
-					"domain:config.__text_mz6waibcdu",
 					"domain:config.__text_owocrozpj7",
 					"domain:config.__text_yaxdse7h4y",
 					"domain:config.__text_ygwhfbvgnv",
@@ -12156,7 +12143,6 @@
 					"domain:config.__text_7wzwz65nxd",
 					"domain:config.__text_ct7ngqzdfk",
 					"domain:config.__text_ds5ub52haj",
-					"domain:config.__text_mz6waibcdu",
 					"domain:config.__text_ygwhfbvgnv",
 					"domain:config.character",
 					"domain:sec.taxonomy",
@@ -12226,7 +12212,7 @@
 		"publicRevokes": [
 			{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"SCHEMA","names":["config","sec","account","desk","__account","__config","__desk","__sec"]},"privileges":["ALL"]},
 			{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"TABLE","names":[{"name":"adopted","schema":"account"},{"name":"alerts","schema":"config"},{"name":"alias","schema":"config"},{"name":"awaiting","schema":"desk"},{"name":"bought","schema":"account"},{"name":"candidate","schema":"config"},{"name":"carried_in","schema":"account"},{"name":"claim","schema":"desk"},{"name":"client_secret","schema":"account"},{"name":"decided","schema":"desk"},{"name":"decision","schema":"config"},{"name":"depositary","schema":"config"},{"name":"dividends","schema":"account"},{"name":"edition","schema":"config"},{"name":"event","schema":"account"},{"name":"fetched","schema":"sec"},{"name":"finished","schema":"desk"},{"name":"grant","schema":"account"},{"name":"granted_scope","schema":"account"},{"name":"hand_intensity","schema":"config"},{"name":"hand_shares","schema":"config"},{"name":"held","schema":"desk"},{"name":"identity","schema":"config"},{"name":"index_rule","schema":"config"},{"name":"ipo_request","schema":"account"},{"name":"issuer","schema":"account"},{"name":"last_year_tax","schema":"account"},{"name":"law","schema":"config"},{"name":"listing","schema":"config"},{"name":"lot","schema":"account"},{"name":"mailed","schema":"desk"},{"name":"names","schema":"desk"},{"name":"operations","schema":"config"},{"name":"paired","schema":"desk"},{"name":"part","schema":"desk"},{"name":"placed","schema":"desk"},{"name":"purchase","schema":"desk"},{"name":"rd_concept","schema":"config"},{"name":"rd_override","schema":"config"},{"name":"realized_outside","schema":"account"},{"name":"recipient","schema":"config"},{"name":"refresh","schema":"sec"},{"name":"refused","schema":"desk"},{"name":"relief","schema":"account"},{"name":"roth","schema":"account"},{"name":"run","schema":"desk"},{"name":"sale","schema":"desk"},{"name":"sender","schema":"config"},{"name":"sold","schema":"account"},{"name":"spanned","schema":"sec"},{"name":"split","schema":"account"},{"name":"stated","schema":"sec"},{"name":"stood","schema":"desk"},{"name":"target","schema":"desk"},{"name":"tick","schema":"account"},{"name":"trading","schema":"config"},{"name":"withheld","schema":"account"},{"name":"adopted","schema":"__account"},{"name":"alerts","schema":"__config"},{"name":"alias","schema":"__config"},{"name":"awaiting","schema":"__desk"},{"name":"bought","schema":"__account"},{"name":"candidate","schema":"__config"},{"name":"carried_in","schema":"__account"},{"name":"claim","schema":"__desk"},{"name":"client_secret","schema":"__account"},{"name":"decided","schema":"__desk"},{"name":"decision","schema":"__config"},{"name":"depositary","schema":"__config"},{"name":"dividends","schema":"__account"},{"name":"edition","schema":"__config"},{"name":"event","schema":"__account"},{"name":"fetched","schema":"__sec"},{"name":"finished","schema":"__desk"},{"name":"grant","schema":"__account"},{"name":"granted_scope","schema":"__account"},{"name":"hand_intensity","schema":"__config"},{"name":"hand_shares","schema":"__config"},{"name":"held","schema":"__desk"},{"name":"identity","schema":"__config"},{"name":"index_rule","schema":"__config"},{"name":"ipo_request","schema":"__account"},{"name":"issuer","schema":"__account"},{"name":"last_year_tax","schema":"__account"},{"name":"law","schema":"__config"},{"name":"listing","schema":"__config"},{"name":"lot","schema":"__account"},{"name":"mailed","schema":"__desk"},{"name":"names","schema":"__desk"},{"name":"operations","schema":"__config"},{"name":"paired","schema":"__desk"},{"name":"part","schema":"__desk"},{"name":"placed","schema":"__desk"},{"name":"purchase","schema":"__desk"},{"name":"rd_concept","schema":"__config"},{"name":"rd_override","schema":"__config"},{"name":"realized_outside","schema":"__account"},{"name":"recipient","schema":"__config"},{"name":"refresh","schema":"__sec"},{"name":"refused","schema":"__desk"},{"name":"relief","schema":"__account"},{"name":"roth","schema":"__account"},{"name":"run","schema":"__desk"},{"name":"sale","schema":"__desk"},{"name":"sender","schema":"__config"},{"name":"sold","schema":"__account"},{"name":"spanned","schema":"__sec"},{"name":"split","schema":"__account"},{"name":"stated","schema":"__sec"},{"name":"stood","schema":"__desk"},{"name":"target","schema":"__desk"},{"name":"tick","schema":"__account"},{"name":"trading","schema":"__config"},{"name":"withheld","schema":"__account"}]},"privileges":["ALL"]},
-			{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"DOMAIN","names":[{"name":"__sha256","schema":"config"},{"name":"character","schema":"config"},{"name":"gate","schema":"desk"},{"name":"kind","schema":"account"},{"name":"mail","schema":"desk"},{"name":"outcome_kind","schema":"desk"},{"name":"refusal_kind","schema":"desk"},{"name":"sale_reason","schema":"desk"},{"name":"server","schema":"account"},{"name":"side","schema":"desk"},{"name":"solve","schema":"desk"},{"name":"stage","schema":"desk"},{"name":"standing_kind","schema":"desk"},{"name":"taxonomy","schema":"sec"},{"name":"verdict","schema":"desk"},{"name":"__text_3lsrt4l3su","schema":"config"},{"name":"__text_yaxdse7h4y","schema":"config"},{"name":"__text_mvtvgfpro4","schema":"config"},{"name":"__text_ct7ngqzdfk","schema":"config"},{"name":"__text_owocrozpj7","schema":"config"},{"name":"__text_mfcdhjaw6p","schema":"config"},{"name":"__text_ygwhfbvgnv","schema":"config"},{"name":"__text_7wzwz65nxd","schema":"config"},{"name":"__text_mz6waibcdu","schema":"config"},{"name":"__text_ds5ub52haj","schema":"config"},{"name":"__text_2nx3hima3n","schema":"config"},{"name":"__text_5ev4yhj7y2","schema":"config"},{"name":"__domain_fmse5ie6v4","schema":"config"},{"name":"__domain_eccfo2bncw","schema":"config"},{"name":"__domain_ck3xxummmy","schema":"config"},{"name":"__domain_3fcmko5jy4","schema":"config"},{"name":"__domain_azhscbpabj","schema":"config"},{"name":"__domain_3fcmko5jy4","schema":"config"},{"name":"__domain_mbior6hifm","schema":"config"},{"name":"__domain_qxyt3skugt","schema":"config"},{"name":"__domain_mbior6hifm","schema":"config"},{"name":"__domain_azhscbpabj","schema":"config"},{"name":"__domain_3fcmko5jy4","schema":"config"},{"name":"__domain_jlb553b6ty","schema":"config"},{"name":"__domain_ovnpezqlws","schema":"config"},{"name":"__domain_3fcmko5jy4","schema":"config"},{"name":"__domain_vclsdy7vyh","schema":"config"},{"name":"__domain_gbguwyw25u","schema":"config"},{"name":"__domain_mlpio6xvip","schema":"config"},{"name":"__domain_jlb553b6ty","schema":"config"},{"name":"__domain_azhscbpabj","schema":"config"},{"name":"outcome","schema":"config"},{"name":"standing","schema":"config"}]},"privileges":["ALL"]},
+			{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"DOMAIN","names":[{"name":"__sha256","schema":"config"},{"name":"character","schema":"config"},{"name":"gate","schema":"desk"},{"name":"kind","schema":"account"},{"name":"mail","schema":"desk"},{"name":"outcome_kind","schema":"desk"},{"name":"refusal_kind","schema":"desk"},{"name":"sale_reason","schema":"desk"},{"name":"server","schema":"account"},{"name":"side","schema":"desk"},{"name":"solve","schema":"desk"},{"name":"stage","schema":"desk"},{"name":"standing_kind","schema":"desk"},{"name":"taxonomy","schema":"sec"},{"name":"verdict","schema":"desk"},{"name":"__text_3lsrt4l3su","schema":"config"},{"name":"__text_yaxdse7h4y","schema":"config"},{"name":"__text_mvtvgfpro4","schema":"config"},{"name":"__text_ct7ngqzdfk","schema":"config"},{"name":"__text_owocrozpj7","schema":"config"},{"name":"__text_mfcdhjaw6p","schema":"config"},{"name":"__text_ygwhfbvgnv","schema":"config"},{"name":"__text_7wzwz65nxd","schema":"config"},{"name":"__text_ds5ub52haj","schema":"config"},{"name":"__text_2nx3hima3n","schema":"config"},{"name":"__text_5ev4yhj7y2","schema":"config"},{"name":"__domain_fmse5ie6v4","schema":"config"},{"name":"__domain_eccfo2bncw","schema":"config"},{"name":"__domain_ck3xxummmy","schema":"config"},{"name":"__domain_3fcmko5jy4","schema":"config"},{"name":"__domain_azhscbpabj","schema":"config"},{"name":"__domain_3fcmko5jy4","schema":"config"},{"name":"__domain_mbior6hifm","schema":"config"},{"name":"__domain_qxyt3skugt","schema":"config"},{"name":"__domain_mbior6hifm","schema":"config"},{"name":"__domain_azhscbpabj","schema":"config"},{"name":"__domain_3fcmko5jy4","schema":"config"},{"name":"__domain_jlb553b6ty","schema":"config"},{"name":"__domain_ovnpezqlws","schema":"config"},{"name":"__domain_3fcmko5jy4","schema":"config"},{"name":"__domain_vclsdy7vyh","schema":"config"},{"name":"__domain_gbguwyw25u","schema":"config"},{"name":"__domain_mlpio6xvip","schema":"config"},{"name":"__domain_jlb553b6ty","schema":"config"},{"name":"__domain_azhscbpabj","schema":"config"},{"name":"outcome","schema":"config"},{"name":"standing","schema":"config"}]},"privileges":["ALL"]},
 			{"from":[{"kind":"PUBLIC"}],"inSchema":"config","kind":"alterDefaultPrivileges","on":"TABLES","privileges":["ALL"]},
 			{"from":[{"kind":"PUBLIC"}],"inSchema":"config","kind":"alterDefaultPrivileges","on":"SEQUENCES","privileges":["ALL"]},
 			{"from":[{"kind":"PUBLIC"}],"inSchema":"sec","kind":"alterDefaultPrivileges","on":"TABLES","privileges":["ALL"]},
@@ -12267,7 +12253,7 @@
 	},
 	"schema": "config",
 	"schemaName": "Config",
-	"seal": "3ae21b47ef3b0a6dfb26d5d25c2b2eb1e3fdc3fd7480845fcb19a57fdbd63bcf",
+	"seal": "8fe33e9719632427d042d043569080d974f9b7982d2bf9920039792e5ffbdd46",
 	"theory": {
 		"laws": {
 			"__adopted_in_event_23iqg4ictd": {
@@ -15184,7 +15170,7 @@
 					{
 						"column": "from",
 						"name": "from",
-						"type": "3523afd54720541be52938e1abd197d949040b6a6f68272255714c135e843795",
+						"type": "08e3b327c456af2d80758c6bdafd08818780a4c178cadc70df4db702960366a0",
 						"writing": {
 							"kind": "caller"
 						}
@@ -15762,7 +15748,7 @@
 				]
 			}
 		},
-		"schema": "63cf38493a946d608609bec8ac161f93bd21e4c0c0991f118fbc99f75e681f5d",
+		"schema": "96fecf8818caa678ad3c732c11a8d835f7be3b1029a2473dacb65493a97d3438",
 		"spellings": {
 			"6f455cf9ae3ae949a8ec24d893670b4d80c66103be4934e74c460786dcefcf13": "^[0-9]{10}$"
 		}

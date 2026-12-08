@@ -17,6 +17,12 @@ export type GmailRoute = Readonly<{
 	account: string
 }>
 
+/**
+ * An email address, bare: Gmail's domain-wide delegation acts as the user its assertion's sub names by this alone, and
+ * Google's OAuth endpoint refuses a mailbox with a display name as an invalid user.
+ */
+export type Address = `${string}@${string}`
+
 /** One email: its subject, and its body as text and as html. */
 export type Message = Readonly<{ subject: string; html: string; text: string }>
 
@@ -85,7 +91,7 @@ const mimeLines = (text: string): string =>
 const MIME_LINE_CHARACTERS = 76
 
 /** The message as Gmail's raw send takes it: a multipart/alternative of the text and the html, each base64. */
-const mimeOf = (from: string, to: ReadonlyArray<string>, message: Message, boundary: string) =>
+const mimeOf = (from: Address, to: ReadonlyArray<Address>, message: Message, boundary: string) =>
 	Arr.join(
 		[
 			`From: ${from}`,
@@ -118,8 +124,8 @@ const mimeOf = (from: string, to: ReadonlyArray<string>, message: Message, bound
  */
 export const sendGmail = Effect.fn("rdx25.adapters.gmail.send")(function* (
 	route: GmailRoute,
-	from: string,
-	to: ReadonlyArray<string>,
+	from: Address,
+	to: ReadonlyArray<Address>,
 	message: Message
 ) {
 	const client = yield* HttpClient.HttpClient

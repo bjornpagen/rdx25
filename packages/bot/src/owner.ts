@@ -5,7 +5,6 @@ import { CHARACTERS, Cik, type Day, IsoDay, isoOf, Ticker, ZERO } from "@rdx25/c
 import { Decision, IndexRule, TaxLaw } from "@rdx25/core/policy"
 import { jsonTextOf } from "@rdx25/json"
 import type {
-	Address,
 	Configuration,
 	Depositary,
 	EditionHeader,
@@ -78,10 +77,11 @@ const EditionText = Schema.BigIntFromString.check(Schema.isGreaterThanOrEqualToB
 /** Prose the owner writes: one line. */
 const Prose = Schema.NonEmptyString.check(Schema.isPattern(regex("^[^\\n]+$")))
 
-/** An email address a recipient is reached at: a local part and a domain, as the ledger holds it. */
-const Recipient = Schema.TemplateLiteral([Schema.String, "@", Schema.String]).check(
+/** An email address, bare: a local part and a domain, as the ledger holds a sender and a recipient. */
+const Address = Schema.TemplateLiteral([Schema.String, "@", Schema.String]).check(
 	Schema.isPattern(regex("^[^\\n<>@ ]+@[^\\n<>@ ]+$"))
 )
+type Address = typeof Address.Type
 
 /** A us-gaap or ifrs-full concept read as r&d. */
 const Concept = Schema.String.check(Schema.isPattern(regex("^[A-Za-z][A-Za-z0-9]{0,199}$")))
@@ -196,7 +196,7 @@ const FIELDS: Readonly<Record<Setting, Field<Configuration>>> = {
 		(whole, slippageCeiling) => ({ ...whole, alerts: { ...whole.alerts, slippageCeiling } })
 	),
 	"email.from": field(
-		Prose,
+		Address,
 		(whole) => whole.email.from,
 		(whole, from) => ({ ...whole, email: { ...whole.email, from } })
 	)
@@ -462,9 +462,9 @@ const LISTS = {
 	recipient: list({
 		add: "<address>",
 		remove: "<address>",
-		entry: Schema.Tuple([Recipient]),
+		entry: Schema.Tuple([Address]),
 		of: ([to]): Address => to,
-		key: Recipient,
+		key: Address,
 		keyOf: (to) => to,
 		get: (whole) => whole.email.to,
 		put: (whole, to) =>

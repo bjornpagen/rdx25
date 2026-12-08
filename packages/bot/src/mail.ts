@@ -1,15 +1,16 @@
 import { type GmailFailed, type GmailRoute, sendGmail } from "@rdx25/adapters/gmail"
 import type { Rendered } from "@rdx25/emails/templates"
+import type { Address } from "@rdx25/ledger/configuration"
 import { Context, Effect, Layer } from "effect"
 import { HttpClient } from "effect/http"
 
-/** Sends a rendered email from an address to its recipients; the simulator brings its own. */
+/** Sends a rendered email from a bare address to its recipients; the simulator brings its own. */
 export class Mailer extends Context.Service<
 	Mailer,
 	Readonly<{
 		send: (
-			from: string,
-			to: ReadonlyArray<string>,
+			from: Address,
+			to: ReadonlyArray<Address>,
 			rendered: Rendered
 		) => Effect.Effect<void, GmailFailed>
 	}>

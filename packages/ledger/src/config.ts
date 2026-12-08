@@ -1,12 +1,12 @@
 import * as g from "@bjornpagen/grizzle"
 import {
+	Address,
 	Character,
 	Cik,
 	Count,
 	Factor,
 	Fraction,
 	Holding,
-	Mailbox,
 	Prose,
 	TaxYear,
 	Ticker
@@ -100,16 +100,12 @@ const Alerts = g.relation("Alerts", { edition: EditionNo, slippageCeiling: Facto
 /** Who the emails come from. */
 const Sender = g.relation(
 	"Sender",
-	{ edition: EditionNo, from: Mailbox, recipients: g.drawn(g.natural) },
+	{ edition: EditionNo, from: Address, recipients: g.drawn(g.natural) },
 	["edition"]
 )
 
 /** Who the emails go to, each address once. */
-const Recipient = g.relation(
-	"Recipient",
-	{ edition: EditionNo, to: g.str.bytes(320, g.str.regex("^[^\\n<>@ ]+@[^\\n<>@ ]+$", "su")) },
-	["edition", "to"]
-)
+const Recipient = g.relation("Recipient", { edition: EditionNo, to: Address }, ["edition", "to"])
 
 /**
  * A tax year's law (§6.2), every dollar and rate exact: the days after which a lot is long-term, ordinary taxable
