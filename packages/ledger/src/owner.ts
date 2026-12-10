@@ -1,26 +1,38 @@
+import * as gHttp from "@bjornpagen/grizzle/http"
 import * as gRuntime from "@bjornpagen/grizzle/runtime"
 import { Array as Arr, Effect, Layer, Option } from "effect"
-import { editionOf } from "#config.ts"
 import {
 	type Configuration,
 	configurationOf,
 	type EditionHeader,
+	editionParams,
 	editionRowsOf,
 	headerOf
 } from "#configuration.ts"
 import { balanceOf, cikOf, dollarsOf, holdingOf, taxYearOf, tickerOf } from "#domains.ts"
 import { type Facts, factsOf } from "#facts.ts"
-import { connectionOf, type LedgerConnection, POOL_SESSIONS, refusals, writtenOf } from "#ledger.ts"
+import { connectionOf, type LedgerConnection, refusals, writtenOf } from "#ledger.ts"
 import Owner from "#migrations/config/served/owner.ts"
 import { calendarOf, numericOf } from "#wire.ts"
 
-/** The owner's database layer over the ledger: the owner's login, one session. */
-export const ownerLayer = (connection: LedgerConnection) =>
+/** The owner's database layer over the ledger: the owner's login, with a pool of `sessions` sessions. */
+export const ownerLayer = (connection: LedgerConnection, sessions: number) =>
 	Layer.unwrap(
 		Effect.map(connectionOf(connection), (reached) =>
-			gRuntime.DbLayer.make({ ...reached, login: Owner, pool: { max: POOL_SESSIONS } })
+			gRuntime.DbLayer.make({
+				...reached,
+				login: Owner,
+				pool: { kind: "kept", max: sessions }
+			})
 		)
 	)
+
+/**
+ * Grizzle HTTP/SSE fetch handler serving the `Owner` login for the Grizzle-generated `@rdx25/cli` (`rdx25`).
+ * Every read is `g.answered(...)`, so zero LiveSource / replication slot is needed.
+ */
+export const ownerHttpHandler = (heartbeatMs: number) =>
+	gHttp.httpHandler({ logins: [Owner], heartbeatMs })
 
 /** The one answer a read of the whole of something delivers. */
 const whole = <A>(read: Iterable<A>): A => Option.getOrThrow(Arr.head(Arr.fromIterable(read)))
@@ -28,34 +40,15 @@ const whole = <A>(read: Iterable<A>): A => Option.getOrThrow(Arr.head(Arr.fromIt
 /** Every edition's header, in the order made. */
 export const editions = Effect.fn("rdx25.owner.editions")(function* () {
 	const db = yield* gRuntime.Db.open(Owner.roles.editor, {})
-	const answered = yield* db.workload.editions.once({ params: {}, facts: {} })
+	const answered = yield* db.workload.editions.once()
 	return Arr.map(whole(answered).editions, headerOf)
 }, Effect.scoped)
 
 /** One edition whole, under its header. */
 export const edition = Effect.fn("rdx25.owner.edition")(function* (header: EditionHeader) {
-	const number = editionOf(header.edition)
 	const db = yield* gRuntime.Db.open(Owner.roles.editor, {})
 	const answered = yield* db.workload.edition.once({
-		params: {
-			"trading.edition": number,
-			"decision.edition": number,
-			"indexRule.edition": number,
-			"operations.edition": number,
-			"alerts.edition": number,
-			"sender.edition": number,
-			"recipients.edition": number,
-			"laws.edition": number,
-			"candidates.edition": number,
-			"identities.edition": number,
-			"aliases.edition": number,
-			"rdOverrides.edition": number,
-			"rdConcepts.edition": number,
-			"handIntensities.edition": number,
-			"handShares.edition": number,
-			"depositaries.edition": number,
-			"listings.edition": number
-		},
+		params: editionParams(header.edition),
 		facts: {}
 	})
 	const configuration: Configuration = configurationOf(
@@ -84,7 +77,7 @@ export const edit = Effect.fn("rdx25.owner.edit")(function* (configuration: Conf
 /** Every fact the owner stated, and every IPO request. */
 export const facts = Effect.fn("rdx25.owner.facts")(function* () {
 	const db = yield* gRuntime.Db.open(Owner.roles.editor, {})
-	const answered = yield* db.workload.facts.once({ params: {}, facts: {} })
+	const answered = yield* db.workload.facts.once()
 	const read: Facts = factsOf(whole(answered))
 	return read
 }, Effect.scoped)

@@ -1,0 +1,164 @@
+{
+	"files": [
+		{
+			"path": "README.md",
+			"sha256": "73c5ab7dcc0cc3312ffd9bf0ebea835330f05003098a90a4611004483ae51e72",
+			"size": 8583
+		},
+		{
+			"path": "generation-report.json",
+			"sha256": "1365b3e1b0444d848b1f345c5618095af25d350ab60dc5323fba70ccf99ff499",
+			"size": 17811
+		},
+		{
+			"path": "package.json",
+			"sha256": "13ffdea126b0b4702fa70859c97b7d8bf28644a463b4411dfaa00cce6abf2a97",
+			"size": 634
+		},
+		{
+			"path": "src/api/editor.ts",
+			"sha256": "987f15f55f1308497bee25b8c171413a859d0473452d601a9291c79e02ace8fc",
+			"size": 11667
+		},
+		{
+			"path": "src/api/security.ts",
+			"sha256": "a8a1fa9de056eda5db3db8aac0355655b8967089328aa457a8f8f8bb6ddc7e6e",
+			"size": 114
+		},
+		{
+			"path": "src/api/servers.ts",
+			"sha256": "4314262717705bdcee6aeabfb946dfabea46b3c510bc1120b0ab34abeb23bbe5",
+			"size": 243
+		},
+		{
+			"path": "src/bin.ts",
+			"sha256": "7234fa92fae292c3d2e03cbc18ae6e15c363a03c9ed6f24903b25e5d4e9b4f16",
+			"size": 2210
+		},
+		{
+			"path": "src/cli/editor.ts",
+			"sha256": "36b380661466c7840c4384397a1b427bc56dde7b66dc57ddf827d502709e195f",
+			"size": 21902
+		},
+		{
+			"path": "src/cli/root.ts",
+			"sha256": "70d2c094d4aaede35a842dae19e2e9638b4cfa95e82dd1c6cca7c3d6be066c0f",
+			"size": 1513
+		},
+		{
+			"path": "src/domain/errors.ts",
+			"sha256": "49ae53f2a533f7b428489e9a34be295e6a6e9927b2b5663a4e57fbbd0d0a9626",
+			"size": 7422
+		},
+		{
+			"path": "src/domain/schemas.ts",
+			"sha256": "e8494985f0b69edd4c6095910d7a30311acfe663fccbbd6c4229cedb4ebf7ccd",
+			"size": 154606
+		},
+		{
+			"path": "src/main.ts",
+			"sha256": "dfa502de460795cde6c2316be35c0192dafed746a2a8d63e97f449c66c8d0f65",
+			"size": 530
+		},
+		{
+			"path": "src/runtime/auth.ts",
+			"sha256": "0e62893b6d297d43acf28036c159817708d77be49e3c21ea4579414cc6dd60c5",
+			"size": 42123
+		},
+		{
+			"path": "src/runtime/base-url.ts",
+			"sha256": "b8d1f6c54d55ea6481bb3555fa3a3e5c0fc0854827156f6f3e4b4fff02902a56",
+			"size": 15116
+		},
+		{
+			"path": "src/runtime/client.ts",
+			"sha256": "dd1a32b9d72ec1b59a1a203183dc81a6ecb6da22a2431d5a9afdb78483d3bb84",
+			"size": 41885
+		},
+		{
+			"path": "src/runtime/describe.ts",
+			"sha256": "8a6c4f525ea8ad92cb64af75bed417626db55eed35839033ab0a78d9b15504c0",
+			"size": 10862
+		},
+		{
+			"path": "src/runtime/groups.ts",
+			"sha256": "32048647f0d40b8c4797072620051b0147f888ce4c3485f4e21541e84fc3b04d",
+			"size": 3122
+		},
+		{
+			"path": "src/runtime/input.ts",
+			"sha256": "13001b950f0cf6f285ab93854eee0d9777831c20ba35778c7f046f3567457174",
+			"size": 52074
+		},
+		{
+			"path": "src/runtime/json.ts",
+			"sha256": "c6ca78335b29acf93d2bc4b8d0942daaf0cfd403d1c237772738eb407f8e4b9e",
+			"size": 18572
+		},
+		{
+			"path": "src/runtime/lines.ts",
+			"sha256": "3695156c3359d20ac120ce0fd60218a74f940552378eedf66477d62559f21b98",
+			"size": 3519
+		},
+		{
+			"path": "src/runtime/multipart.ts",
+			"sha256": "06d408bc04c960206ba16bd5c8da5ca93913c5d5f421547002f8513d93b88f9a",
+			"size": 10079
+		},
+		{
+			"path": "src/runtime/negotiate.ts",
+			"sha256": "2f53b2861e0d4511796b07dd016871a5548eb618106d9d7592acf51362a97b59",
+			"size": 6953
+		},
+		{
+			"path": "src/runtime/output.ts",
+			"sha256": "ff004a9ded7ba4bc4fb3a78d95eee7ccb801cbb6ae67259d7b49af9bd94d68e7",
+			"size": 93480
+		},
+		{
+			"path": "src/runtime/read.ts",
+			"sha256": "10373bc09cafdae25136d437a06de31987db06df1fcf8492a8cf4f73ca325ba6",
+			"size": 21859
+		},
+		{
+			"path": "src/runtime/redact.ts",
+			"sha256": "668b0eff136e33a3a8925773e89d7e649d8c9b51421beb2147d35ca32a16158b",
+			"size": 14887
+		},
+		{
+			"path": "src/runtime/response.ts",
+			"sha256": "e60bec5bcca6c2dc3ec1c57eb1ba3d336e43d63a8d43823b19e68565a7e85a20",
+			"size": 10025
+		},
+		{
+			"path": "src/runtime/sequential.ts",
+			"sha256": "9cf4412ce15f73fee2fd5429017f493053d2f7cce70ddf2c4f650b920933a8c1",
+			"size": 22274
+		},
+		{
+			"path": "src/runtime/serialize.ts",
+			"sha256": "723e3dbc27a4bdabc28015044cd28e9e986860214b0649c2effb6535f77b3cfe",
+			"size": 81921
+		},
+		{
+			"path": "src/runtime/sse.ts",
+			"sha256": "b2cbffbd920ef709e29ad80c37fd1e90172c693fbfed46b90f423c2386963090",
+			"size": 26921
+		},
+		{
+			"path": "src/runtime/utf8.ts",
+			"sha256": "235a236b98b4f814739852661c117216adc05e9190c5165680e5f01fac4512a7",
+			"size": 4804
+		},
+		{
+			"path": "tsconfig.build.json",
+			"sha256": "f30e2b39300b8fb1e57cda1daab84817864d9fd01a868b52fcccc911b86fa1ff",
+			"size": 306
+		},
+		{
+			"path": "tsconfig.json",
+			"sha256": "2a45d589a0962defd8d788aabf1f1cfff19386f66e75f5ada2ef3bef1be522e2",
+			"size": 315
+		}
+	]
+}

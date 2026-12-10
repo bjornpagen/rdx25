@@ -22,10 +22,23 @@ import { RefreshDay } from "#sec.ts"
 const tradingDayKey = Symbol("TradingDay")
 
 /** A trading day the bot decided: everything decided on it is written once, by the run that decides it. */
-export const TradingDay = g.domain<typeof tradingDayKey>()("TradingDay", g.date)
+export const TradingDay = g.domain(tradingDayKey, "TradingDay", g.date)
 
 /** The ledger's trading day of a calendar day. */
 export const tradingDayOf = g.mintOf(tradingDayKey)
+
+/** Derived over Account: every sale relieving a lot occurs on or after the day the lot opened. */
+const RelievedLot = g.derived(
+	"RelievedLot",
+	g.query(Account).rule((r) => {
+		const { tick, seq, lot, cik, day: soldDay } = g.v(Account.relations.Relief, "relief")
+		const { opened: openedDay } = g.v(Account.relations.Lot, "lot")
+		return r
+			.match(Account.relations.Relief, { tick, seq, lot, cik, day: soldDay })
+			.match(Account.relations.Lot, { id: lot, cik, opened: openedDay })
+			.find({ tick, seq, lot, soldDay, openedDay })
+	})
+)
 
 /** Where a run is: what a run that stopped had reached, so the next run and the owner know how far it got. */
 export const STAGES = ["observe", "decide", "place", "settle", "record", "report"] as const
@@ -129,7 +142,7 @@ const Target = g.relation("Target", { day: TradingDay, cik: Cik, weight: Fractio
  * A gate's line as the tick email writes it: one line, short enough to key a held day's gate by, under PostgreSQL's
  * 2704-byte B-tree entry with the day and the gate beside it.
  */
-const GateLine = g.str.bytes(1000, g.str.regex("^[^\\n]+$", "su"))
+const GateLine = g.str.and(g.str.bytes(1000), g.str.regex("^[^\\n]+$", "su"))
 
 /** A gate that held a decided day (§8), and its line as the tick email writes it: what it saw. */
 const Held = g.relation("Held", { day: TradingDay, gate: g.closedId(Gate), line: GateLine }, [
@@ -230,6 +243,34 @@ const Mailed = g.relation("Mailed", { on: TradingDay, mail: g.closedId(Mail), at
 	"mail"
 ])
 
+/** A server the bot holds a grant from: the broker. Scoped to Desk so owner's Account login never reads OAuth tokens. */
+const Server = g.closed.unordered("Server", ["robinhood"])
+
+/** Text an authorization server issued: visible ASCII. */
+const Issued = g.str.and(g.str.bytes(8192), g.str.regex("^[\\x21-\\x7e]+$"))
+
+/**
+ * A server's standing grant, as the last consent or refresh left it: the authorization server it registered with, the
+ * client it registered, and the refresh token, which each refresh replaces.
+ */
+const Grant = g.relation(
+	"Grant",
+	{ server: g.closedId(Server), issuer: Issued, client: Issued, refresh: Issued },
+	["server"]
+)
+
+/** The secret of a grant's registered client, for a server that issued one. */
+const ClientSecret = g.relation("ClientSecret", { server: g.closedId(Server), secret: Issued }, [
+	"server"
+])
+
+/** A scope a grant holds, as the server named it. A grant that names none holds its server's default scope. */
+const GrantedScope = g.relation(
+	"GrantedScope",
+	{ server: g.closedId(Server), scope: g.str.regex("^[\\x21\\x23-\\x5b\\x5d-\\x7e]{1,255}$") },
+	["server", "scope"]
+)
+
 /** The claims of one side. */
 const claimed = (side: (typeof SIDES)[number]) =>
 	g.select(Claim, (claim) => claim.eq(claim.side, side))
@@ -243,16 +284,20 @@ export const Desk = g.schema.extend(
 	[Account],
 	"Desk",
 	[
+		RelievedLot,
 		StageKind,
 		OutcomeKind,
+		Outcome,
 		Solve,
 		Verdict,
 		Gate,
 		StandingKind,
+		Standing,
 		Side,
 		SaleReason,
 		RefusalKind,
 		Mail,
+		Server,
 		Run,
 		Finished,
 		Decided,
@@ -268,10 +313,23 @@ export const Desk = g.schema.extend(
 		Placed,
 		Awaiting,
 		Refused,
-		Mailed
+		Mailed,
+		Grant,
+		ClientSecret,
+		GrantedScope
 	],
 	[
-		g.sealed(g.unit("DayUnit", { day: TradingDay })),
+		g.law(
+			{ name: "SoldAfterOpening", source: "Tax Lot Chronology" },
+			g.check("SoldAfterOpening", RelievedLot, (r) => r.ge(r.soldDay, r.openedDay))
+		),
+		g.law(
+			{ name: "DecidedOnOrAfterRefresh", source: "Decision Chronology" },
+			g.check("DecidedOnOrAfterRefresh", Decided, (d) =>
+				d.ge(g.Type.base(d.day), g.Type.base(d.refresh))
+			)
+		),
+		g.unit.sealed("DayUnit", { day: TradingDay }),
 		g.contained(g.on(Finished, "at"), g.on(Run, "at")),
 		g.counted(g.on(Stood, "day"), g.fin(Decided, "standings")),
 		g.counted(g.on(Purchase, "day"), g.fin(Decided, "purchases")),
@@ -308,6 +366,12 @@ export const Desk = g.schema.extend(
 			g.on(Claim, "on", "cik", "side", "part")
 		),
 		g.contained(g.on(Account.relations.Sold, "order"), g.on(Placed, "order")),
-		g.race(Claim)
+		g.race(Claim),
+		g.unit("GrantUnit", { server: g.closedId(Server) }),
+		g.mutable(Grant),
+		g.mutable(ClientSecret),
+		g.mutable(GrantedScope),
+		g.contained(g.on(GrantedScope, "server"), g.on(Grant, "server")),
+		g.contained(g.on(ClientSecret, "server"), g.on(Grant, "server"))
 	]
 )

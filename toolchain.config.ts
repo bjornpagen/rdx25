@@ -116,7 +116,10 @@ export default toolchain({
 			unstableApiUsage: "Effect's whole Node platform layer is marked unstable"
 		}
 	},
-	exceptions: [],
+	exceptions: [
+		{ rule: "ts-only-extensions", files: ["packages/ledger/migrations/"] },
+		{ rule: "effect-free-packages", files: ["packages/cli/tsconfig.json"] }
+	],
 	effectFree: [],
 	packs: { properties: true }
 })

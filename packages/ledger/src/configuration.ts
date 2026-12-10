@@ -190,6 +190,30 @@ const one = <A>(rows: ReadonlyArray<A>): A => Option.getOrThrow(Arr.head(rows))
 const some = <A>(rows: ReadonlyArray<A>): Arr.NonEmptyReadonlyArray<A> =>
 	Option.getOrThrow(Option.liftPredicate(rows, Arr.isReadonlyArrayNonEmpty<A>))
 
+/** The 17 edition parameters shared by owner, ingest, and bot when reading one edition whole. */
+export const editionParams = (edition: bigint) => {
+	const number = editionOf(edition)
+	return {
+		"trading.edition": number,
+		"decision.edition": number,
+		"indexRule.edition": number,
+		"operations.edition": number,
+		"alerts.edition": number,
+		"sender.edition": number,
+		"recipients.edition": number,
+		"laws.edition": number,
+		"candidates.edition": number,
+		"identities.edition": number,
+		"aliases.edition": number,
+		"rdOverrides.edition": number,
+		"rdConcepts.edition": number,
+		"handIntensities.edition": number,
+		"handShares.edition": number,
+		"depositaries.edition": number,
+		"listings.edition": number
+	} as const
+}
+
 /** An edition's header as core reads it. */
 export const headerOf = (row: HeaderRow): EditionHeader => ({
 	edition: row.edition,

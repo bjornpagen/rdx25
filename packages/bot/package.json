@@ -25,7 +25,7 @@
 		"test": "toolchain-test run",
 		"mutate": "toolchain-test mutate",
 		"auth": "node src/auth.ts",
-		"owner": "node src/owner.ts",
+		"serve:owner": "node src/serve-owner.ts",
 		"adopt": "node src/adopt.ts",
 		"shadow": "node src/report-shadow.ts",
 		"split": "node src/record-split.ts"

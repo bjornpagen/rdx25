@@ -138,6 +138,19 @@ export type Reading = Readonly<{
 	disagreement: Option.Option<Disagreement>
 }>
 
+/** An issuer's cover or weighted-average share count observed from SEC filings on one refresh. */
+export type ObservedShareCount = Readonly<{ end: Day; shares: number }>
+
+/** One fiscal year's r&d intensity observed from SEC filings, keyed by its fiscal year-end day. */
+export type ObservedAnnualFiling = Readonly<{ end: Day; available: Day; intensity: number }>
+
+/** What one refresh observed from SEC filings for a candidate, before applying edition overrides. */
+export type ObservedCandidate = Readonly<{
+	cover: Option.Option<ObservedShareCount>
+	weighted: Option.Option<ObservedShareCount>
+	filings: ReadonlyArray<ObservedAnnualFiling>
+}>
+
 /** A count of an issuer's shares of every class, in ordinary shares, the day it is stated as of and who states it. */
 type Count = Readonly<{ end: Day; shares: number; source: "hand" | "cover" | "weighted" }>
 
@@ -261,10 +274,10 @@ const byAvailable = Order.combine(
  * in its most reported unit, r&d over revenue (no r&d line counts as none), available from the later of the two
  * filings that first reported them. `rdTags` is RD_TAGS, or the issuer's own line where its 10-K puts r&d in another.
  */
-const filingsOf = (
+const annualFilingsOf = (
 	filed: ReadonlyArray<Filed>,
 	rdTags: ReadonlyArray<string>
-): ReadonlyArray<CandidateFiling> =>
+): ReadonlyArray<ObservedAnnualFiling> =>
 	Option.match(
 		Arr.head(
 			Arr.sort(
@@ -288,10 +301,7 @@ const filingsOf = (
 					const value = Option.match(spent, { onNone: () => 0, onSome: (found) => found.value })
 					return [{ end: row.end, available, intensity: value / row.value }]
 				})
-				return Arr.map(Arr.sort(filings, byAvailable), ({ available, intensity }) => ({
-					available,
-					intensity
-				}))
+				return Arr.sort(filings, byAvailable)
 			}
 		}
 	)
@@ -372,6 +382,55 @@ const tradedShares = (count: Count, perReceipt: Option.Option<number>): Option.O
 		(shares) => shares > 0
 	)
 
+/** Distills a candidate's raw SEC facts into the compact observed counts and annual filings stored per refresh. */
+export const observeCandidate = (
+	screen: Screen,
+	candidate: Screen["candidates"][number],
+	filed: ReadonlyArray<Filed>
+): ObservedCandidate => ({
+	cover: Option.map(coverOf(filed), ({ end, shares }) => ({ end, shares })),
+	weighted: Option.map(weightedOf(filed), ({ end, shares }) => ({ end, shares })),
+	filings: annualFilingsOf(filed, rdTagsOf(screen, candidate.cik))
+})
+
+/** Applies the edition's hand counts and depositary ratios to a candidate's stored refresh observation. */
+export const readingFromObserved = (
+	screen: Screen,
+	candidate: Screen["candidates"][number],
+	observed: ObservedCandidate
+): Reading => {
+	const weighted = Option.map(observed.weighted, (w): Count => ({ ...w, source: "weighted" }))
+	const cover = Option.map(observed.cover, (c): Count => ({ ...c, source: "cover" }))
+	const count = countOf([
+		Option.map(
+			Option.fromUndefinedOr(screen.shareCounts.get(candidate.ticker)),
+			(stated): Count => ({ ...stated, source: "hand" })
+		),
+		cover,
+		weighted
+	])
+	return {
+		cik: candidate.cik,
+		ticker: candidate.ticker,
+		shares: Option.flatMap(count, (chosen) =>
+			tradedShares(chosen, Option.fromUndefinedOr(screen.depositary.get(candidate.ticker)))
+		),
+		filings: Arr.map(Arr.sort(observed.filings, byAvailable), ({ available, intensity }) => ({
+			available,
+			intensity
+		})),
+		disagreement: Option.flatMap(
+			Option.filter(count, (chosen) => chosen.source === "cover"),
+			(chosenCover) =>
+				Option.flatMap(weighted, (other) =>
+					Math.abs(chosenCover.shares / other.shares - 1) > SHARE_COUNT_TOLERANCE
+						? Option.some({ cover: chosenCover.shares, weighted: other.shares })
+						: Option.none()
+				)
+		)
+	}
+}
+
 /**
  * What the screen reads of one candidate of the edition from its facts in one refresh (§3.2, §3.3): its r&d intensity
  * per fiscal year (its override's concepts applied), its shares of every class (`countOf`) in the ticker it trades
@@ -381,34 +440,7 @@ export const readingOf = (
 	screen: Screen,
 	candidate: Screen["candidates"][number],
 	filed: ReadonlyArray<Filed>
-): Reading => {
-	const weighted = weightedOf(filed)
-	const count = countOf([
-		Option.map(
-			Option.fromUndefinedOr(screen.shareCounts.get(candidate.ticker)),
-			(stated): Count => ({ ...stated, source: "hand" })
-		),
-		coverOf(filed),
-		weighted
-	])
-	return {
-		cik: candidate.cik,
-		ticker: candidate.ticker,
-		shares: Option.flatMap(count, (chosen) =>
-			tradedShares(chosen, Option.fromUndefinedOr(screen.depositary.get(candidate.ticker)))
-		),
-		filings: filingsOf(filed, rdTagsOf(screen, candidate.cik)),
-		disagreement: Option.flatMap(
-			Option.filter(count, (chosen) => chosen.source === "cover"),
-			(cover) =>
-				Option.flatMap(weighted, (other) =>
-					Math.abs(cover.shares / other.shares - 1) > SHARE_COUNT_TOLERANCE
-						? Option.some({ cover: cover.shares, weighted: other.shares })
-						: Option.none()
-				)
-		)
-	}
-}
+): Reading => readingFromObserved(screen, candidate, observeCandidate(screen, candidate, filed))
 
 /** What the screen reads of each candidate of the edition from one refresh: a candidate SEC did not answer for has no facts. */
 export const readingsOf = (screen: Screen, refresh: Refresh): ReadonlyArray<Reading> => {

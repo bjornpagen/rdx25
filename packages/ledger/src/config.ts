@@ -15,9 +15,7 @@ import {
 const editionKey = Symbol("EditionNo")
 
 /** An edition's number: the owner's first configuration is 0, and each change is the next. */
-export const EditionNo = g.domain<typeof editionKey>()("EditionNo", g.int8, (v) =>
-	g.Logic.ge(v, 0n)
-)
+export const EditionNo = g.domain(editionKey, "EditionNo", g.int8, (v) => g.Logic.ge(v, 0n))
 
 /** The ledger's edition number of a whole number. */
 export const editionOf = g.mintOf(editionKey)
@@ -237,7 +235,7 @@ export const Config = g.schema(
 	],
 	[
 		g.series(Edition),
-		g.sealed(g.unit("EditionUnit", { edition: EditionNo })),
+		g.unit.sealed("EditionUnit", { edition: EditionNo }),
 		g.check("EditionGoverns", Edition, (e) => e.ge(e.from, e.made)),
 		g.mirrors(g.on(Trading, "edition"), g.on(Edition, "edition")),
 		g.mirrors(g.on(Decision, "edition"), g.on(Edition, "edition")),

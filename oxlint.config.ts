@@ -14,7 +14,12 @@ const { lintConfig } = standard(toolchain)
 /** rdx25's lists for the lint standard; everything else comes from the dev tools' preset. */
 export default defineConfig(
 	lintConfig({
-		ignorePatterns: ["vendor/**", "packages/backtest/history/**", "packages/ledger/migrations/**"],
+		ignorePatterns: [
+			"vendor/**",
+			"packages/backtest/history/**",
+			"packages/cli/**",
+			"packages/ledger/migrations/**"
+		],
 		restrictedImports: {
 			paths: [
 				{
@@ -92,10 +97,17 @@ export default defineConfig(
 							"packages/ledger/src/ingest.ts",
 							"packages/ledger/src/ledger.ts",
 							"packages/ledger/src/owner.ts",
+							"packages/ledger/test/grizzle.config.ts",
 							"packages/ledger/test/ledger.fixtures.ts"
 						],
 						message:
 							"grizzle's runtime, which serves each login its committed workload, is the ledger's: only the logins' modules (ledger.ts, owner.ts, ingest.ts) import it, and the properties' fixtures, which serve each worker's logins under its own role prefix."
+					},
+					{
+						module: "@bjornpagen/grizzle/http",
+						guards: { kind: "module" },
+						doors: ["packages/ledger/src/owner.ts"],
+						message: "grizzle's HTTP door is served only through packages/ledger/src/owner.ts."
 					}
 				]
 			},

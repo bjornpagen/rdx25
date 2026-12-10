@@ -29,7 +29,9 @@ export default g.defineConfig({
 					port: yield* Config.Port("RDX25_LEDGER_PORT").pipe(Config.withDefault(5432))
 				},
 				database,
-				role
+				roleSpace: { kind: "stems" },
+				role,
+				signIn: () => Effect.succeed<g.SignIn>({ kind: "peer" })
 			} as const
 		}
 		const facts = yield* Config.all({
@@ -37,6 +39,10 @@ export default g.defineConfig({
 			port: Config.Port("RDX25_LEDGER_PORT"),
 			ca: Config.NonEmptyString("RDX25_LEDGER_CA")
 		})
+		const password = () =>
+			Config.Redacted("RDX25_LEDGER_OWNER_PASSWORD").pipe(
+				Effect.mapError((cause) => new g.CredentialRefused({ cause }))
+			)
 		return {
 			driver: pgDriver,
 			transport: {
@@ -45,14 +51,14 @@ export default g.defineConfig({
 				port: facts.port,
 				open: () => new net.Socket(),
 				ca: facts.ca,
-				servername: facts.host
+				servername: facts.host,
+				routing: { kind: "direct" },
+				credential: { kind: "password", password }
 			},
 			database,
+			roleSpace: { kind: "stems" },
 			role,
-			password: () =>
-				Config.Redacted("RDX25_LEDGER_OWNER_PASSWORD").pipe(
-					Effect.mapError((cause) => new g.CredentialError({ cause }))
-				)
+			signIn: () => Effect.map(password(), (pw): g.SignIn => ({ kind: "password", password: pw }))
 		} as const
 	})
 })

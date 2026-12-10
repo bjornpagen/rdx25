@@ -27,6 +27,7 @@ import {
 	configurationOf,
 	type Configuration,
 	type EditionHeader,
+	editionParams,
 	headerOf
 } from "#configuration.ts"
 import type { Mail, Refusal, Solve, Stage, Verdict } from "#desk.ts"
@@ -100,7 +101,8 @@ export const connectionOf = (
 					directory: connection.via.directory,
 					port: connection.via.port
 				},
-				database: connection.database
+				database: connection.database,
+				roleSpace: { kind: "stems" }
 			})
 		case "gate": {
 			const { url, secret } = connection.via
@@ -110,7 +112,8 @@ export const connectionOf = (
 				const reached: gRuntime.DbConnection = {
 					driver: pgDriver,
 					transport: { kind: "webSocket", url, open: gateWebSocket(fetch, secret) },
-					database
+					database,
+					roleSpace: { kind: "stems" }
 				}
 				return reached
 			})
@@ -122,7 +125,11 @@ export const connectionOf = (
 export const botLayer = (connection: LedgerConnection, sessions: number) =>
 	Layer.unwrap(
 		Effect.map(connectionOf(connection), (reached) =>
-			gRuntime.DbLayer.make({ ...reached, login: Bot, pool: { max: sessions } })
+			gRuntime.DbLayer.make({
+				...reached,
+				login: Bot,
+				pool: { kind: "kept", max: sessions }
+			})
 		)
 	)
 
@@ -359,6 +366,7 @@ const recordRowsOf = (at: g.Infer<typeof Instant>, events: ReadonlyArray<Recorde
 				seq,
 				lot: relief.lot,
 				cik: cikOf(event.cik),
+				day: calendarOf(event.day),
 				shares: relief.shares.pipe(numericOf, sharesOf)
 			}))
 		),
@@ -375,11 +383,13 @@ const recordRowsOf = (at: g.Infer<typeof Instant>, events: ReadonlyArray<Recorde
 			...Arr.map(bought, ({ event }) => ({
 				id: event.lot,
 				cik: cikOf(event.cik),
+				opened: calendarOf(event.day),
 				opening: "Bought" as const
 			})),
 			...Arr.map(adopted, ({ event }) => ({
 				id: event.lot,
 				cik: cikOf(event.cik),
+				opened: calendarOf(event.acquired),
 				opening: "Adopted" as const
 			}))
 		],
@@ -645,7 +655,7 @@ const byPlace = Order.combine(
 /** The whole log in the order recorded (its ticks' instants, then each tick's numbering), in one snapshot. */
 export const history = Effect.fn("rdx25.ledger.history")(function* () {
 	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const read = yield* db.workload.history.once({ params: {}, facts: {} })
+	const read = yield* db.workload.history.once()
 	const log = whole(read)
 	const placed = [
 		...Arr.map(log.bought, (row) => ({
@@ -874,7 +884,7 @@ export type Unrecorded = Readonly<{
 /** Every placed part of a sale whose fill the log does not hold yet, whichever run sent it. */
 export const unrecorded = Effect.fn("rdx25.ledger.unrecorded")(function* () {
 	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const rows = yield* db.workload.unrecorded.once({ params: {}, facts: {} })
+	const rows = yield* db.workload.unrecorded.once()
 	return Arr.map(Arr.fromIterable(rows), (row): Unrecorded => ({
 		order: row.order,
 		on: dayOfEpoch(row.day),
@@ -889,7 +899,7 @@ export type Pending = Readonly<{ approval: string; on: Day; key: PartKey }>
 /** Every approval raised that no order answers yet. */
 export const awaiting = Effect.fn("rdx25.ledger.awaiting")(function* () {
 	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const rows = yield* db.workload.awaiting.once({ params: {}, facts: {} })
+	const rows = yield* db.workload.awaiting.once()
 	return Arr.map(Arr.fromIterable(rows), (row): Pending => ({
 		approval: row.approval,
 		on: dayOfEpoch(row.day),
@@ -907,7 +917,7 @@ export const runs = Effect.fn("rdx25.ledger.runs")(function* (since: Day) {
 	return Arr.map(Arr.fromIterable(rows), (row): Run => ({
 		at: row.at,
 		day: dayOfEpoch(row.day),
-		outcome: Option.map(row.finished, ({ outcome }): RunOutcome =>
+		outcome: Option.map(Arr.head(row.finished), ({ outcome }): RunOutcome =>
 			outcome.tag === "crashed" ? { kind: "crashed", stage: outcome.stage } : { kind: outcome.tag }
 		)
 	}))
@@ -936,7 +946,7 @@ export const totals = Effect.fn("rdx25.ledger.totals")(function* (since: Day) {
 /** Every edition's header, in the order made. */
 export const editions = Effect.fn("rdx25.ledger.editions")(function* () {
 	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const answered = yield* db.workload.editions.once({ params: {}, facts: {} })
+	const answered = yield* db.workload.editions.once()
 	const read = whole(answered)
 	return Arr.map(read.editions, headerOf)
 }, Effect.scoped)
@@ -944,27 +954,8 @@ export const editions = Effect.fn("rdx25.ledger.editions")(function* () {
 /** One edition whole, under its header. */
 export const edition = Effect.fn("rdx25.ledger.edition")(function* (header: EditionHeader) {
 	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const number = editionOf(header.edition)
 	const answered = yield* db.workload.edition.once({
-		params: {
-			"trading.edition": number,
-			"decision.edition": number,
-			"indexRule.edition": number,
-			"operations.edition": number,
-			"alerts.edition": number,
-			"sender.edition": number,
-			"recipients.edition": number,
-			"laws.edition": number,
-			"candidates.edition": number,
-			"identities.edition": number,
-			"aliases.edition": number,
-			"rdOverrides.edition": number,
-			"rdConcepts.edition": number,
-			"handIntensities.edition": number,
-			"handShares.edition": number,
-			"depositaries.edition": number,
-			"listings.edition": number
-		},
+		params: editionParams(header.edition),
 		facts: {}
 	})
 	const read = whole(answered)
@@ -983,7 +974,7 @@ export const edition = Effect.fn("rdx25.ledger.edition")(function* (header: Edit
 /** Every fact the owner stated, and every IPO request. */
 export const facts = Effect.fn("rdx25.ledger.facts")(function* () {
 	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const answered = yield* db.workload.facts.once({ params: {}, facts: {} })
+	const answered = yield* db.workload.facts.once()
 	const read: Facts = factsOf(whole(answered))
 	return read
 }, Effect.scoped)
@@ -991,7 +982,7 @@ export const facts = Effect.fn("rdx25.ledger.facts")(function* () {
 /** Every refresh's day, oldest first. */
 export const refreshes = Effect.fn("rdx25.ledger.refreshes")(function* () {
 	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const answered = yield* db.workload.refreshes.once({ params: {}, facts: {} })
+	const answered = yield* db.workload.refreshes.once()
 	const read = whole(answered)
 	return Arr.sort(
 		Arr.map(read.refreshes, (row) => dayOfCalendar(row.refresh)),
@@ -1000,18 +991,17 @@ export const refreshes = Effect.fn("rdx25.ledger.refreshes")(function* () {
 }, Effect.scoped)
 
 /**
- * One candidate's facts of one refresh, as the ledger delivers them, which core's screen reads. A refresh is read a
- * candidate at a time: it holds every filing of every candidate, which together outgrow a Worker's memory.
+ * One refresh's entire compact universe observation snapshot in a single query: cover counts, weighted counts,
+ * and annual R&D intensities for every candidate of that refresh.
  */
-export const refreshed = Effect.fn("rdx25.ledger.refreshed")(function* (refresh: Day, cik: Cik) {
+export const refreshSnapshot = Effect.fn("rdx25.ledger.refreshSnapshot")(function* (refresh: Day) {
 	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
 	const refreshDay = refreshDayOf(calendarOf(refresh))
-	const answered = yield* db.workload.refreshed.once({
+	const answered = yield* db.workload.refreshSnapshot.once({
 		params: {
-			"spanned.refresh": refreshDay,
-			"spanned.cik": cikOf(cik),
-			"stated.refresh": refreshDay,
-			"stated.cik": cikOf(cik)
+			"covers.refresh": refreshDay,
+			"weighteds.refresh": refreshDay,
+			"intensities.refresh": refreshDay
 		},
 		facts: {}
 	})
@@ -1042,7 +1032,7 @@ export type Grant = Readonly<{
  */
 export const heldGrant = Effect.fn("rdx25.ledger.heldGrant")(function* () {
 	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const answered = yield* db.workload.grants.once({ params: {}, facts: {} })
+	const answered = yield* db.workload.grants.once()
 	const read = whole(answered)
 	return Option.map(Arr.head(read.grants), (row): Grant => ({
 		issuer: row.issuer,

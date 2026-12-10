@@ -1,0 +1,13 @@
+{
+	"compilerOptions": {
+		"allowImportingTsExtensions": false,
+		"declaration": false,
+		"noEmit": false,
+		"outDir": "dist",
+		"rewriteRelativeImportExtensions": true,
+		"rootDir": "."
+	},
+	"exclude": ["node_modules", "dist"],
+	"extends": "./tsconfig.json",
+	"include": ["src/**/*.ts"]
+}

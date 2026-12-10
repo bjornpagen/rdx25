@@ -847,7 +847,9 @@ export const breachesRefused = property.explore(breakingGen, {
 		"unopened",
 		"foreign",
 		"resold",
-		"streak"
+		"streak",
+		"soldBeforeOpening",
+		"decidedBeforeRefresh"
 	],
 	check: (resources, c) => (breaking) =>
 		Effect.gen(function* () {

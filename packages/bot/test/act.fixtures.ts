@@ -302,7 +302,7 @@ export const ledgerOf = (decided: DecidedDay, parts: ReadonlyArray<Claimed>) => 
 		edition: () => unused,
 		facts: unused,
 		refreshes: unused,
-		refreshed: () => unused,
+		refreshSnapshot: () => unused,
 		heldGrant: unused,
 		grant: () => unused
 	})

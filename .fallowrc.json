@@ -8,9 +8,11 @@
 		"packages/ledger/test/grizzle.config.ts",
 		"packages/ledger/grizzle.config.ts",
 		"packages/bot/src/worker-tick.ts",
-		"packages/bot/src/worker-refresh.ts"
+		"packages/bot/src/worker-refresh.ts",
+		"packages/bot/src/serve-owner.ts",
+		"packages/ledger/scripts/generate-cli.ts"
 	],
-	"ignorePatterns": ["vendor/**"],
+	"ignorePatterns": ["vendor/**", "packages/cli/**"],
 	"ignoreDependencies": ["@effect/language-service"],
 	"rules": {
 		"require-suppression-reason": "error"
@@ -37,6 +39,7 @@
 				"name": "ledger",
 				"patterns": [
 					"packages/ledger/src/**",
+					"packages/ledger/scripts/**",
 					"packages/ledger/grizzle.config.ts",
 					"packages/ledger/pg.config.ts",
 					"packages/ledger/migrations/**"

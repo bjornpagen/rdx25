@@ -1,4 +1,4 @@
-import type { Cik, Day } from "@rdx25/core/model"
+import type { Day } from "@rdx25/core/model"
 import type { Configuration, EditionHeader } from "@rdx25/ledger/configuration"
 import type { Mail } from "@rdx25/ledger/desk"
 import type { Facts } from "@rdx25/ledger/facts"
@@ -29,7 +29,7 @@ import {
 	type Pending,
 	type Recorded,
 	record,
-	refreshed,
+	refreshSnapshot,
 	refreshes,
 	type Run,
 	type RunOutcome,
@@ -49,8 +49,8 @@ export class LedgerFailed extends Schema.TaggedError<
 	{ readonly brand: unique symbol }
 >()("LedgerFailed", { message: Schema.String }) {}
 
-/** One candidate's facts of one refresh, as the ledger delivers them. */
-export type Refreshed = Effect.Success<ReturnType<typeof refreshed>>
+/** One refresh's compact universe observations (covers, weighteds, annual intensities), read in one query. */
+export type RefreshSnapshot = Effect.Success<ReturnType<typeof refreshSnapshot>>
 
 /**
  * The ledger as the bot uses it, every call one transaction or one snapshot: a run begun and finished; a day decided,
@@ -85,7 +85,7 @@ export class LedgerStore extends Context.Service<
 		edition: (header: EditionHeader) => Effect.Effect<Configuration, LedgerFailed>
 		facts: Effect.Effect<Facts, LedgerFailed>
 		refreshes: Effect.Effect<ReadonlyArray<Day>, LedgerFailed>
-		refreshed: (refresh: Day, cik: Cik) => Effect.Effect<Refreshed, LedgerFailed>
+		refreshSnapshot: (refresh: Day) => Effect.Effect<RefreshSnapshot, LedgerFailed>
 		heldGrant: Effect.Effect<Option.Option<Grant>, LedgerFailed>
 		grant: (server: Server, kept: Grant) => Effect.Effect<Written, LedgerFailed>
 	}>
@@ -130,34 +130,18 @@ export const refusalOf = (written: Written): Option.Option<string> => {
 const failed = (cause: unknown) => LedgerFailed.make({ message: Formatter.format(cause) })
 
 /**
- * The sessions the bot's pool holds: a run reads every candidate's facts of a refresh at once, and claims and answers
- * each of a day's orders beside the others, each call one transaction on a session of its own, and the pool admits as
- * many calls at a time as it holds sessions.
+ * The sessions the bot's pool holds: the universe snapshot is one single query, while claims and broker answers run
+ * concurrently across a trading day's orders. Four sessions handle concurrent order claims without holding excess
+ * cluster slots.
  *
- * @limitKind measured
+ * @limitKind derived
  * @owner the bot's ledger store (packages/bot/src/store.ts)
  * @unit sessions
  * @scope one run's pool on the ledger as the bot's login: a Worker invocation's, or an owner's command's
- * @evidence packages/bot/out/pool-width/2026-12-07.jsonl, written by `node out/pool-width/measure.ts` in packages/bot
- *   with RDX25_LEDGER_SOCKET at a forward of the cluster's socket: the universe read's time at each pool width
- * @observed 2026-12-07, two runs between 21:20 and 21:32 UTC, each width's times within a tenth of the other's
- * @environment a MacBook Pro (Darwin 27.2.0, Node 26.13.0) reaching a remote PostgreSQL 19 cluster
- *   (PostgreSQL 19, max_connections 100, 3 reserved) through an ssh forward of its socket, the sim's report running
- *   beside it on 2 sessions
- * @workload the tick's universe read: the latest refresh's facts of the edition's 220 candidates, 27,389 rows, one
- *   workload call a candidate, all at once, at pool widths 1, 2, 4, 8 and 16, twice each
- * @result 10.3 s and 10.5 s at 1, 5.1 s at 2, 2.7 s at 4, 1.3 s and 1.4 s at 8, 0.72 s and 0.77 s at 16: the time falls
- *   in proportion to the width throughout, so no width up to 16 saturates the cluster; the Worker's path through
- *   the WebSocket gate, slower a round trip (the first live tick read the universe one session at a time in under 84 s),
- *   was not measured
- * @decision throughput sets no width: every session divides the read again, and each holds one of the cluster's 97
- *   connections it shares with other services and operator sessions. Eight cuts the read eightfold, to about a second on
- *   this path and at most about ten on the Worker's, while holding under a tenth of the cluster; sixteen would halve
- *   that again at twice the connections. The width is a choice on a measured line, not a saturation point
- * @revalidate the Worker's own read of the universe in Workers Logs once a token may read them, a candidate list far
- *   from 220, another database's sessions on the cluster, or a change to the WebSocket gate's path
+ * @derivation liveUniverse reads the entire universe in one query (refreshSnapshot), leaving concurrent order claims/answers as the only parallel DB traffic; 4 slots bound connection footprint well within Desk.bot's CONNECTION LIMIT
+ * @from the single-query refreshSnapshot read (universe.ts) and concurrent order placement (act.ts)
  */
-const BOT_SESSIONS = 8
+const BOT_SESSIONS = 4
 /** The ledger where the connection reaches it, through the bot's login, in a pool of BOT_SESSIONS sessions. */
 export const ledgerStoreLive = (connection: LedgerConnection) =>
 	Layer.effect(
@@ -185,7 +169,7 @@ export const ledgerStoreLive = (connection: LedgerConnection) =>
 				edition: (header) => run(edition(header)),
 				facts: run(facts()),
 				refreshes: run(refreshes()),
-				refreshed: (refresh, cik) => run(refreshed(refresh, cik)),
+				refreshSnapshot: (refresh) => run(refreshSnapshot(refresh)),
 				heldGrant: run(heldGrant()),
 				grant: (server, kept) => run(grant(server, kept))
 			})

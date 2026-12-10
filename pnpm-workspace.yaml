@@ -12,6 +12,7 @@ packages:
   - vendor/grizzle/packages/grizzle
   - vendor/grizzle/packages/openapi
   - vendor/grizzle/packages/text
+  - vendor/grizzle/packages/cli-generator
   # email, the submodule vendor/email pinned at its commit: the one look of every React Email the owner's apps send,
   # which the emails package's templates compose and its build bundles. Its checks stay in its own repository.
   - vendor/email/packages/email
@@ -39,6 +40,7 @@ catalog:
   "@effect/platform-node": 4.1.7
   "@effect/tsgo": 0.69.0
   "@effect/vitest": 4.1.7
+  "@hyperjump/json-schema": 1.18.1
   "@modelcontextprotocol/sdk": 1.32.2
   "@react-email/components": 1.0.12
   "@react-email/render": 2.3.1
@@ -46,22 +48,23 @@ catalog:
   "@types/pg": 8.23.1
   "@types/react": 19.3.3
   "@types/react-dom": 19.3.0
-  arkregex: 0.0.15
+  arkregex: 0.0.21
   effect: 4.1.7
   esbuild: 0.28.2
   eslint-plugin-better-tailwindcss: 4.11.0
-  fallow: 3.52.0
+  fallow: 3.54.0
   lefthook: 2.2.4
-  oxfmt: 0.81.0
+  oxfmt: 0.82.0
   oxlint: 1.96.0
   pg: 8.23.1
   react: 19.3.1
   react-dom: 19.3.1
   tsrs: 7.1.0-beta.tsrs7
-  turbo: 2.11.13
+  turbo: 2.11.14
   typescript: 7.1.0-beta
-  vite: 8.4.0
+  vite: 8.4.1
   vitest: 5.1.2
+  yaml: 2.9.1
 permissions:
   fallow:
     skills: true

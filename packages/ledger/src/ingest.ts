@@ -1,24 +1,29 @@
 import * as gRuntime from "@bjornpagen/grizzle/runtime"
 import type { Cik, Day } from "@rdx25/core/model"
+import type { ObservedCandidate } from "@rdx25/core/universe"
 import { Array as Arr, type BigDecimal, Effect, Layer, Option } from "effect"
-import { editionOf } from "#config.ts"
 import {
 	type Configuration,
 	configurationOf,
 	type EditionHeader,
+	editionParams,
 	headerOf
 } from "#configuration.ts"
-import { cikOf } from "#domains.ts"
+import { cikOf, FACTOR_SCALE, FRACTION_SCALE, secIntensityOf } from "#domains.ts"
 import { connectionOf, type LedgerConnection, POOL_SESSIONS, refusals, writtenOf } from "#ledger.ts"
 import Refresh from "#migrations/config/served/refresh.ts"
 import { refreshDayOf, secValueOf } from "#sec.ts"
-import { calendarOf, numericOf } from "#wire.ts"
+import { calendarOf, numericOf, numericOfNumber } from "#wire.ts"
 
 /** The refresh's database layer over the ledger: its login, one session. */
 export const refreshLayer = (connection: LedgerConnection) =>
 	Layer.unwrap(
 		Effect.map(connectionOf(connection), (reached) =>
-			gRuntime.DbLayer.make({ ...reached, login: Refresh, pool: { max: POOL_SESSIONS } })
+			gRuntime.DbLayer.make({
+				...reached,
+				login: Refresh,
+				pool: { kind: "kept", max: POOL_SESSIONS }
+			})
 		)
 	)
 
@@ -40,23 +45,22 @@ export type Filed = Readonly<{
 	filed: Day
 }>
 
-/** One refresh of SEC's facts, whole: the day it read them, and each candidate SEC answered for with its facts. */
+/** One refresh of SEC's facts, whole: raw deduplicated facts + per-candidate compact observations. */
 export type Refreshing = Readonly<{
 	day: Day
-	answered: ReadonlyArray<readonly [Cik, ReadonlyArray<Filed>]>
+	answered: ReadonlyArray<readonly [Cik, ReadonlyArray<Filed>, ObservedCandidate]>
 }>
 
 /** The one answer a read of the whole of something delivers. */
 const whole = <A>(read: Iterable<A>): A => Option.getOrThrow(Arr.head(Arr.fromIterable(read)))
 
 /**
- * Writes one refresh, whole, in one transaction: the day, the candidates SEC answered for, and every fact of theirs the
- * screen reads, as filed. A day is refreshed once.
+ * Writes one refresh, whole, in one transaction: its sealed RefreshUnit observations (Fetched, CoverCount,
+ * WeightedCount, AnnualIntensity) plus idempotent inserts into the deduplicated global archive (Spanned, Stated).
  */
 export const refresh = Effect.fn("rdx25.ingest.refresh")(function* (refreshing: Refreshing) {
 	const day = refreshDayOf(calendarOf(refreshing.day))
 	const rowOf = (cik: Cik, filed: Filed) => ({
-		refresh: day,
 		cik: cikOf(cik),
 		taxonomy: filed.taxonomy,
 		concept: filed.concept,
@@ -75,6 +79,35 @@ export const refresh = Effect.fn("rdx25.ingest.refresh")(function* (refreshing: 
 				insert: {
 					Refresh: [{ refresh: day }],
 					Fetched: Arr.map(refreshing.answered, ([cik]) => ({ refresh: day, cik: cikOf(cik) })),
+					CoverCount: Arr.flatMap(refreshing.answered, ([cik, , observed]) =>
+						Option.toArray(
+							Option.map(observed.cover, (c) => ({
+								refresh: day,
+								cik: cikOf(cik),
+								end: calendarOf(c.end),
+								shares: secValueOf(numericOfNumber(c.shares, FACTOR_SCALE))
+							}))
+						)
+					),
+					WeightedCount: Arr.flatMap(refreshing.answered, ([cik, , observed]) =>
+						Option.toArray(
+							Option.map(observed.weighted, (w) => ({
+								refresh: day,
+								cik: cikOf(cik),
+								end: calendarOf(w.end),
+								shares: secValueOf(numericOfNumber(w.shares, FACTOR_SCALE))
+							}))
+						)
+					),
+					AnnualIntensity: Arr.flatMap(refreshing.answered, ([cik, , observed]) =>
+						Arr.map(observed.filings, (f) => ({
+							refresh: day,
+							cik: cikOf(cik),
+							end: calendarOf(f.end),
+							available: calendarOf(f.available),
+							intensity: secIntensityOf(numericOfNumber(f.intensity, FRACTION_SCALE))
+						}))
+					),
 					Spanned: Arr.flatMap(refreshing.answered, ([cik, facts]) =>
 						Arr.flatMap(facts, (filed) =>
 							filed.period.kind === "span"
@@ -96,34 +129,15 @@ export const refresh = Effect.fn("rdx25.ingest.refresh")(function* (refreshing: 
 /** Every edition's header, in the order made. */
 export const editions = Effect.fn("rdx25.ingest.editions")(function* () {
 	const db = yield* gRuntime.Db.open(Refresh.roles.refresher, {})
-	const answered = yield* db.workload.editions.once({ params: {}, facts: {} })
+	const answered = yield* db.workload.editions.once()
 	return Arr.map(whole(answered).editions, headerOf)
 }, Effect.scoped)
 
 /** One edition whole, under its header. */
 export const edition = Effect.fn("rdx25.ingest.edition")(function* (header: EditionHeader) {
-	const number = editionOf(header.edition)
 	const db = yield* gRuntime.Db.open(Refresh.roles.refresher, {})
 	const answered = yield* db.workload.edition.once({
-		params: {
-			"trading.edition": number,
-			"decision.edition": number,
-			"indexRule.edition": number,
-			"operations.edition": number,
-			"alerts.edition": number,
-			"sender.edition": number,
-			"recipients.edition": number,
-			"laws.edition": number,
-			"candidates.edition": number,
-			"identities.edition": number,
-			"aliases.edition": number,
-			"rdOverrides.edition": number,
-			"rdConcepts.edition": number,
-			"handIntensities.edition": number,
-			"handShares.edition": number,
-			"depositaries.edition": number,
-			"listings.edition": number
-		},
+		params: editionParams(header.edition),
 		facts: {}
 	})
 	const configuration: Configuration = configurationOf(

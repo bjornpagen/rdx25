@@ -2,7 +2,6 @@ import * as g from "@bjornpagen/grizzle"
 import { Account } from "#account.ts"
 import { Config, EditionNo } from "#config.ts"
 import { Desk, TradingDay } from "#desk.ts"
-import { Cik } from "#domains.ts"
 import { RefreshDay, Sec } from "#sec.ts"
 
 /** The relations an edition holds, every one written whole by the transaction that makes the edition. */
@@ -200,7 +199,9 @@ const oneEdition = g.query(Config).reads({
 
 /** The owner's editing role: the configuration and the account's facts read whole; editions and facts appended. */
 const Editor = g.role(Account, "editor", g.wholeEntriesOf(Account), {
-	insert: [...EDITION, ...FACTS]
+	writes: g.writesUnder("insert", [...EDITION, ...FACTS]),
+	contexts: [],
+	scope: {}
 })
 
 /** One edition, made whole: its header and every relation's rows, in one transaction. */
@@ -249,9 +250,10 @@ const facts = g.query(Account).reads(
 
 /**
  * The owner's login: it makes editions of the configuration and states the return's facts, and reads both. It holds
- * nothing of the desk.
+ * nothing of the desk or of the broker's OAuth grants.
  */
 export const Owner = g.login(Account, "owner", [Editor], {
+	connections: 4,
 	workload: [
 		g.workload(Editor, {
 			edit,
@@ -263,46 +265,68 @@ export const Owner = g.login(Account, "owner", [Editor], {
 	]
 })
 
-/** The refresh's role: the configuration read whole, SEC's facts appended a refresh at a time. */
+/** The refresh's role: the configuration read whole, SEC's deduplicated archive & compact refresh snapshot appended. */
 const Refresher = g.role(Sec, "refresher", g.wholeEntriesOf(Sec), {
-	insert: ["Refresh", "Fetched", "Spanned", "Stated"]
+	writes: g.writesUnder("insert", [
+		"Refresh",
+		"Fetched",
+		"CoverCount",
+		"WeightedCount",
+		"AnnualIntensity",
+		"Spanned",
+		"Stated"
+	]),
+	contexts: [],
+	scope: {}
 })
 
-/** One refresh, made whole: its candidates answered and every fact of theirs the screen reads. */
+/** One refresh, made whole: sealed per-refresh observations + idempotent inserts into the deduplicated raw archive. */
 const oneRefresh = g.ChangeSet.empty(Refresher)
 	.insert(Refresher.relations.Refresh, [])
 	.insert(Refresher.relations.Fetched, [])
+	.insert(Refresher.relations.CoverCount, [])
+	.insert(Refresher.relations.WeightedCount, [])
+	.insert(Refresher.relations.AnnualIntensity, [])
 	.insert(Refresher.relations.Spanned, [])
 	.insert(Refresher.relations.Stated, [])
 
 /** Every refresh's day and how many candidates SEC answered for on it. */
 const refreshes = g.query(Sec).reads(g.rowsOf(Sec, { refreshes: Sec.relations.Refresh }))
 
-const spannedOf = g.query(Sec).rule((r) => {
-	const row = g.v(Sec.relations.Spanned, "spanned")
+const coverCountsOf = g.query(Sec).rule((r) => {
+	const row = g.v(Sec.relations.CoverCount, "cover")
 	return r
-		.match(Sec.relations.Spanned, row)
-		.where(
-			r.and([r.eq(row.refresh, r.param("refresh", RefreshDay)), r.eq(row.cik, r.param("cik", Cik))])
-		)
+		.match(Sec.relations.CoverCount, row)
+		.where(r.eq(row.refresh, r.param("refresh", RefreshDay)))
 		.find(row)
 })
 
-const statedOf = g.query(Sec).rule((r) => {
-	const row = g.v(Sec.relations.Stated, "stated")
+const weightedCountsOf = g.query(Sec).rule((r) => {
+	const row = g.v(Sec.relations.WeightedCount, "weighted")
 	return r
-		.match(Sec.relations.Stated, row)
-		.where(
-			r.and([r.eq(row.refresh, r.param("refresh", RefreshDay)), r.eq(row.cik, r.param("cik", Cik))])
-		)
+		.match(Sec.relations.WeightedCount, row)
+		.where(r.eq(row.refresh, r.param("refresh", RefreshDay)))
 		.find(row)
 })
 
-/** One candidate's facts of one refresh, by kind: a refresh is read a candidate at a time. */
-const refreshed = g.query(Sec).reads({ spanned: spannedOf, stated: statedOf })
+const annualIntensitiesOf = g.query(Sec).rule((r) => {
+	const row = g.v(Sec.relations.AnnualIntensity, "intensity")
+	return r
+		.match(Sec.relations.AnnualIntensity, row)
+		.where(r.eq(row.refresh, r.param("refresh", RefreshDay)))
+		.find(row)
+})
+
+/** One refresh's entire compact universe snapshot in a single query (~1,900 rows, ~150 kB). */
+const refreshSnapshot = g.query(Sec).reads({
+	covers: coverCountsOf,
+	weighteds: weightedCountsOf,
+	intensities: annualIntensitiesOf
+})
 
 /** The refresh's login: it reads the configuration's editions and writes SEC's facts, a refresh at a time. */
 export const Refreshing = g.login(Sec, "refresh", [Refresher], {
+	connections: 2,
 	workload: [
 		g.workload(Refresher, {
 			refresh: oneRefresh,
@@ -317,17 +341,17 @@ export const Refreshing = g.login(Sec, "refresh", [Refresher], {
  * The bot's role: everything read whole; the log, the desk and the grants written. The log and the desk are closed,
  * so it inserts and holds no UPDATE or DELETE of them; the grants are mutable, each refresh replacing its server's.
  */
-const Keeper = g.role(Desk, "keeper", g.wholeEntriesOf(Desk), g.wholeWritesOf(Desk))
+const Keeper = g.role(Desk, "keeper", g.wholeEntriesOf(Desk), {
+	writes: g.wholeWritesOf(Desk),
+	contexts: [],
+	scope: {}
+})
 
 const K = Keeper.relations
 
-/** A run begun: its instant and its day. */
 const begin = g.ChangeSet.empty(Keeper).insert(K.Run, [])
-
-/** A run's outcome. */
 const finish = g.ChangeSet.empty(Keeper).insert(K.Finished, [])
 
-/** A trading day decided, whole, in the one transaction that founds it. */
 const decide = g.ChangeSet.empty(Keeper)
 	.insert(K.Decided, [])
 	.insert(K.Stood, [])
@@ -339,7 +363,6 @@ const decide = g.ChangeSet.empty(Keeper)
 	.insert(K.Names, [])
 	.insert(K.Paired, [])
 
-/** A part claimed for sending: the claim the run holds, or the one another run holds, read back. */
 const claim = g.ChangeSet.empty(Keeper)
 	.insert(K.Claim, [])
 	.read("claim", () =>
@@ -359,13 +382,11 @@ const claim = g.ChangeSet.empty(Keeper)
 		})
 	)
 
-/** What the broker made of claimed parts: the orders it placed, the approvals it raised, the parts it refused. */
 const answer = g.ChangeSet.empty(Keeper)
 	.insert(K.Placed, [])
 	.insert(K.Awaiting, [])
 	.insert(K.Refused, [])
 
-/** One append to the log (§6.1): its tick, its events and their details, the issuers they name and the lots they open. */
 const record = g.ChangeSet.empty(Keeper)
 	.insert(K.Issuer, [])
 	.insert(K.Tick, [])
@@ -377,10 +398,8 @@ const record = g.ChangeSet.empty(Keeper)
 	.insert(K.Lot, [])
 	.insert(K.Split, [])
 
-/** An email sent. */
 const mail = g.ChangeSet.empty(Keeper).insert(K.Mailed, [])
 
-/** A server's grant as a consent or a refresh leaves it: its client, its refresh token, its secret and its scopes. */
 const grant = g.ChangeSet.empty(Keeper)
 	.put(K.Grant, [])
 	.deleteWhere({ ClientSecret: { server: g.param("server", Desk.relations.Grant.fields.server) } })
@@ -388,7 +407,6 @@ const grant = g.ChangeSet.empty(Keeper)
 	.insert(K.ClientSecret, [])
 	.insert(K.GrantedScope, [])
 
-/** The whole log, each kind's detail rows under its kind, every row at its place. */
 const history = g.query(Desk).reads({
 	...g.rowsOf(Desk, {
 		bought: Desk.relations.Bought,
@@ -419,10 +437,6 @@ const history = g.query(Desk).reads({
 		)
 })
 
-/**
- * The latest `count` decided days through `through`, newest first, each with every issuer's standing: the membership
- * the next trading day carries, and the week the §8 gate counts changes over.
- */
 const memberships = g
 	.query(Desk)
 	.rule((r) => {
@@ -572,7 +586,6 @@ const mailedOn = g.query(Desk).rule((r) => {
 		.find(row)
 })
 
-/** One trading day whole: what it decided, and what became of every part claimed on it. */
 const oneDay = g.query(Desk).reads({
 	decided: decidedOn,
 	stood: stoodOn,
@@ -590,10 +603,6 @@ const oneDay = g.query(Desk).reads({
 	mailed: mailedOn
 })
 
-/**
- * Every part of a sale the broker placed whose fill the log does not hold yet, with the lots it names: what a run
- * records when the broker reports the order filled, whichever run sent it.
- */
 const unrecorded = g
 	.query(Desk)
 	.rule((r) => {
@@ -621,7 +630,6 @@ const unrecorded = g
 		"array"
 	)
 
-/** The approvals raised for claimed parts that no order placed from them answers yet. */
 const awaiting = g.query(Desk).rule((r) => {
 	const { approval, on, cik, side, part } = g.v(Desk.relations.Awaiting, "awaiting")
 	return r
@@ -630,7 +638,6 @@ const awaiting = g.query(Desk).rule((r) => {
 		.find({ approval, on, day: g.Time.epochDay(on), cik, side, part })
 })
 
-/** Every run since a day, with its outcome where it recorded one. */
 const runs = g
 	.query(Desk)
 	.rule((r) => {
@@ -647,10 +654,9 @@ const runs = g
 				const { outcome } = g.v(Desk.relations.Finished, "finished")
 				return r.match(Desk.relations.Finished, { at: run.at, outcome }).find({ outcome })
 			}),
-		"option"
+		"array"
 	)
 
-/** Every decided day's account total and verdict since a day: the series the digest's returns read. */
 const totals = g.query(Desk).rule((r) => {
 	const { day, at, edition, refresh, total, solve, verdict, standings, purchases, sales } = g.v(
 		Desk.relations.Decided,
@@ -673,7 +679,6 @@ const totals = g.query(Desk).rule((r) => {
 		.find({ day: g.Time.epochDay(day), total, solve, verdict })
 })
 
-/** A server's grant: its client, refresh token and scopes, and its client's secret if it has one. */
 const grants = g.query(Desk).reads(
 	g.rowsOf(Desk, {
 		grants: Desk.relations.Grant,
@@ -684,10 +689,10 @@ const grants = g.query(Desk).reads(
 
 /**
  * The bot's login: the keeper, which begins and finishes runs, decides days, claims and answers parts, records the log,
- * marks emails sent and keeps the grants; and every read a run makes, each answered at its call, so nothing is served
- * live.
+ * marks emails sent and keeps the grants; and every read a run makes, each answered at its call.
  */
 export const Bot = g.login(Desk, "bot", [Keeper], {
+	connections: 6,
 	workload: [
 		g.workload(Keeper, {
 			begin,
@@ -709,7 +714,7 @@ export const Bot = g.login(Desk, "bot", [Keeper], {
 			editions: g.answered(editions),
 			edition: g.answered(oneEdition),
 			refreshes: g.answered(refreshes),
-			refreshed: g.answered(refreshed),
+			refreshSnapshot: g.answered(refreshSnapshot),
 			facts: g.answered(facts)
 		})
 	]

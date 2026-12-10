@@ -1,11 +1,11 @@
 import * as g from "@bjornpagen/grizzle"
 import { Config } from "#config.ts"
-import { Cik } from "#domains.ts"
+import { Cik, SecIntensity } from "#domains.ts"
 
 const refreshKey = Symbol("RefreshDay")
 
 /** The day a refresh read SEC's facts: one refresh a day. */
-export const RefreshDay = g.domain<typeof refreshKey>()("RefreshDay", g.date)
+export const RefreshDay = g.domain(refreshKey, "RefreshDay", g.date)
 
 /** The ledger's refresh day of a calendar day. */
 export const refreshDayOf = g.mintOf(refreshKey)
@@ -13,7 +13,7 @@ export const refreshDayOf = g.mintOf(refreshKey)
 const valueKey = Symbol("SecValue")
 
 /** A value SEC's companyfacts reports, as filed: dollars, shares or a count, to the millionth. */
-const SecValue = g.domain<typeof valueKey>()("SecValue", g.numeric(24, 6))
+const SecValue = g.domain(valueKey, "SecValue", g.numeric(24, 6))
 
 /** The ledger's SEC value of an exact decimal SEC reported. */
 export const secValueOf = g.mintOf(valueKey)
@@ -34,24 +34,50 @@ const Form = g.str.regex("^[0-9A-Z][0-9A-Z /-]{0,19}$")
 const Accession = g.str.regex("^[0-9]{10}-[0-9]{2}-[0-9]{6}$")
 
 /**
- * One refresh of the screen's SEC facts (§3.2, §3.3), whole: the candidates of the edition in force that SEC answered
- * for, and of each the facts of every concept the screen reads, as filed. Its count of candidates answered is drawn.
+ * One refresh of the screen's SEC facts (§3.2, §3.3), whole: the candidates SEC answered for and each candidate's
+ * compact observed counts and annual R&D intensities, written once under its sealed RefreshUnit.
  */
 const Refresh = g.relation("Refresh", { refresh: RefreshDay, fetched: g.drawn(g.natural) }, [
 	"refresh"
 ])
 
-/** A candidate SEC answered for on a refresh: its facts are the refresh's rows of its CIK, none or many. */
+/** A candidate SEC answered for on a refresh. */
 const Fetched = g.relation("Fetched", { refresh: RefreshDay, cik: Cik }, ["refresh", "cik"])
 
+/** The cover-page share count observed from SEC for a candidate on a refresh. */
+const CoverCount = g.relation(
+	"CoverCount",
+	{ refresh: RefreshDay, cik: Cik, end: g.date, shares: SecValue },
+	["refresh", "cik"]
+)
+
+/** The weighted-average share count observed from SEC for a candidate on a refresh. */
+const WeightedCount = g.relation(
+	"WeightedCount",
+	{ refresh: RefreshDay, cik: Cik, end: g.date, shares: SecValue },
+	["refresh", "cik"]
+)
+
+/** One fiscal year's R&D intensity observed from SEC for a candidate on a refresh. */
+const AnnualIntensity = g.relation(
+	"AnnualIntensity",
+	{
+		refresh: RefreshDay,
+		cik: Cik,
+		end: g.date,
+		available: g.date,
+		intensity: SecIntensity
+	},
+	["refresh", "cik", "end"]
+)
+
 /**
- * A value reported over a period, as filed: the concept, its unit, the filing it came from, the period's first and last
- * days, the value, the form and the day it was filed. A fiscal year's r&d and revenue are such values.
+ * Deduplicated immutable archive of SEC duration facts as filed (stored once globally by natural filing key, never
+ * copied per refresh). Overlapping periods within one accession (e.g. 3-month and 9-month weighted shares) are legal.
  */
 const Spanned = g.relation(
 	"Spanned",
 	{
-		refresh: RefreshDay,
 		cik: Cik,
 		taxonomy: g.closedId(Taxonomy),
 		concept: Concept,
@@ -63,17 +89,16 @@ const Spanned = g.relation(
 		form: Form,
 		filed: g.date
 	},
-	["refresh", "cik", "taxonomy", "concept", "unit", "accession", "start", "end"]
+	["cik", "taxonomy", "concept", "unit", "accession", "start", "end"]
 )
 
 /**
- * A value reported as of one day, as filed: the concept, its unit, the filing it came from, the day, the value, the
- * form and the day it was filed. A cover page's count of shares outstanding is such a value.
+ * Deduplicated immutable archive of SEC point-in-time facts as filed (stored once globally by natural filing key,
+ * never copied per refresh).
  */
 const Stated = g.relation(
 	"Stated",
 	{
-		refresh: RefreshDay,
 		cik: Cik,
 		taxonomy: g.closedId(Taxonomy),
 		concept: Concept,
@@ -84,23 +109,24 @@ const Stated = g.relation(
 		form: Form,
 		filed: g.date
 	},
-	["refresh", "cik", "taxonomy", "concept", "unit", "accession", "end"]
+	["cik", "taxonomy", "concept", "unit", "accession", "end"]
 )
 
 /**
- * SEC's facts as the screen reads them, over the owner's configuration: each refresh whole, written once by the
- * transaction that makes it, every value as filed. What the screen derives from them (a year's intensity, an issuer's
- * count of shares) is core's, under the edition in force on the day it ranks.
+ * SEC's facts over the owner's configuration: globally deduplicated immutable filing archive (Spanned, Stated) beside
+ * each refresh's sealed compact observation snapshot (Refresh, Fetched, CoverCount, WeightedCount, AnnualIntensity), so
+ * daily refreshes write only delta filings and liveUniverse reads the whole universe in one query.
  */
 export const Sec = g.schema.extend(
 	[Config],
 	"Sec",
-	[Taxonomy, Refresh, Fetched, Spanned, Stated],
+	[Taxonomy, Refresh, Fetched, CoverCount, WeightedCount, AnnualIntensity, Spanned, Stated],
 	[
-		g.sealed(g.unit("RefreshUnit", { refresh: RefreshDay })),
+		g.unit.sealed("RefreshUnit", { refresh: RefreshDay }),
 		g.counted(g.on(Fetched, "refresh"), g.fin(Refresh, "fetched")),
-		g.contained(g.on(Spanned, "refresh", "cik"), g.on(Fetched, "refresh", "cik")),
-		g.contained(g.on(Stated, "refresh", "cik"), g.on(Fetched, "refresh", "cik")),
+		g.contained(g.on(CoverCount, "refresh", "cik"), g.on(Fetched, "refresh", "cik")),
+		g.contained(g.on(WeightedCount, "refresh", "cik"), g.on(Fetched, "refresh", "cik")),
+		g.contained(g.on(AnnualIntensity, "refresh", "cik"), g.on(Fetched, "refresh", "cik")),
 		g.check("SpanEndsAfterStart", Spanned, (s) => s.gt(s.end, s.start))
 	]
 )

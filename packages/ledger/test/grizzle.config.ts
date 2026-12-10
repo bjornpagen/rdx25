@@ -1,6 +1,7 @@
 import net from "node:net"
 import * as g from "@bjornpagen/grizzle"
-import { Config, Effect } from "effect"
+import * as gRuntime from "@bjornpagen/grizzle/runtime"
+import { Config, Effect, Result } from "effect"
 import pgDriver from "pg"
 import * as installations from "#installations.ts"
 
@@ -30,6 +31,15 @@ export default g.defineConfig({
 			ca: Config.NonEmptyString("RDX25_LEDGER_CA"),
 			rolePrefix: Config.String("RDX25_LEDGER_ROLE_PREFIX")
 		})
+		const prefix = yield* Result.match(gRuntime.rolePrefixOf(facts.rolePrefix), {
+			onSuccess: Effect.succeed,
+			onFailure: (fault) =>
+				Effect.fail(new g.CredentialRefused({ cause: gRuntime.rolePrefixFaultText(fault) }))
+		})
+		const password = () =>
+			Config.Redacted("RDX25_LEDGER_OWNER_PASSWORD").pipe(
+				Effect.mapError((cause) => new g.CredentialRefused({ cause }))
+			)
 		return {
 			driver: pgDriver,
 			transport: {
@@ -38,15 +48,14 @@ export default g.defineConfig({
 				port: facts.port,
 				open: () => new net.Socket(),
 				ca: facts.ca,
-				servername: "localhost"
+				servername: "localhost",
+				routing: { kind: "direct" },
+				credential: { kind: "password", password }
 			},
 			database: facts.database,
-			rolePrefix: facts.rolePrefix,
+			roleSpace: { kind: "prefixed", prefix },
 			role: facts.role,
-			password: () =>
-				Config.Redacted("RDX25_LEDGER_OWNER_PASSWORD").pipe(
-					Effect.mapError((cause) => new g.CredentialError({ cause }))
-				)
+			signIn: () => Effect.map(password(), (pw): g.SignIn => ({ kind: "password", password: pw }))
 		} as const
 	})
 })

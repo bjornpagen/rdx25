@@ -391,7 +391,7 @@ const memoryLedger = () => {
 		edition: () => notSimulated("an edition"),
 		facts: notSimulated("the owner's facts"),
 		refreshes: notSimulated("refreshes"),
-		refreshed: () => notSimulated("a refresh"),
+		refreshSnapshot: () => notSimulated("a refresh"),
 		heldGrant: notSimulated("heldGrant"),
 		grant: () => notSimulated("a grant")
 	})

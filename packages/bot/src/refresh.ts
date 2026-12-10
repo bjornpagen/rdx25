@@ -1,7 +1,13 @@
 import { Sec } from "@rdx25/adapters/sec"
 import { marketDayOf } from "@rdx25/adapters/time"
 import { isoOf } from "@rdx25/core/model"
-import { conceptsOf, readingsOf, type Refresh, type Screen, screenedOf } from "@rdx25/core/universe"
+import {
+	conceptsOf,
+	observeCandidate,
+	readingFromObserved,
+	type Screen,
+	screenedOf
+} from "@rdx25/core/universe"
 import type { Review } from "@rdx25/emails/payloads"
 import { type Configuration, inForce } from "@rdx25/ledger/configuration"
 import { edition, editions, refresh } from "@rdx25/ledger/ingest"
@@ -68,19 +74,30 @@ export const refreshFacts = Effect.gen(function* () {
 			(candidate) =>
 				Effect.map(
 					Stream.runCollect(sec.facts(candidate.cik, conceptsOf(screen, candidate.cik))),
-					(filed) => [candidate.cik, screenedOf(filed)] as const
+					(filed) => {
+						const screened = screenedOf(filed)
+						const observed = observeCandidate(screen, candidate, screened)
+						return { candidate, screened, observed }
+					}
 				),
 			{ concurrency: "unbounded" }
 		),
 		Stream.runCollect
 	)
-	const made: Refresh = { day, answered }
-	const written = yield* refresh(made)
+	const written = yield* refresh({
+		day,
+		answered: Arr.map(
+			answered,
+			({ candidate, screened, observed }) => [candidate.cik, screened, observed] as const
+		)
+	})
 	yield* Option.match(refusalOf(written), {
 		onNone: () => Effect.void,
 		onSome: (message) => Effect.fail(RefreshRefused.make({ day, message }))
 	})
-	const readings = readingsOf(screen, made)
+	const readings = Arr.map(answered, ({ candidate, observed }) =>
+		readingFromObserved(screen, candidate, observed)
+	)
 	const review: Review = {
 		day,
 		edition: header.edition,

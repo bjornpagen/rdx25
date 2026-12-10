@@ -47,6 +47,7 @@ import {
 	Predicate,
 	Redacted,
 	Ref,
+	Result,
 	Stream,
 	String as Str
 } from "effect"
@@ -1341,7 +1342,9 @@ const BREACHES = [
 	"unopened",
 	"foreign",
 	"resold",
-	"streak"
+	"streak",
+	"soldBeforeOpening",
+	"decidedBeforeRefresh"
 ] as const
 
 type Breach = (typeof BREACHES)[number]
@@ -1473,6 +1476,29 @@ export const breachingOf = (breach: Breach, nonPositive: number): Breaching => {
 					}
 				}
 			}
+		case "soldBeforeOpening": {
+			const earlySale: SoldEvent = {
+				...saleOf("early.sale", [firstLot]),
+				day: addDays(FIRST_DAY, -1)
+			}
+			return {
+				placed: Option.some(earlySale),
+				before: [],
+				writing: { kind: "record", events: [earlySale] }
+			}
+		}
+		case "decidedBeforeRefresh":
+			return {
+				placed: Option.none(),
+				before: [],
+				writing: {
+					kind: "decide",
+					decided: {
+						...bareDay(addDays(FIRST_DAY, 5)),
+						refresh: addDays(FIRST_DAY, 6)
+					}
+				}
+			}
 	}
 }
 
@@ -1501,7 +1527,9 @@ export const breaks: Readonly<Record<Breach, (law: g.Law) => boolean>> = {
 	resold: keyOf("Sold"),
 	streak: (law) =>
 		domain("Streak")(law) ||
-		(law.kind === "variant" && law.relation === "Stood" && law.field === "standing")
+		(law.kind === "variant" && law.relation === "Stood" && law.field === "standing"),
+	soldBeforeOpening: (law) => law.kind === "check" && law.name === "SoldAfterOpening",
+	decidedBeforeRefresh: (law) => law.kind === "check" && law.name === "DecidedOnOrAfterRefresh"
 }
 
 /** Every law a refusal names: its own levels', and any of a level above them, as that level states it. */
@@ -1666,7 +1694,7 @@ const runAll = (session: PgSession, sql: string, params: ReadonlyArray<string>) 
 	)
 
 /** Where a worker's ledger is installed: its own database on the test cluster, under its own role prefix. */
-type Installation = Readonly<{ database: string; rolePrefix: string }>
+type Installation = Readonly<{ database: string; rolePrefix: gRuntime.RolePrefix }>
 
 /**
  * A worker's installation dropped whole: every database named from its own (its clones too), then every role under
@@ -1707,7 +1735,12 @@ const installed = Effect.fn("rdx25.ledger.test.installed")(function* (member: Pg
 				const mark = yield* Effect.mapError(Effect.fromOption(Arr.head(textsOf(drawn))), () =>
 					needFailed("a mark")("the server drew none")
 				)
-				const made: Installation = { database: `rdx25_ledger_${mark}`, rolePrefix: `lt${mark}` }
+				const rolePrefix = yield* Result.match(gRuntime.rolePrefixOf(`lt${mark}`), {
+					onSuccess: Effect.succeed,
+					onFailure: (fault) =>
+						Effect.fail(needFailed("role prefix")(gRuntime.rolePrefixFaultText(fault)))
+				})
+				const made: Installation = { database: `rdx25_ledger_${mark}`, rolePrefix }
 				yield* session.query(
 					`CREATE DATABASE ${made.database} TEMPLATE ${testCluster.template}`,
 					[]
@@ -1757,22 +1790,6 @@ const installed = Effect.fn("rdx25.ledger.test.installed")(function* (member: Pg
 		Effect.succeed(status),
 		(code) => code === 0,
 		(code) => needFailed("grizzle migrate")(`exit status ${String(code)}: ${said}`)
-	)
-	yield* asOwner(member, (session) =>
-		Effect.forEach(
-			[
-				gRuntime.roleNameOf(Bot, installation),
-				gRuntime.roleNameOf(Owner, installation),
-				gRuntime.roleNameOf(Refresh, installation)
-			],
-			(role) =>
-				runAll(
-					session,
-					"SELECT pg_catalog.format('ALTER ROLE %I PASSWORD %L', $1::text, $2::text)",
-					[role, Redacted.value(member.password)]
-				),
-			{ discard: true }
-		)
 	)
 	return installation
 })
@@ -1829,12 +1846,16 @@ const contextsOf = (member: PgMember, installation: Installation, database: stri
 			port: member.port,
 			open: () => new net.Socket(),
 			ca: member.ca,
-			servername: "localhost"
+			servername: "localhost",
+			routing: { kind: "direct" as const },
+			credential: {
+				kind: "password" as const,
+				password: () => Effect.succeed(member.password)
+			}
 		},
 		database,
-		password: () => Effect.succeed(member.password),
-		pool: { max: POOL_SESSIONS },
-		rolePrefix: installation.rolePrefix
+		pool: { kind: "kept" as const, max: POOL_SESSIONS },
+		roleSpace: { kind: "prefixed" as const, prefix: installation.rolePrefix }
 	}
 	return Effect.mapError(
 		Effect.all({
