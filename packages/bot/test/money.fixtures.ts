@@ -265,13 +265,13 @@ export const DEEP_LOTS: Arr.NonEmptyReadonlyArray<Relief> = [
 ]
 
 /**
- * One issuer's lots on both sides: the ledger's, and the broker's as the same lots at the same cost, or a micro-dollar
- * off either way (the two roundings of one exact cost), or with one lot's cost moved two micro-dollars or seven dollars
- * (the broker relieved another lot than the fold did), or a millionth of a share apart, or with every lot bought at one
- * price, so the lots tie on cost per share, or as a chain: two ledger lots two micro-dollars apart and the broker's
- * between and at the first, so the first takes the broker lot the second needs and only the matching that moves it to
- * its other partner pairs them all, or one broker lot opened a day after the ledger's lot was bought, or one still
- * syncing.
+ * One issuer's lots on both sides: the ledger's, and the broker's as the same lots at the same cost, or up to a cent
+ * off either way (cent-booked `tax_cost_basis` vs truncated fractional shares times `average_price`), or with one lot's
+ * cost moved two cents or seven dollars (the broker relieved another lot than the fold did), or a millionth of a share
+ * apart, or with every lot bought at one price, so the lots tie on cost per share, or as a chain: two ledger lots two
+ * cents apart and the broker's between and at the first, so the first takes the broker lot the second needs and only
+ * the matching that moves it to its other partner pairs them all, or one broker lot opened a day after the ledger's lot
+ * was bought, or one still syncing.
  */
 const LOT_CHANGES = [
 	"same",
@@ -324,25 +324,25 @@ export const lotsGen: Gen<
 							? {
 									...lot,
 									shares: first.shares,
-									cost: BigDecimal.sum(first.cost, micro(at * 2))
+									cost: BigDecimal.sum(first.cost, cents(at * 2))
 								}
 							: lot
 					)
 				: drawn
 	const off = source.draw(boolean) ? 1 : -1
-	const moved = source.draw(boolean) ? micro(2 * off) : cents(700)
+	const moved = source.draw(boolean) ? cents(2 * off) : cents(700)
 	const broker = Arr.map(lots, (lot, at) => {
 		const own = brokerLotOf(lot, lot.cost)
 		if (at === 0) {
 			switch (change) {
 				case "rounded":
-					return brokerLotOf(lot, BigDecimal.sum(lot.cost, micro(off)))
+					return brokerLotOf(lot, BigDecimal.sum(lot.cost, cents(off)))
 				case "relieved otherwise":
 					return brokerLotOf(lot, BigDecimal.sum(lot.cost, moved))
 				case "a share apart":
 					return { ...own, shares: BigDecimal.sum(lot.shares, millionths(1)) }
 				case "chain":
-					return brokerLotOf(lot, BigDecimal.sum(lot.cost, micro(1)))
+					return brokerLotOf(lot, BigDecimal.sum(lot.cost, cents(1)))
 				case "another day":
 					return {
 						...own,
@@ -420,14 +420,14 @@ export const placesOf = (amount: BigDecimal.BigDecimal): number =>
 export const reliefsOf = (lots: ReadonlyArray<Relief>) =>
 	Arr.map(lots, (relief) => [relief.lot, exact(relief.shares)] as const)
 
-/** Whether a ledger lot and a broker lot are one lot by §6.1: one day, the same shares, costs a micro-dollar apart at most. */
+/** Whether a ledger lot and a broker lot are one lot by §6.1: one day, the same shares, costs a cent apart at most. */
 export const sameLot = (lot: DrawnLot, other: BrokerLot): boolean =>
 	other.basis.kind === "synced" &&
 	other.basis.acquired === lot.bought &&
 	BigDecimal.equals(other.shares, lot.shares) &&
 	BigDecimal.isLessThanOrEqualTo(
 		BigDecimal.abs(BigDecimal.subtract(other.basis.cost, lot.cost)),
-		BigDecimal.make(1n, 6)
+		BigDecimal.make(1n, 2)
 	)
 
 /** Every ordering of the broker's lots: at most four of them, so at most 24. */

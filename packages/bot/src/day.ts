@@ -381,7 +381,10 @@ export const runDay = Effect.fn("rdx25.bot.day")(function* (settings: Settings, 
 			}
 		)
 		yield* Ref.set(stage, "settle")
-		const settled = yield* settle(world.robinhood, observed.account, world.day, submissions)
+		const settled =
+			submissions.length === 0
+				? { submissions: [], orders: [] }
+				: yield* settle(world.robinhood, observed.account, world.day, submissions)
 		yield* Ref.set(stage, "record")
 		yield* recordAnswers(world.day, settled.submissions)
 		const named = yield* namedLots(settled.orders)
@@ -411,6 +414,10 @@ export const runDay = Effect.fn("rdx25.bot.day")(function* (settings: Settings, 
 			verdict: verdictOf(decided, planned, outcomes, realized),
 			alerts
 		}
+		yield* Effect.log(
+			`tick ${isoOf(world.day)}: ${tick.verdict.kind}, ${String(planned.length)} orders, ${String(alerts.length)} alerts`
+		)
+		yield* store.finish(run, Option.isSome(decided) ? { kind: "done" } : { kind: "closed" })
 		const unmailed = !Arr.contains(before.mailed, "tick")
 		yield* Option.match(
 			Option.filter(tickToSend(tick), () => unmailed),
@@ -419,15 +426,17 @@ export const runDay = Effect.fn("rdx25.bot.day")(function* (settings: Settings, 
 				onSome: (sending) =>
 					Effect.gen(function* () {
 						const rendered = yield* render(tickView(sending))
-						yield* mailer.send(settings.email.from, settings.email.to, rendered)
-						yield* store.mailed(world.day, "tick")
+						yield* mailer.send(settings.email.from, settings.email.to, rendered).pipe(
+							Effect.andThen(store.mailed(world.day, "tick")),
+							Effect.catchTag("GmailFailed", (error) =>
+								Effect.logError(
+									`tick ${isoOf(world.day)} email failed (${error.step}: ${error.message}): ${rendered.subject}\n${rendered.text}`
+								)
+							)
+						)
 					})
 			}
 		)
-		yield* Effect.log(
-			`tick ${isoOf(world.day)}: ${tick.verdict.kind}, ${String(planned.length)} orders, ${String(alerts.length)} alerts`
-		)
-		yield* store.finish(run, Option.isSome(decided) ? { kind: "done" } : { kind: "closed" })
 		return { decided, submissions, recorded, tick }
 	})
 	return yield* body.pipe(

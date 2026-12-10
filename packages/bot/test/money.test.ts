@@ -366,7 +366,7 @@ export const lotsReconcile = property.explore(lotsGen, {
 			}),
 	oracle: {
 		kind: "specification",
-		name: "§6.1: the ledger's lots and the broker's pair one for one, by day, shares exactly and cost within a micro-dollar"
+		name: "§6.1: the ledger's lots and the broker's pair one for one, by day, shares exactly and cost within a cent"
 	},
 	kept: [],
 	kills: [
@@ -384,7 +384,7 @@ export const lotsReconcile = property.explore(lotsGen, {
 		},
 		{
 			file: "packages/bot/src/gates.ts",
-			original: "const BASIS_BOUND = BigDecimal.make(1n, BASIS_PLACES)",
+			original: "const BASIS_BOUND = BigDecimal.make(1n, CENT_SCALE)",
 			replacement: "const BASIS_BOUND = BigDecimal.make(1n, 0)",
 			why: "A broker that relieved another lot a few cents apart reconciles, and every later tax decision stands on the wrong basis."
 		},

@@ -41,7 +41,15 @@ const refreshJob = Effect.gen(function* () {
 	}
 	const mailer = yield* Mailer
 	const rendered = yield* render(refreshView(review))
-	yield* mailer.send(email.from, email.to, rendered)
+	yield* mailer
+		.send(email.from, email.to, rendered)
+		.pipe(
+			Effect.catchTag("GmailFailed", (error) =>
+				Effect.logError(
+					`refresh review email failed (${error.step}: ${error.message}): ${rendered.subject}\n${rendered.text}`
+				)
+			)
+		)
 }).pipe(Effect.tapCause((cause) => Effect.logError("the refresh failed", cause)))
 
 /**

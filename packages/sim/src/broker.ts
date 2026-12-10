@@ -626,7 +626,7 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 			created: proposal.created
 		})
 
-	/** A purchase's execution booked: a lot opened at its notional, its cash taken, and any wash it makes recorded. */
+	/** A purchase's execution booked: a lot opened at the cent notional charged, its cash taken, and any wash it makes recorded. */
 	const bookPurchase = (order: BrokerOrder, account: Account, execution: Execution) => {
 		const day = today().day
 		const lot: Lot = {
@@ -634,10 +634,7 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 			order: order.id,
 			symbol: order.symbol,
 			shares: execution.shares,
-			cost: BigDecimal.round(BigDecimal.multiply(execution.shares, execution.price), {
-				scale: DOLLAR_SCALE,
-				mode: "half-even"
-			}),
+			cost: execution.cash,
 			acquired: day
 		}
 		for (const sale of lossSales) {

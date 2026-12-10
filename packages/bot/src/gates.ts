@@ -1,4 +1,4 @@
-import type { Day, Issuer, LotId, SaleReason } from "@rdx25/core/model"
+import { CENT_SCALE, type Day, type Issuer, type LotId, type SaleReason } from "@rdx25/core/model"
 import { holdings, openLots, quantity } from "@rdx25/core/tax"
 import type { GateFailure } from "@rdx25/emails/payloads"
 import type { Operations } from "@rdx25/ledger/configuration"
@@ -108,27 +108,22 @@ export const sharesApart = (
 	)
 
 /**
- * The places of the broker's `tax_cost_basis`: it states a lot's whole cost to the micro-dollar.
- *
- * @formatConstant Robinhood's get_tax_lots, tax_cost_basis, six places
- */
-const BASIS_PLACES = 6
-
-/**
- * How far a ledger lot's whole cost may stand from the broker's basis of the same lot. Both are six-place roundings of
- * one exact cost: the ledger's half to even (at most half a micro-dollar off), the broker's by a mode it does not
- * publish (under one micro-dollar off), so they differ by under a micro-dollar and a half, and, both whole
- * micro-dollars, by at most one.
+ * How far a ledger lot's whole cost may stand from the broker's `tax_cost_basis` of the same lot. On a dollar-based
+ * fractional purchase, Robinhood charges and records `tax_cost_basis` to the cent while truncating shares to
+ * `SHARE_SCALE` (6 places), so the ledger's `shares * average_price` stands below `tax_cost_basis` by up to
+ * `price * 10^-6` (plus 6-place `average_price` rounding across multi-execution fills). One cent bounds that gap for
+ * every share under $10,000 while refusing any lot relieved at a different basis.
  *
  * @limitKind derived
  * @owner the reconcile (packages/bot/src/gates.ts)
  * @unit dollars
  * @scope one lot's whole cost, the ledger's against the broker's
- * @derivation |ledger − exact| ≤ ½·10⁻⁶ and |broker − exact| < 10⁻⁶, so |ledger − broker| < 1.5·10⁻⁶, a multiple of
- *   10⁻⁶: at most 10⁻⁶
- * @from {@link BASIS_PLACES} and core's DOLLAR_SCALE, the ledger's half-even micro-dollar
+ * @derivation dollar-based share truncation leaves `0 <= tax_cost_basis - shares * price < price * 10^-6`, strictly
+ *   under one cent for share prices under $10,000, and cent-rounded `tax_cost_basis` differs from exact cost by at
+ *   most half a cent; one cent (`10^-CENT_SCALE`) covers both while rejecting lots two cents apart
+ * @from core's CENT_SCALE and SHARE_SCALE
  */
-const BASIS_BOUND = BigDecimal.make(1n, BASIS_PLACES)
+const BASIS_BOUND = BigDecimal.make(1n, CENT_SCALE)
 
 /** A ledger lot as the reconcile pairs it: its name, the day bought, its shares and its whole cost. */
 type Ours = Readonly<{

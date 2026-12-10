@@ -17,6 +17,14 @@ export const alert = Effect.fn("rdx25.bot.alert")(function* (trouble: Trouble) {
 	const settings = yield* readSettings(day)
 	const sent: Alert = { day, trouble }
 	const rendered = yield* render(alertView(sent))
-	yield* mailer.send(settings.email.from, settings.email.to, rendered)
+	yield* mailer
+		.send(settings.email.from, settings.email.to, rendered)
+		.pipe(
+			Effect.tapError((error) =>
+				Effect.logError(
+					`alert ${trouble.kind} email failed (${error.step}: ${error.message}): ${rendered.subject}\n${rendered.text}`
+				)
+			)
+		)
 	yield* Effect.log(`alert ${trouble.kind}: sent`)
 })

@@ -292,7 +292,13 @@ export const digest = Effect.gen(function* () {
 	}
 	const reported = yield* digestOf(settings, world, cadence.value)
 	const rendered = yield* render(digestView(reported))
-	yield* mailer.send(settings.email.from, settings.email.to, rendered)
-	yield* store.mailed(world.day, "digest")
-	yield* Effect.log(`digest ${isoOf(world.day)} (${cadence.value}): sent`)
+	yield* mailer.send(settings.email.from, settings.email.to, rendered).pipe(
+		Effect.andThen(store.mailed(world.day, "digest")),
+		Effect.andThen(Effect.log(`digest ${isoOf(world.day)} (${cadence.value}): sent`)),
+		Effect.catchTag("GmailFailed", (error) =>
+			Effect.logError(
+				`digest ${isoOf(world.day)} (${cadence.value}) email failed (${error.step}: ${error.message}): ${rendered.subject}\n${rendered.text}`
+			)
+		)
+	)
 })
