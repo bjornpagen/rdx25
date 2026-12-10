@@ -1456,13 +1456,13 @@
 			{"kind":"comment","on":{"kind":"DOMAIN","name":{"name":"__text_3lsrt4l3su","schema":"config"}},"text":"text domain of definition cf8fc65967fce29ef6bf7b711b5944f7576d3b6a5b0d3eb8a891acd302379f15"},
 			{"kind":"comment","on":{"kind":"DOMAIN","name":{"name":"__text_yaxdse7h4y","schema":"config"}},"text":"text domain of definition d3cdcd8a6b2fe06096ceb40b3e6ed99c6c767ee3c4f0cec03f84fefed98463e6"},
 			{"kind":"comment","on":{"kind":"TYPE","name":{"name":"__delta_news_adopted_giddh4vzmv","schema":"config"}},"text":"delta of news of Adopted"},
-			{"kind":"comment","on":{"kind":"TYPE","name":{"name":"__delta_news_bought_7vlsgbvn7i","schema":"config"}},"text":"delta of news of Bought"},
+			{"kind":"comment","on":{"kind":"TYPE","name":{"name":"__delta_news_bought_2jxa6f74pv","schema":"config"}},"text":"delta of news of Bought"},
 			{"kind":"comment","on":{"kind":"TYPE","name":{"name":"__delta_news_claim_lw6327gkbx","schema":"config"}},"text":"delta of news of Claim"},
 			{"kind":"comment","on":{"kind":"TYPE","name":{"name":"__delta_news_client_secret_fb5o3cbsvh","schema":"config"}},"text":"delta of news of ClientSecret"},
 			{"kind":"comment","on":{"kind":"TYPE","name":{"name":"__delta_news_event_fcab3zrn6c","schema":"config"}},"text":"delta of news of Event"},
 			{"kind":"comment","on":{"kind":"TYPE","name":{"name":"__delta_olds_grant_bqs234dojf","schema":"config"}},"text":"delta of olds of Grant"},
 			{"kind":"comment","on":{"kind":"TYPE","name":{"name":"__delta_news_granted_scope_u5oxykqtnt","schema":"config"}},"text":"delta of news of GrantedScope"},
-			{"kind":"comment","on":{"kind":"TYPE","name":{"name":"__delta_news_sold_yoilwzggbc","schema":"config"}},"text":"delta of news of Sold"},
+			{"kind":"comment","on":{"kind":"TYPE","name":{"name":"__delta_news_sold_uhw4xyz6xq","schema":"config"}},"text":"delta of news of Sold"},
 			{"kind":"comment","on":{"kind":"TYPE","name":{"name":"__delta_news_split_f4cd2icnde","schema":"config"}},"text":"delta of news of Split"},
 			{"kind":"comment","on":{"kind":"TYPE","name":{"name":"__outcome_row_ed2wvuigq4","schema":"config"}},"text":"the composite of variant Outcome"},
 			{"kind":"comment","on":{"kind":"TYPE","name":{"name":"__standing_row_he4z3q34ke","schema":"config"}},"text":"the composite of variant Standing"},
@@ -1782,20 +1782,20 @@
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"named","name":"__delta_news_granted_scope_u5oxykqtnt","schema":"config","typmod":[]}],"name":"__probe_granted_scope_in_grant_fmwe4p2lyo","schema":"config"}},"text":"the row probe of rule GrantedScope(server) in Grant(server) over the rows a write adds to GrantedScope"},
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[],"name":"__probe_granted_scope_vxtt5dycxm","schema":"config"}},"text":"row probe of GrantedScope"},
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"named","name":"__delta_news_adopted_giddh4vzmv","schema":"config","typmod":[]}],"name":"__judge_adopted_in_event_uekmezmdcn","schema":"config"}},"text":"the rule judge's block of rule Adopted(tick, seq) in Event(tick, seq) where Logic.eq(kind, \"Adopted\") over the rows a write adds to Adopted"},
-			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"named","name":"__delta_news_bought_7vlsgbvn7i","schema":"config","typmod":[]}],"name":"__judge_bought_in_event_qkocuamjj4","schema":"config"}},"text":"the rule judge's block of rule Bought(tick, seq) in Event(tick, seq) where Logic.eq(kind, \"Bought\") over the rows a write adds to Bought"},
+			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"named","name":"__delta_news_bought_2jxa6f74pv","schema":"config","typmod":[]}],"name":"__judge_bought_in_event_33ic7hvd6b","schema":"config"}},"text":"the rule judge's block of rule Bought(tick, seq) in Event(tick, seq) where Logic.eq(kind, \"Bought\") over the rows a write adds to Bought"},
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"named","name":"__delta_news_claim_lw6327gkbx","schema":"config","typmod":[]}],"name":"__judge_claim_side_in_purchase_vbibvrqprz","schema":"config"}},"text":"the rule judge's block of rule Claim(on, cik) where Logic.eq(side, \"buy\") in Purchase(day, cik) over the rows a write adds to Claim"},
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"named","name":"__delta_news_claim_lw6327gkbx","schema":"config","typmod":[]}],"name":"__judge_claim_side_in_part_wtry2m3afz","schema":"config"}},"text":"the rule judge's block of rule Claim(on, cik, part) where Logic.eq(side, \"sell\") in Part(day, cik, part) over the rows a write adds to Claim"},
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"named","name":"__delta_news_event_fcab3zrn6c","schema":"config","typmod":[]}],"name":"__judge_event_kind_in_adopted_vupxw3jjk5","schema":"config"}},"text":"the rule judge's block of rule Event(tick, seq) where Logic.eq(kind, \"Adopted\") in Adopted(tick, seq) over the rows a write adds to Event"},
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"named","name":"__delta_news_event_fcab3zrn6c","schema":"config","typmod":[]}],"name":"__judge_event_kind_in_bought_nn5vot2pvh","schema":"config"}},"text":"the rule judge's block of rule Event(tick, seq) where Logic.eq(kind, \"Bought\") in Bought(tick, seq) over the rows a write adds to Event"},
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"named","name":"__delta_news_event_fcab3zrn6c","schema":"config","typmod":[]}],"name":"__judge_event_kind_in_sold_ah3jb6tx3n","schema":"config"}},"text":"the rule judge's block of rule Event(tick, seq) where Logic.eq(kind, \"Sold\") in Sold(tick, seq) over the rows a write adds to Event"},
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"named","name":"__delta_news_event_fcab3zrn6c","schema":"config","typmod":[]}],"name":"__judge_event_kind_in_split_e77xztr37u","schema":"config"}},"text":"the rule judge's block of rule Event(tick, seq) where Logic.eq(kind, \"Split\") in Split(tick, seq) over the rows a write adds to Event"},
-			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"named","name":"__delta_news_sold_yoilwzggbc","schema":"config","typmod":[]}],"name":"__judge_sold_in_event_asznvgip2v","schema":"config"}},"text":"the rule judge's block of rule Sold(tick, seq) in Event(tick, seq) where Logic.eq(kind, \"Sold\") over the rows a write adds to Sold"},
+			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"named","name":"__delta_news_sold_uhw4xyz6xq","schema":"config","typmod":[]}],"name":"__judge_sold_in_event_opob6lleyu","schema":"config"}},"text":"the rule judge's block of rule Sold(tick, seq) in Event(tick, seq) where Logic.eq(kind, \"Sold\") over the rows a write adds to Sold"},
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"named","name":"__delta_news_split_f4cd2icnde","schema":"config","typmod":[]}],"name":"__judge_split_in_event_zkr5uq7mge","schema":"config"}},"text":"the rule judge's block of rule Split(tick, seq) in Event(tick, seq) where Logic.eq(kind, \"Split\") over the rows a write adds to Split"},
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"},{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"}],"name":"__judge_adopted_tnfxnnisjx","schema":"config"}},"text":"the rule judge of the deltas of Adopted and the relations its rules join it to"},
-			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"},{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"}],"name":"__judge_bought_nk25sotiea","schema":"config"}},"text":"the rule judge of the deltas of Bought and the relations its rules join it to"},
+			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"},{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"}],"name":"__judge_bought_qemk4xcia2","schema":"config"}},"text":"the rule judge of the deltas of Bought and the relations its rules join it to"},
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"},{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"}],"name":"__judge_claim_5bhsp3r6uf","schema":"config"}},"text":"the rule judge of the deltas of Claim and the relations its rules join it to"},
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"},{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"}],"name":"__judge_event_pddk2o43wa","schema":"config"}},"text":"the rule judge of the deltas of Event and the relations its rules join it to"},
-			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"},{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"}],"name":"__judge_sold_xfytl4oca7","schema":"config"}},"text":"the rule judge of the deltas of Sold and the relations its rules join it to"},
+			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"},{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"}],"name":"__judge_sold_665itq5mmb","schema":"config"}},"text":"the rule judge of the deltas of Sold and the relations its rules join it to"},
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"},{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"}],"name":"__judge_split_owzmmunm53","schema":"config"}},"text":"the rule judge of the deltas of Split and the relations its rules join it to"},
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[],"name":"__sealed_decided_wcbvibjwht","schema":"config"}},"text":"seal guard of Decided under unit DayUnit"},
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[],"name":"__sealed_held_nuhn5bsf6t","schema":"config"}},"text":"seal guard of Held under unit DayUnit"},
@@ -1828,8 +1828,8 @@
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[],"name":"__sealed_refresh_mxxlsp7ubq","schema":"config"}},"text":"seal guard of Refresh under unit RefreshUnit"},
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[],"name":"__sealed_spanned_q3p7nkmtrr","schema":"config"}},"text":"seal guard of Spanned under unit RefreshUnit"},
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[],"name":"__sealed_stated_d574xr6zto","schema":"config"}},"text":"seal guard of Stated under unit RefreshUnit"},
-			{"kind":"comment","on":{"kind":"TABLE","name":{"name":"__judge_log_rt4zsinadm","schema":"config"}},"text":"the rule judge's log of schema Config"},
-			{"kind":"comment","on":{"kind":"CONSTRAINT","name":"__judge_slot_njthq6bg7y","on":{"name":"__judge_log_rt4zsinadm","schema":"config"}},"text":"the slot of the rule judge's log of schema Config"},
+			{"kind":"comment","on":{"kind":"TABLE","name":{"name":"__judge_log_tzxnwposc5","schema":"config"}},"text":"the rule judge's log of schema Config"},
+			{"kind":"comment","on":{"kind":"CONSTRAINT","name":"__judge_slot_r3nafm5aia","on":{"name":"__judge_log_tzxnwposc5","schema":"config"}},"text":"the slot of the rule judge's log of schema Config"},
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[],"name":"__capture_adopted_ehbdct5ml2","schema":"config"}},"text":"rule capture of Adopted"},
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[],"name":"__capture_bought_r3yhkjonhs","schema":"config"}},"text":"rule capture of Bought"},
 			{"kind":"comment","on":{"kind":"FUNCTION","name":{"args":[],"name":"__capture_claim_xqnatnbvsr","schema":"config"}},"text":"rule capture of Claim"},
@@ -2691,10 +2691,10 @@
 					"schema:config"
 				],
 				"ddl": [
-					{"attributes":[{"collation":{"name":"pg_c_utf8","schema":"pg_catalog"},"name":"cik","type":{"array":false,"kind":"builtin","name":"text"}},{"name":"day","type":{"array":false,"kind":"builtin","name":"date"}},{"name":"fees","type":{"array":false,"kind":"builtin","name":"numeric","precision":18,"scale":6}},{"collation":{"name":"pg_c_utf8","schema":"pg_catalog"},"name":"lot","type":{"array":false,"kind":"builtin","name":"text"}},{"name":"price","type":{"array":false,"kind":"builtin","name":"numeric","precision":18,"scale":6}},{"name":"seq","type":{"array":false,"kind":"builtin","name":"bigint"}},{"name":"shares","type":{"array":false,"kind":"builtin","name":"numeric","precision":18,"scale":6}},{"name":"tick","type":{"array":false,"kind":"builtin","name":"bigint"}},{"name":"__count","type":{"array":false,"kind":"builtin","name":"smallint"}}],"kind":"createRowType","name":{"name":"__delta_news_bought_7vlsgbvn7i","schema":"config"}},
-					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"TYPE","names":[{"name":"__delta_news_bought_7vlsgbvn7i","schema":"config"}]},"privileges":["ALL"]}
+					{"attributes":[{"collation":{"name":"pg_c_utf8","schema":"pg_catalog"},"name":"cik","type":{"array":false,"kind":"builtin","name":"text"}},{"name":"day","type":{"array":false,"kind":"builtin","name":"date"}},{"name":"fees","type":{"array":false,"kind":"builtin","name":"numeric","precision":18,"scale":6}},{"collation":{"name":"pg_c_utf8","schema":"pg_catalog"},"name":"lot","type":{"array":false,"kind":"builtin","name":"text"}},{"name":"notional","type":{"array":false,"kind":"builtin","name":"numeric","precision":18,"scale":6}},{"name":"price","type":{"array":false,"kind":"builtin","name":"numeric","precision":18,"scale":6}},{"name":"seq","type":{"array":false,"kind":"builtin","name":"bigint"}},{"name":"shares","type":{"array":false,"kind":"builtin","name":"numeric","precision":18,"scale":6}},{"name":"tick","type":{"array":false,"kind":"builtin","name":"bigint"}},{"name":"__count","type":{"array":false,"kind":"builtin","name":"smallint"}}],"kind":"createRowType","name":{"name":"__delta_news_bought_2jxa6f74pv","schema":"config"}},
+					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"TYPE","names":[{"name":"__delta_news_bought_2jxa6f74pv","schema":"config"}]},"privileges":["ALL"]}
 				],
-				"ident": "type:config.__delta_news_bought_7vlsgbvn7i",
+				"ident": "type:config.__delta_news_bought_2jxa6f74pv",
 				"kind": "rowType"
 			},
 			{
@@ -2757,10 +2757,10 @@
 					"schema:config"
 				],
 				"ddl": [
-					{"attributes":[{"collation":{"name":"pg_c_utf8","schema":"pg_catalog"},"name":"cik","type":{"array":false,"kind":"builtin","name":"text"}},{"name":"day","type":{"array":false,"kind":"builtin","name":"date"}},{"name":"fees","type":{"array":false,"kind":"builtin","name":"numeric","precision":18,"scale":6}},{"name":"lots","type":{"array":false,"kind":"builtin","name":"bigint"}},{"collation":{"name":"pg_c_utf8","schema":"pg_catalog"},"name":"order","type":{"array":false,"kind":"builtin","name":"text"}},{"name":"price","type":{"array":false,"kind":"builtin","name":"numeric","precision":18,"scale":6}},{"name":"seq","type":{"array":false,"kind":"builtin","name":"bigint"}},{"name":"tick","type":{"array":false,"kind":"builtin","name":"bigint"}},{"name":"__count","type":{"array":false,"kind":"builtin","name":"smallint"}}],"kind":"createRowType","name":{"name":"__delta_news_sold_yoilwzggbc","schema":"config"}},
-					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"TYPE","names":[{"name":"__delta_news_sold_yoilwzggbc","schema":"config"}]},"privileges":["ALL"]}
+					{"attributes":[{"collation":{"name":"pg_c_utf8","schema":"pg_catalog"},"name":"cik","type":{"array":false,"kind":"builtin","name":"text"}},{"name":"day","type":{"array":false,"kind":"builtin","name":"date"}},{"name":"fees","type":{"array":false,"kind":"builtin","name":"numeric","precision":18,"scale":6}},{"name":"lots","type":{"array":false,"kind":"builtin","name":"bigint"}},{"name":"notional","type":{"array":false,"kind":"builtin","name":"numeric","precision":18,"scale":6}},{"collation":{"name":"pg_c_utf8","schema":"pg_catalog"},"name":"order","type":{"array":false,"kind":"builtin","name":"text"}},{"name":"price","type":{"array":false,"kind":"builtin","name":"numeric","precision":18,"scale":6}},{"name":"seq","type":{"array":false,"kind":"builtin","name":"bigint"}},{"name":"tick","type":{"array":false,"kind":"builtin","name":"bigint"}},{"name":"__count","type":{"array":false,"kind":"builtin","name":"smallint"}}],"kind":"createRowType","name":{"name":"__delta_news_sold_uhw4xyz6xq","schema":"config"}},
+					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"TYPE","names":[{"name":"__delta_news_sold_uhw4xyz6xq","schema":"config"}]},"privileges":["ALL"]}
 				],
-				"ident": "type:config.__delta_news_sold_yoilwzggbc",
+				"ident": "type:config.__delta_news_sold_uhw4xyz6xq",
 				"kind": "rowType"
 			},
 			{
@@ -2880,7 +2880,7 @@
 					"schema:config"
 				],
 				"ddl": [
-					{"columns":[{"name":"tick","type":{"array":false,"kind":"named","name":"__domain_azhscbpabj","schema":"config","typmod":[]}},{"name":"seq","type":{"array":false,"kind":"named","name":"__domain_azhscbpabj","schema":"config","typmod":[]}},{"name":"lot","type":{"array":false,"kind":"named","name":"__text_3lsrt4l3su","schema":"config","typmod":[]}},{"name":"day","type":{"array":false,"kind":"builtin","name":"date"}},{"name":"cik","type":{"array":false,"kind":"named","name":"__domain_eccfo2bncw","schema":"config","typmod":[]}},{"name":"shares","type":{"array":false,"kind":"named","name":"__domain_3fcmko5jy4","schema":"config","typmod":[]}},{"name":"price","type":{"array":false,"kind":"named","name":"__domain_3fcmko5jy4","schema":"config","typmod":[]}},{"name":"fees","type":{"array":false,"kind":"named","name":"__domain_mbior6hifm","schema":"config","typmod":[]}}],"kind":"createTable","primaryKey":{"columns":[{"column":"tick","withoutOverlaps":false},{"column":"seq","withoutOverlaps":false}],"kind":"primaryKey","name":"__bought_pk_uuacwfwel2"},"secondary":[{"columns":[{"column":"lot","withoutOverlaps":false}],"kind":"unique","name":"__bought_key_lot_ap73wrlmb7"},{"columns":[{"column":"lot","withoutOverlaps":false},{"column":"cik","withoutOverlaps":false}],"kind":"unique","name":"__bought_key_lot_cik_47l5kntgcj"},{"kind":"check","name":"__bought_range_day_jktyuqs3cc","predicate":{"expr":{"column":"day","kind":"column"},"high":{"kind":"literal","type":{"array":false,"kind":"builtin","name":"date"},"value":{"kind":"text","value":"9999-12-31"}},"kind":"between","low":{"kind":"literal","type":{"array":false,"kind":"builtin","name":"date"},"value":{"kind":"text","value":"0001-01-01"}},"not":false}}],"table":{"name":"bought","schema":"account"}}
+					{"columns":[{"name":"tick","type":{"array":false,"kind":"named","name":"__domain_azhscbpabj","schema":"config","typmod":[]}},{"name":"seq","type":{"array":false,"kind":"named","name":"__domain_azhscbpabj","schema":"config","typmod":[]}},{"name":"lot","type":{"array":false,"kind":"named","name":"__text_3lsrt4l3su","schema":"config","typmod":[]}},{"name":"day","type":{"array":false,"kind":"builtin","name":"date"}},{"name":"cik","type":{"array":false,"kind":"named","name":"__domain_eccfo2bncw","schema":"config","typmod":[]}},{"name":"shares","type":{"array":false,"kind":"named","name":"__domain_3fcmko5jy4","schema":"config","typmod":[]}},{"name":"price","type":{"array":false,"kind":"named","name":"__domain_3fcmko5jy4","schema":"config","typmod":[]}},{"name":"notional","type":{"array":false,"kind":"named","name":"__domain_3fcmko5jy4","schema":"config","typmod":[]}},{"name":"fees","type":{"array":false,"kind":"named","name":"__domain_mbior6hifm","schema":"config","typmod":[]}}],"kind":"createTable","primaryKey":{"columns":[{"column":"tick","withoutOverlaps":false},{"column":"seq","withoutOverlaps":false}],"kind":"primaryKey","name":"__bought_pk_uuacwfwel2"},"secondary":[{"columns":[{"column":"lot","withoutOverlaps":false}],"kind":"unique","name":"__bought_key_lot_ap73wrlmb7"},{"columns":[{"column":"lot","withoutOverlaps":false},{"column":"cik","withoutOverlaps":false}],"kind":"unique","name":"__bought_key_lot_cik_47l5kntgcj"},{"kind":"check","name":"__bought_range_day_jktyuqs3cc","predicate":{"expr":{"column":"day","kind":"column"},"high":{"kind":"literal","type":{"array":false,"kind":"builtin","name":"date"},"value":{"kind":"text","value":"9999-12-31"}},"kind":"between","low":{"kind":"literal","type":{"array":false,"kind":"builtin","name":"date"},"value":{"kind":"text","value":"0001-01-01"}},"not":false}}],"table":{"name":"bought","schema":"account"}}
 				],
 				"ident": "table:account.bought",
 				"kind": "table"
@@ -3069,7 +3069,7 @@
 					"schema:config"
 				],
 				"ddl": [
-					{"columns":[{"name":"tick","type":{"array":false,"kind":"named","name":"__domain_azhscbpabj","schema":"config","typmod":[]}},{"name":"seq","type":{"array":false,"kind":"named","name":"__domain_azhscbpabj","schema":"config","typmod":[]}},{"name":"order","type":{"array":false,"kind":"named","name":"__text_yaxdse7h4y","schema":"config","typmod":[]}},{"name":"day","type":{"array":false,"kind":"builtin","name":"date"}},{"name":"cik","type":{"array":false,"kind":"named","name":"__domain_eccfo2bncw","schema":"config","typmod":[]}},{"name":"price","type":{"array":false,"kind":"named","name":"__domain_3fcmko5jy4","schema":"config","typmod":[]}},{"name":"fees","type":{"array":false,"kind":"named","name":"__domain_mbior6hifm","schema":"config","typmod":[]}},{"name":"lots","type":{"array":false,"kind":"named","name":"__domain_azhscbpabj","schema":"config","typmod":[]}}],"kind":"createTable","primaryKey":{"columns":[{"column":"tick","withoutOverlaps":false},{"column":"seq","withoutOverlaps":false}],"kind":"primaryKey","name":"__sold_pk_hybp3qhulv"},"secondary":[{"columns":[{"column":"order","withoutOverlaps":false}],"kind":"unique","name":"__sold_key_order_jg747bzf4t"},{"columns":[{"column":"tick","withoutOverlaps":false},{"column":"seq","withoutOverlaps":false},{"column":"cik","withoutOverlaps":false}],"kind":"unique","name":"__sold_key_tick_seq_cik_yqg4ybxqkf"},{"kind":"check","name":"sale_relieves_lots","predicate":{"kind":"binary","left":{"column":"lots","kind":"column"},"op":">=","right":{"kind":"literal","type":{"array":false,"kind":"builtin","name":"bigint"},"value":{"kind":"int","value":"~n:1"}}}},{"kind":"check","name":"__sold_range_day_lbq4zwigdd","predicate":{"expr":{"column":"day","kind":"column"},"high":{"kind":"literal","type":{"array":false,"kind":"builtin","name":"date"},"value":{"kind":"text","value":"9999-12-31"}},"kind":"between","low":{"kind":"literal","type":{"array":false,"kind":"builtin","name":"date"},"value":{"kind":"text","value":"0001-01-01"}},"not":false}}],"table":{"name":"sold","schema":"account"}}
+					{"columns":[{"name":"tick","type":{"array":false,"kind":"named","name":"__domain_azhscbpabj","schema":"config","typmod":[]}},{"name":"seq","type":{"array":false,"kind":"named","name":"__domain_azhscbpabj","schema":"config","typmod":[]}},{"name":"order","type":{"array":false,"kind":"named","name":"__text_yaxdse7h4y","schema":"config","typmod":[]}},{"name":"day","type":{"array":false,"kind":"builtin","name":"date"}},{"name":"cik","type":{"array":false,"kind":"named","name":"__domain_eccfo2bncw","schema":"config","typmod":[]}},{"name":"price","type":{"array":false,"kind":"named","name":"__domain_3fcmko5jy4","schema":"config","typmod":[]}},{"name":"notional","type":{"array":false,"kind":"named","name":"__domain_3fcmko5jy4","schema":"config","typmod":[]}},{"name":"fees","type":{"array":false,"kind":"named","name":"__domain_mbior6hifm","schema":"config","typmod":[]}},{"name":"lots","type":{"array":false,"kind":"named","name":"__domain_azhscbpabj","schema":"config","typmod":[]}}],"kind":"createTable","primaryKey":{"columns":[{"column":"tick","withoutOverlaps":false},{"column":"seq","withoutOverlaps":false}],"kind":"primaryKey","name":"__sold_pk_hybp3qhulv"},"secondary":[{"columns":[{"column":"order","withoutOverlaps":false}],"kind":"unique","name":"__sold_key_order_jg747bzf4t"},{"columns":[{"column":"tick","withoutOverlaps":false},{"column":"seq","withoutOverlaps":false},{"column":"cik","withoutOverlaps":false}],"kind":"unique","name":"__sold_key_tick_seq_cik_yqg4ybxqkf"},{"kind":"check","name":"sale_relieves_lots","predicate":{"kind":"binary","left":{"column":"lots","kind":"column"},"op":">=","right":{"kind":"literal","type":{"array":false,"kind":"builtin","name":"bigint"},"value":{"kind":"int","value":"~n:1"}}}},{"kind":"check","name":"__sold_range_day_lbq4zwigdd","predicate":{"expr":{"column":"day","kind":"column"},"high":{"kind":"literal","type":{"array":false,"kind":"builtin","name":"date"},"value":{"kind":"text","value":"9999-12-31"}},"kind":"between","low":{"kind":"literal","type":{"array":false,"kind":"builtin","name":"date"},"value":{"kind":"text","value":"0001-01-01"}},"not":false}}],"table":{"name":"sold","schema":"account"}}
 				],
 				"ident": "table:account.sold",
 				"kind": "table"
@@ -7230,13 +7230,13 @@
 					"schema:config",
 					"table:account.bought",
 					"table:account.event",
-					"type:config.__delta_news_bought_7vlsgbvn7i"
+					"type:config.__delta_news_bought_2jxa6f74pv"
 				],
 				"ddl": [
-					{"header":{"advice":"INDEX_SCAN(r4@r3 account.__event_pk_naiipqznk3) NO_GATHER(r4@r3) NO_GATHER(r2@r1) NO_GATHER(r1)","kind":"createFunction","language":"plpgsql","name":{"name":"__judge_bought_in_event_qkocuamjj4","schema":"config"},"parallel":"UNSAFE","params":[{"name":"__delta_news_bought_7vlsgbvn7i","type":{"array":true,"kind":"named","name":"__delta_news_bought_7vlsgbvn7i","schema":"config","typmod":[]}}],"returns":"void","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"8c845e36ac32898136ad903a88c3ec0cf84ecaad00d07ebbf7ca46fba6fe81d4"},
-					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[{"array":true,"kind":"named","name":"__delta_news_bought_7vlsgbvn7i","schema":"config","typmod":[]}],"name":"__judge_bought_in_event_qkocuamjj4","schema":"config"}]},"privileges":["EXECUTE"]}
+					{"header":{"advice":"INDEX_SCAN(r4@r3 account.__event_pk_naiipqznk3) NO_GATHER(r4@r3) NO_GATHER(r2@r1) NO_GATHER(r1)","kind":"createFunction","language":"plpgsql","name":{"name":"__judge_bought_in_event_33ic7hvd6b","schema":"config"},"parallel":"UNSAFE","params":[{"name":"__delta_news_bought_2jxa6f74pv","type":{"array":true,"kind":"named","name":"__delta_news_bought_2jxa6f74pv","schema":"config","typmod":[]}}],"returns":"void","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"9de0b6093d3526b9766d166320db063b165b354a4cee105837486701fd1c8589"},
+					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[{"array":true,"kind":"named","name":"__delta_news_bought_2jxa6f74pv","schema":"config","typmod":[]}],"name":"__judge_bought_in_event_33ic7hvd6b","schema":"config"}]},"privileges":["EXECUTE"]}
 				],
-				"ident": "function:config.__judge_bought_in_event_qkocuamjj4",
+				"ident": "function:config.__judge_bought_in_event_33ic7hvd6b",
 				"kind": "lawFunction"
 			},
 			{
@@ -7328,13 +7328,13 @@
 					"schema:config",
 					"table:account.event",
 					"table:account.sold",
-					"type:config.__delta_news_sold_yoilwzggbc"
+					"type:config.__delta_news_sold_uhw4xyz6xq"
 				],
 				"ddl": [
-					{"header":{"advice":"INDEX_SCAN(r4@r3 account.__event_pk_naiipqznk3) NO_GATHER(r4@r3) NO_GATHER(r2@r1) NO_GATHER(r1)","kind":"createFunction","language":"plpgsql","name":{"name":"__judge_sold_in_event_asznvgip2v","schema":"config"},"parallel":"UNSAFE","params":[{"name":"__delta_news_sold_yoilwzggbc","type":{"array":true,"kind":"named","name":"__delta_news_sold_yoilwzggbc","schema":"config","typmod":[]}}],"returns":"void","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"0e2d57bb51141c5680c14cefc97f074e4659240f79b99db1db3eb203084e913f"},
-					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[{"array":true,"kind":"named","name":"__delta_news_sold_yoilwzggbc","schema":"config","typmod":[]}],"name":"__judge_sold_in_event_asznvgip2v","schema":"config"}]},"privileges":["EXECUTE"]}
+					{"header":{"advice":"INDEX_SCAN(r4@r3 account.__event_pk_naiipqznk3) NO_GATHER(r4@r3) NO_GATHER(r2@r1) NO_GATHER(r1)","kind":"createFunction","language":"plpgsql","name":{"name":"__judge_sold_in_event_opob6lleyu","schema":"config"},"parallel":"UNSAFE","params":[{"name":"__delta_news_sold_uhw4xyz6xq","type":{"array":true,"kind":"named","name":"__delta_news_sold_uhw4xyz6xq","schema":"config","typmod":[]}}],"returns":"void","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"2265c85b8b435fc6913ad124d49787d60912614b3661917cb2a2caf73c15eb63"},
+					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[{"array":true,"kind":"named","name":"__delta_news_sold_uhw4xyz6xq","schema":"config","typmod":[]}],"name":"__judge_sold_in_event_opob6lleyu","schema":"config"}]},"privileges":["EXECUTE"]}
 				],
-				"ident": "function:config.__judge_sold_in_event_asznvgip2v",
+				"ident": "function:config.__judge_sold_in_event_opob6lleyu",
 				"kind": "lawFunction"
 			},
 			{
@@ -7360,7 +7360,7 @@
 					"type:config.__delta_news_adopted_giddh4vzmv"
 				],
 				"ddl": [
-					{"header":{"advice":"JOIN_ORDER(r1 r2 r3) NESTED_LOOP_PLAIN(r2) NESTED_LOOP_PLAIN(r3) TID_SCAN(r2) NO_GATHER(r1) NO_GATHER(r2) NO_GATHER(r3) NO_GATHER(r5@r4) NO_GATHER(r4)","kind":"createFunction","language":"plpgsql","name":{"name":"__judge_adopted_tnfxnnisjx","schema":"config"},"parallel":"UNSAFE","params":[{"name":"__tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__tags","type":{"array":true,"kind":"builtin","name":"smallint"}},{"name":"__netted_tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__netted_tags","type":{"array":true,"kind":"builtin","name":"smallint"}}],"returns":"void","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"f4cc50869b1b13bd6b41aaf9d9d9d575af411b696e587435c16f01a54d4052ec"},
+					{"header":{"advice":"JOIN_ORDER(r1 r2 r3) NESTED_LOOP_PLAIN(r2) NESTED_LOOP_PLAIN(r3) TID_SCAN(r2) NO_GATHER(r1) NO_GATHER(r2) NO_GATHER(r3) NO_GATHER(r5@r4) NO_GATHER(r4)","kind":"createFunction","language":"plpgsql","name":{"name":"__judge_adopted_tnfxnnisjx","schema":"config"},"parallel":"UNSAFE","params":[{"name":"__tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__tags","type":{"array":true,"kind":"builtin","name":"smallint"}},{"name":"__netted_tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__netted_tags","type":{"array":true,"kind":"builtin","name":"smallint"}}],"returns":"void","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"d4d5d72a0c9d1441a661c239f0d1652bd0e9e92b4a425ba729718895c619a68f"},
 					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"},{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"}],"name":"__judge_adopted_tnfxnnisjx","schema":"config"}]},"privileges":["EXECUTE"]}
 				],
 				"ident": "function:config.__judge_adopted_tnfxnnisjx",
@@ -7368,17 +7368,17 @@
 			},
 			{
 				"after": [
-					"function:config.__judge_bought_in_event_qkocuamjj4",
+					"function:config.__judge_bought_in_event_33ic7hvd6b",
 					"schema:config",
 					"table:account.bought",
 					"table:account.event",
-					"type:config.__delta_news_bought_7vlsgbvn7i"
+					"type:config.__delta_news_bought_2jxa6f74pv"
 				],
 				"ddl": [
-					{"header":{"advice":"JOIN_ORDER(r1 r2 r3) NESTED_LOOP_PLAIN(r2) NESTED_LOOP_PLAIN(r3) TID_SCAN(r2) NO_GATHER(r1) NO_GATHER(r2) NO_GATHER(r3) NO_GATHER(r5@r4) NO_GATHER(r4)","kind":"createFunction","language":"plpgsql","name":{"name":"__judge_bought_nk25sotiea","schema":"config"},"parallel":"UNSAFE","params":[{"name":"__tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__tags","type":{"array":true,"kind":"builtin","name":"smallint"}},{"name":"__netted_tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__netted_tags","type":{"array":true,"kind":"builtin","name":"smallint"}}],"returns":"void","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"7ecadc4c0df84a63948a6c9294988bebf8fe617e0d870e877b1ff9d93e7ed3d3"},
-					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"},{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"}],"name":"__judge_bought_nk25sotiea","schema":"config"}]},"privileges":["EXECUTE"]}
+					{"header":{"advice":"JOIN_ORDER(r1 r2 r3) NESTED_LOOP_PLAIN(r2) NESTED_LOOP_PLAIN(r3) TID_SCAN(r2) NO_GATHER(r1) NO_GATHER(r2) NO_GATHER(r3) NO_GATHER(r5@r4) NO_GATHER(r4)","kind":"createFunction","language":"plpgsql","name":{"name":"__judge_bought_qemk4xcia2","schema":"config"},"parallel":"UNSAFE","params":[{"name":"__tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__tags","type":{"array":true,"kind":"builtin","name":"smallint"}},{"name":"__netted_tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__netted_tags","type":{"array":true,"kind":"builtin","name":"smallint"}}],"returns":"void","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"55e0236275ed457d73fa3b1be15b79d85b495cd85084b73fb9afca2a2fba917c"},
+					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"},{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"}],"name":"__judge_bought_qemk4xcia2","schema":"config"}]},"privileges":["EXECUTE"]}
 				],
-				"ident": "function:config.__judge_bought_nk25sotiea",
+				"ident": "function:config.__judge_bought_qemk4xcia2",
 				"kind": "lawFunction"
 			},
 			{
@@ -7392,7 +7392,7 @@
 					"type:config.__delta_news_claim_lw6327gkbx"
 				],
 				"ddl": [
-					{"header":{"advice":"JOIN_ORDER(r1 r2 r3) NESTED_LOOP_PLAIN(r2) NESTED_LOOP_PLAIN(r3) TID_SCAN(r2) NO_GATHER(r1) NO_GATHER(r2) NO_GATHER(r3) NO_GATHER(r5@r4) NO_GATHER(r4) NO_GATHER(r6)","kind":"createFunction","language":"plpgsql","name":{"name":"__judge_claim_5bhsp3r6uf","schema":"config"},"parallel":"UNSAFE","params":[{"name":"__tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__tags","type":{"array":true,"kind":"builtin","name":"smallint"}},{"name":"__netted_tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__netted_tags","type":{"array":true,"kind":"builtin","name":"smallint"}}],"returns":"void","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"191bd00acd876c4ac1e793ef7badba3df185666e9a048ce497ff62f6d719ba55"},
+					{"header":{"advice":"JOIN_ORDER(r1 r2 r3) NESTED_LOOP_PLAIN(r2) NESTED_LOOP_PLAIN(r3) TID_SCAN(r2) NO_GATHER(r1) NO_GATHER(r2) NO_GATHER(r3) NO_GATHER(r5@r4) NO_GATHER(r4) NO_GATHER(r6)","kind":"createFunction","language":"plpgsql","name":{"name":"__judge_claim_5bhsp3r6uf","schema":"config"},"parallel":"UNSAFE","params":[{"name":"__tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__tags","type":{"array":true,"kind":"builtin","name":"smallint"}},{"name":"__netted_tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__netted_tags","type":{"array":true,"kind":"builtin","name":"smallint"}}],"returns":"void","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"a60c8aee81b9e30ef118074e5968476e9be338c5da19e97932a7ff349eea793b"},
 					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"},{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"}],"name":"__judge_claim_5bhsp3r6uf","schema":"config"}]},"privileges":["EXECUTE"]}
 				],
 				"ident": "function:config.__judge_claim_5bhsp3r6uf",
@@ -7413,7 +7413,7 @@
 					"type:config.__delta_news_event_fcab3zrn6c"
 				],
 				"ddl": [
-					{"header":{"advice":"JOIN_ORDER(r1 r2 r3) NESTED_LOOP_PLAIN(r2) NESTED_LOOP_PLAIN(r3) TID_SCAN(r2) NO_GATHER(r1) NO_GATHER(r2) NO_GATHER(r3) NO_GATHER(r5@r4) NO_GATHER(r4) NO_GATHER(r6)","kind":"createFunction","language":"plpgsql","name":{"name":"__judge_event_pddk2o43wa","schema":"config"},"parallel":"UNSAFE","params":[{"name":"__tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__tags","type":{"array":true,"kind":"builtin","name":"smallint"}},{"name":"__netted_tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__netted_tags","type":{"array":true,"kind":"builtin","name":"smallint"}}],"returns":"void","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"bdf7ad7a5371dab0914f32d5bec6b5492eb0e62557c46e69cc785bdfcb8bb459"},
+					{"header":{"advice":"JOIN_ORDER(r1 r2 r3) NESTED_LOOP_PLAIN(r2) NESTED_LOOP_PLAIN(r3) TID_SCAN(r2) NO_GATHER(r1) NO_GATHER(r2) NO_GATHER(r3) NO_GATHER(r5@r4) NO_GATHER(r4) NO_GATHER(r6)","kind":"createFunction","language":"plpgsql","name":{"name":"__judge_event_pddk2o43wa","schema":"config"},"parallel":"UNSAFE","params":[{"name":"__tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__tags","type":{"array":true,"kind":"builtin","name":"smallint"}},{"name":"__netted_tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__netted_tags","type":{"array":true,"kind":"builtin","name":"smallint"}}],"returns":"void","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"7f80c412a467da7fbc6dff0b914c709286e48e0e8c7943df16d219fe9e4ba81f"},
 					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"},{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"}],"name":"__judge_event_pddk2o43wa","schema":"config"}]},"privileges":["EXECUTE"]}
 				],
 				"ident": "function:config.__judge_event_pddk2o43wa",
@@ -7421,17 +7421,17 @@
 			},
 			{
 				"after": [
-					"function:config.__judge_sold_in_event_asznvgip2v",
+					"function:config.__judge_sold_in_event_opob6lleyu",
 					"schema:config",
 					"table:account.event",
 					"table:account.sold",
-					"type:config.__delta_news_sold_yoilwzggbc"
+					"type:config.__delta_news_sold_uhw4xyz6xq"
 				],
 				"ddl": [
-					{"header":{"advice":"JOIN_ORDER(r1 r2 r3) NESTED_LOOP_PLAIN(r2) NESTED_LOOP_PLAIN(r3) TID_SCAN(r2) NO_GATHER(r1) NO_GATHER(r2) NO_GATHER(r3) NO_GATHER(r5@r4) NO_GATHER(r4)","kind":"createFunction","language":"plpgsql","name":{"name":"__judge_sold_xfytl4oca7","schema":"config"},"parallel":"UNSAFE","params":[{"name":"__tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__tags","type":{"array":true,"kind":"builtin","name":"smallint"}},{"name":"__netted_tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__netted_tags","type":{"array":true,"kind":"builtin","name":"smallint"}}],"returns":"void","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"54e77e351beb5bc1ccfba25f0fb29c86b8366d0f39b18847dae19b94277c4119"},
-					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"},{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"}],"name":"__judge_sold_xfytl4oca7","schema":"config"}]},"privileges":["EXECUTE"]}
+					{"header":{"advice":"JOIN_ORDER(r1 r2 r3) NESTED_LOOP_PLAIN(r2) NESTED_LOOP_PLAIN(r3) TID_SCAN(r2) NO_GATHER(r1) NO_GATHER(r2) NO_GATHER(r3) NO_GATHER(r5@r4) NO_GATHER(r4)","kind":"createFunction","language":"plpgsql","name":{"name":"__judge_sold_665itq5mmb","schema":"config"},"parallel":"UNSAFE","params":[{"name":"__tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__tags","type":{"array":true,"kind":"builtin","name":"smallint"}},{"name":"__netted_tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__netted_tags","type":{"array":true,"kind":"builtin","name":"smallint"}}],"returns":"void","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"fc099fb94e61e57bc53e71bf1841c4a43f3034cac62936dc4ba52b81b99d26e4"},
+					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"},{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"}],"name":"__judge_sold_665itq5mmb","schema":"config"}]},"privileges":["EXECUTE"]}
 				],
-				"ident": "function:config.__judge_sold_xfytl4oca7",
+				"ident": "function:config.__judge_sold_665itq5mmb",
 				"kind": "lawFunction"
 			},
 			{
@@ -7443,7 +7443,7 @@
 					"type:config.__delta_news_split_f4cd2icnde"
 				],
 				"ddl": [
-					{"header":{"advice":"JOIN_ORDER(r1 r2 r3) NESTED_LOOP_PLAIN(r2) NESTED_LOOP_PLAIN(r3) TID_SCAN(r2) NO_GATHER(r1) NO_GATHER(r2) NO_GATHER(r3) NO_GATHER(r5@r4) NO_GATHER(r4)","kind":"createFunction","language":"plpgsql","name":{"name":"__judge_split_owzmmunm53","schema":"config"},"parallel":"UNSAFE","params":[{"name":"__tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__tags","type":{"array":true,"kind":"builtin","name":"smallint"}},{"name":"__netted_tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__netted_tags","type":{"array":true,"kind":"builtin","name":"smallint"}}],"returns":"void","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"a40e4443f729ba9895defc6a58a82e3675111ae9ae7b8357cdc308cf802bd92f"},
+					{"header":{"advice":"JOIN_ORDER(r1 r2 r3) NESTED_LOOP_PLAIN(r2) NESTED_LOOP_PLAIN(r3) TID_SCAN(r2) NO_GATHER(r1) NO_GATHER(r2) NO_GATHER(r3) NO_GATHER(r5@r4) NO_GATHER(r4)","kind":"createFunction","language":"plpgsql","name":{"name":"__judge_split_owzmmunm53","schema":"config"},"parallel":"UNSAFE","params":[{"name":"__tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__tags","type":{"array":true,"kind":"builtin","name":"smallint"}},{"name":"__netted_tids","type":{"array":true,"kind":"builtin","name":"tid"}},{"name":"__netted_tags","type":{"array":true,"kind":"builtin","name":"smallint"}}],"returns":"void","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"7e0b8595398ebee5b9f80e77b3ae17b37ac707d9588641b18ff335019dc775e2"},
 					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"},{"array":true,"kind":"builtin","name":"tid"},{"array":true,"kind":"builtin","name":"smallint"}],"name":"__judge_split_owzmmunm53","schema":"config"}]},"privileges":["EXECUTE"]}
 				],
 				"ident": "function:config.__judge_split_owzmmunm53",
@@ -7452,10 +7452,10 @@
 			{
 				"after": [
 					"function:config.__judge_adopted_tnfxnnisjx",
-					"function:config.__judge_bought_nk25sotiea",
+					"function:config.__judge_bought_qemk4xcia2",
 					"function:config.__judge_claim_5bhsp3r6uf",
 					"function:config.__judge_event_pddk2o43wa",
-					"function:config.__judge_sold_xfytl4oca7",
+					"function:config.__judge_sold_665itq5mmb",
 					"function:config.__judge_split_owzmmunm53",
 					"schema:config",
 					"table:account.adopted",
@@ -7468,7 +7468,7 @@
 					"table:desk.purchase"
 				],
 				"ddl": [
-					{"header":{"advice":"TID_SCAN(r4@r3) NO_GATHER(r4@r3) JOIN_ORDER(r6@r5 r7@r5) NESTED_LOOP_PLAIN(r7@r5) TID_SCAN(r7@r5) NO_GATHER(r6@r5) NO_GATHER(r7@r5) NO_GATHER(r8) NO_GATHER(r9) NO_GATHER(r10) JOIN_ORDER(r11 r12) NESTED_LOOP_PLAIN(r12) TID_SCAN(r12) NO_GATHER(r11) NO_GATHER(r12)","kind":"createFunction","language":"plpgsql","name":{"name":"__judge","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"98dba4aac9518dfba808e15a25e0e9180c23ef3e7a8243430d4a6237980b6587"},
+					{"header":{"advice":"TID_SCAN(r4@r3) NO_GATHER(r4@r3) JOIN_ORDER(r6@r5 r7@r5) NESTED_LOOP_PLAIN(r7@r5) TID_SCAN(r7@r5) NO_GATHER(r6@r5) NO_GATHER(r7@r5) NO_GATHER(r8) NO_GATHER(r9) NO_GATHER(r10) JOIN_ORDER(r11 r12) NESTED_LOOP_PLAIN(r12) TID_SCAN(r12) NO_GATHER(r11) NO_GATHER(r12)","kind":"createFunction","language":"plpgsql","name":{"name":"__judge","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"6ae5dcf4d646d41b5e13ea24e8934c38e60db4b4abe7f32771044665882889f4"},
 					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[],"name":"__judge","schema":"config"}]},"privileges":["EXECUTE"]}
 				],
 				"ident": "function:config.__judge",
@@ -7882,29 +7882,29 @@
 					"function:config.__judge",
 					"schema:config",
 					"type:config.__delta_news_adopted_giddh4vzmv",
-					"type:config.__delta_news_bought_7vlsgbvn7i",
+					"type:config.__delta_news_bought_2jxa6f74pv",
 					"type:config.__delta_news_claim_lw6327gkbx",
 					"type:config.__delta_news_event_fcab3zrn6c",
-					"type:config.__delta_news_sold_yoilwzggbc",
+					"type:config.__delta_news_sold_uhw4xyz6xq",
 					"type:config.__delta_news_split_f4cd2icnde"
 				],
 				"ddl": [
-					{"kind":"createJudgeLog","sides":[{"column":"__delta_news_adopted_giddh4vzmv","type":{"name":"__delta_news_adopted_giddh4vzmv","schema":"config"}},{"column":"__delta_news_bought_7vlsgbvn7i","type":{"name":"__delta_news_bought_7vlsgbvn7i","schema":"config"}},{"column":"__delta_news_claim_lw6327gkbx","type":{"name":"__delta_news_claim_lw6327gkbx","schema":"config"}},{"column":"__delta_news_event_fcab3zrn6c","type":{"name":"__delta_news_event_fcab3zrn6c","schema":"config"}},{"column":"__delta_news_sold_yoilwzggbc","type":{"name":"__delta_news_sold_yoilwzggbc","schema":"config"}},{"column":"__delta_news_split_f4cd2icnde","type":{"name":"__delta_news_split_f4cd2icnde","schema":"config"}}],"slot":"__judge_slot_njthq6bg7y","table":{"name":"__judge_log_rt4zsinadm","schema":"config"},"tag":{"array":false,"kind":"builtin","name":"smallint"}},
-					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"TABLE","names":[{"name":"__judge_log_rt4zsinadm","schema":"config"}]},"privileges":["ALL"]},
-					{"events":[{"kind":"insert"}],"function":{"name":"__judge","schema":"config"},"kind":"createConstraintTrigger","name":"__judge","table":{"name":"__judge_log_rt4zsinadm","schema":"config"},"when":{"kind":"binary","left":{"args":[{"field":"__xact","kind":"field","record":{"kind":"plSpecial","name":"NEW"}},{"field":"__of","kind":"field","record":{"kind":"plSpecial","name":"NEW"}}],"distinct":false,"fn":{"kind":"builtin","name":"num_nonnulls"},"kind":"call","orderBy":[],"star":false,"withinGroup":[]},"op":"=","right":{"kind":"literal","type":{"array":false,"kind":"builtin","name":"integer"},"value":{"kind":"int","value":"~n:2"}}}}
+					{"kind":"createJudgeLog","sides":[{"column":"__delta_news_adopted_giddh4vzmv","type":{"name":"__delta_news_adopted_giddh4vzmv","schema":"config"}},{"column":"__delta_news_bought_2jxa6f74pv","type":{"name":"__delta_news_bought_2jxa6f74pv","schema":"config"}},{"column":"__delta_news_claim_lw6327gkbx","type":{"name":"__delta_news_claim_lw6327gkbx","schema":"config"}},{"column":"__delta_news_event_fcab3zrn6c","type":{"name":"__delta_news_event_fcab3zrn6c","schema":"config"}},{"column":"__delta_news_sold_uhw4xyz6xq","type":{"name":"__delta_news_sold_uhw4xyz6xq","schema":"config"}},{"column":"__delta_news_split_f4cd2icnde","type":{"name":"__delta_news_split_f4cd2icnde","schema":"config"}}],"slot":"__judge_slot_r3nafm5aia","table":{"name":"__judge_log_tzxnwposc5","schema":"config"},"tag":{"array":false,"kind":"builtin","name":"smallint"}},
+					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"TABLE","names":[{"name":"__judge_log_tzxnwposc5","schema":"config"}]},"privileges":["ALL"]},
+					{"events":[{"kind":"insert"}],"function":{"name":"__judge","schema":"config"},"kind":"createConstraintTrigger","name":"__judge","table":{"name":"__judge_log_tzxnwposc5","schema":"config"},"when":{"kind":"binary","left":{"args":[{"field":"__xact","kind":"field","record":{"kind":"plSpecial","name":"NEW"}},{"field":"__of","kind":"field","record":{"kind":"plSpecial","name":"NEW"}}],"distinct":false,"fn":{"kind":"builtin","name":"num_nonnulls"},"kind":"call","orderBy":[],"star":false,"withinGroup":[]},"op":"=","right":{"kind":"literal","type":{"array":false,"kind":"builtin","name":"integer"},"value":{"kind":"int","value":"~n:2"}}}}
 				],
-				"ident": "table:config.__judge_log_rt4zsinadm",
+				"ident": "table:config.__judge_log_tzxnwposc5",
 				"kind": "ruleLog"
 			},
 			{
 				"after": [
 					"schema:config",
 					"table:account.adopted",
-					"table:config.__judge_log_rt4zsinadm",
+					"table:config.__judge_log_tzxnwposc5",
 					"type:config.__delta_news_adopted_giddh4vzmv"
 				],
 				"ddl": [
-					{"header":{"advice":"NO_GATHER(r1) TID_SCAN(r4) NO_GATHER(r4) JOIN_ORDER(r8 r9) HASH_JOIN(r9) NO_GATHER(r8) NO_GATHER(r9) JOIN_ORDER(r10 r11) HASH_JOIN(r11) NO_GATHER(r10) NO_GATHER(r11) TID_SCAN(r14) NO_GATHER(r14) NO_GATHER(r18) TID_SCAN(r21) NO_GATHER(r21)","kind":"createFunction","language":"plpgsql","name":{"name":"__capture_adopted_ehbdct5ml2","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"aa1c4875e8444c3e980d4c4d2642183a99675b5c3dc8f9863c84081c95d90804"},
+					{"header":{"advice":"NO_GATHER(r1) TID_SCAN(r4) NO_GATHER(r4) JOIN_ORDER(r8 r9) HASH_JOIN(r9) NO_GATHER(r8) NO_GATHER(r9) JOIN_ORDER(r10 r11) HASH_JOIN(r11) NO_GATHER(r10) NO_GATHER(r11) TID_SCAN(r14) NO_GATHER(r14) NO_GATHER(r18) TID_SCAN(r21) NO_GATHER(r21)","kind":"createFunction","language":"plpgsql","name":{"name":"__capture_adopted_ehbdct5ml2","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"f97be143038efaccf60e4e3ccc96380812348beef7725bce77cb0a17dde9b524"},
 					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[],"name":"__capture_adopted_ehbdct5ml2","schema":"config"}]},"privileges":["EXECUTE"]}
 				],
 				"ident": "function:config.__capture_adopted_ehbdct5ml2",
@@ -7914,11 +7914,11 @@
 				"after": [
 					"schema:config",
 					"table:account.bought",
-					"table:config.__judge_log_rt4zsinadm",
-					"type:config.__delta_news_bought_7vlsgbvn7i"
+					"table:config.__judge_log_tzxnwposc5",
+					"type:config.__delta_news_bought_2jxa6f74pv"
 				],
 				"ddl": [
-					{"header":{"advice":"NO_GATHER(r1) TID_SCAN(r4) NO_GATHER(r4) JOIN_ORDER(r8 r9) HASH_JOIN(r9) NO_GATHER(r8) NO_GATHER(r9) JOIN_ORDER(r10 r11) HASH_JOIN(r11) NO_GATHER(r10) NO_GATHER(r11) TID_SCAN(r14) NO_GATHER(r14) NO_GATHER(r18) TID_SCAN(r21) NO_GATHER(r21)","kind":"createFunction","language":"plpgsql","name":{"name":"__capture_bought_r3yhkjonhs","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"d2bfffcdc16f3ec18521c869d23982ec6e73018305531cd20138b82455222725"},
+					{"header":{"advice":"NO_GATHER(r1) TID_SCAN(r4) NO_GATHER(r4) JOIN_ORDER(r8 r9) HASH_JOIN(r9) NO_GATHER(r8) NO_GATHER(r9) JOIN_ORDER(r10 r11) HASH_JOIN(r11) NO_GATHER(r10) NO_GATHER(r11) TID_SCAN(r14) NO_GATHER(r14) NO_GATHER(r18) TID_SCAN(r21) NO_GATHER(r21)","kind":"createFunction","language":"plpgsql","name":{"name":"__capture_bought_r3yhkjonhs","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"52b0ae50dce3393dd9c3913f64ddf6d01981c1caac99c17e1ca5e8e501ab3f0e"},
 					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[],"name":"__capture_bought_r3yhkjonhs","schema":"config"}]},"privileges":["EXECUTE"]}
 				],
 				"ident": "function:config.__capture_bought_r3yhkjonhs",
@@ -7927,12 +7927,12 @@
 			{
 				"after": [
 					"schema:config",
-					"table:config.__judge_log_rt4zsinadm",
+					"table:config.__judge_log_tzxnwposc5",
 					"table:desk.claim",
 					"type:config.__delta_news_claim_lw6327gkbx"
 				],
 				"ddl": [
-					{"header":{"advice":"NO_GATHER(r1) TID_SCAN(r4) NO_GATHER(r4) JOIN_ORDER(r8 r9) HASH_JOIN(r9) NO_GATHER(r8) NO_GATHER(r9) JOIN_ORDER(r10 r11) HASH_JOIN(r11) NO_GATHER(r10) NO_GATHER(r11) TID_SCAN(r14) NO_GATHER(r14) NO_GATHER(r18) TID_SCAN(r21) NO_GATHER(r21)","kind":"createFunction","language":"plpgsql","name":{"name":"__capture_claim_xqnatnbvsr","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"a6d03ce73e1ba7cf2e9108899dc3dee825b586b4171d38e2ad6e99a3f26c4282"},
+					{"header":{"advice":"NO_GATHER(r1) TID_SCAN(r4) NO_GATHER(r4) JOIN_ORDER(r8 r9) HASH_JOIN(r9) NO_GATHER(r8) NO_GATHER(r9) JOIN_ORDER(r10 r11) HASH_JOIN(r11) NO_GATHER(r10) NO_GATHER(r11) TID_SCAN(r14) NO_GATHER(r14) NO_GATHER(r18) TID_SCAN(r21) NO_GATHER(r21)","kind":"createFunction","language":"plpgsql","name":{"name":"__capture_claim_xqnatnbvsr","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"4131b43ce8873eac98d7cc01b72855624704532e1df1351eebf87248366fbb9f"},
 					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[],"name":"__capture_claim_xqnatnbvsr","schema":"config"}]},"privileges":["EXECUTE"]}
 				],
 				"ident": "function:config.__capture_claim_xqnatnbvsr",
@@ -7942,11 +7942,11 @@
 				"after": [
 					"schema:config",
 					"table:account.event",
-					"table:config.__judge_log_rt4zsinadm",
+					"table:config.__judge_log_tzxnwposc5",
 					"type:config.__delta_news_event_fcab3zrn6c"
 				],
 				"ddl": [
-					{"header":{"advice":"NO_GATHER(r1) TID_SCAN(r4) NO_GATHER(r4) JOIN_ORDER(r8 r9) HASH_JOIN(r9) NO_GATHER(r8) NO_GATHER(r9) JOIN_ORDER(r10 r11) HASH_JOIN(r11) NO_GATHER(r10) NO_GATHER(r11) TID_SCAN(r14) NO_GATHER(r14) NO_GATHER(r18) TID_SCAN(r21) NO_GATHER(r21)","kind":"createFunction","language":"plpgsql","name":{"name":"__capture_event_pa6c2tznkw","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"0469e2db7b28159fb657d2fdf8f2f1f01a5d2061b53ff737af165ba342f43779"},
+					{"header":{"advice":"NO_GATHER(r1) TID_SCAN(r4) NO_GATHER(r4) JOIN_ORDER(r8 r9) HASH_JOIN(r9) NO_GATHER(r8) NO_GATHER(r9) JOIN_ORDER(r10 r11) HASH_JOIN(r11) NO_GATHER(r10) NO_GATHER(r11) TID_SCAN(r14) NO_GATHER(r14) NO_GATHER(r18) TID_SCAN(r21) NO_GATHER(r21)","kind":"createFunction","language":"plpgsql","name":{"name":"__capture_event_pa6c2tznkw","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"4aefd5a63173102a6ecd06aa467d95efb0ef03637da594d004b64aac9373dccd"},
 					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[],"name":"__capture_event_pa6c2tznkw","schema":"config"}]},"privileges":["EXECUTE"]}
 				],
 				"ident": "function:config.__capture_event_pa6c2tznkw",
@@ -7956,11 +7956,11 @@
 				"after": [
 					"schema:config",
 					"table:account.sold",
-					"table:config.__judge_log_rt4zsinadm",
-					"type:config.__delta_news_sold_yoilwzggbc"
+					"table:config.__judge_log_tzxnwposc5",
+					"type:config.__delta_news_sold_uhw4xyz6xq"
 				],
 				"ddl": [
-					{"header":{"advice":"NO_GATHER(r1) TID_SCAN(r4) NO_GATHER(r4) JOIN_ORDER(r8 r9) HASH_JOIN(r9) NO_GATHER(r8) NO_GATHER(r9) JOIN_ORDER(r10 r11) HASH_JOIN(r11) NO_GATHER(r10) NO_GATHER(r11) TID_SCAN(r14) NO_GATHER(r14) NO_GATHER(r18) TID_SCAN(r21) NO_GATHER(r21)","kind":"createFunction","language":"plpgsql","name":{"name":"__capture_sold_pinplujmv5","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"46f9b85f86854df07e14fc332af12fb50bca788c807a29b0d8ad0738343228c2"},
+					{"header":{"advice":"NO_GATHER(r1) TID_SCAN(r4) NO_GATHER(r4) JOIN_ORDER(r8 r9) HASH_JOIN(r9) NO_GATHER(r8) NO_GATHER(r9) JOIN_ORDER(r10 r11) HASH_JOIN(r11) NO_GATHER(r10) NO_GATHER(r11) TID_SCAN(r14) NO_GATHER(r14) NO_GATHER(r18) TID_SCAN(r21) NO_GATHER(r21)","kind":"createFunction","language":"plpgsql","name":{"name":"__capture_sold_pinplujmv5","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"fc63bae71c661e75fadf5ed67d2f8752f5577d7541789ff97672273e48e92cf9"},
 					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[],"name":"__capture_sold_pinplujmv5","schema":"config"}]},"privileges":["EXECUTE"]}
 				],
 				"ident": "function:config.__capture_sold_pinplujmv5",
@@ -7970,11 +7970,11 @@
 				"after": [
 					"schema:config",
 					"table:account.split",
-					"table:config.__judge_log_rt4zsinadm",
+					"table:config.__judge_log_tzxnwposc5",
 					"type:config.__delta_news_split_f4cd2icnde"
 				],
 				"ddl": [
-					{"header":{"advice":"NO_GATHER(r1) TID_SCAN(r4) NO_GATHER(r4) JOIN_ORDER(r8 r9) HASH_JOIN(r9) NO_GATHER(r8) NO_GATHER(r9) JOIN_ORDER(r10 r11) HASH_JOIN(r11) NO_GATHER(r10) NO_GATHER(r11) TID_SCAN(r14) NO_GATHER(r14) NO_GATHER(r18) TID_SCAN(r21) NO_GATHER(r21)","kind":"createFunction","language":"plpgsql","name":{"name":"__capture_split_xi5v7i3erm","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"b39231d2a2f10ec7ab2a383857c84463790a62a4ce66c930cf2751577cce9c56"},
+					{"header":{"advice":"NO_GATHER(r1) TID_SCAN(r4) NO_GATHER(r4) JOIN_ORDER(r8 r9) HASH_JOIN(r9) NO_GATHER(r8) NO_GATHER(r9) JOIN_ORDER(r10 r11) HASH_JOIN(r11) NO_GATHER(r10) NO_GATHER(r11) TID_SCAN(r14) NO_GATHER(r14) NO_GATHER(r18) TID_SCAN(r21) NO_GATHER(r21)","kind":"createFunction","language":"plpgsql","name":{"name":"__capture_split_xi5v7i3erm","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"5b8308ebd9168433f471b8376de49e895357f64ad177b8652bcb3b8403538226"},
 					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[],"name":"__capture_split_xi5v7i3erm","schema":"config"}]},"privileges":["EXECUTE"]}
 				],
 				"ident": "function:config.__capture_split_xi5v7i3erm",
@@ -8692,7 +8692,7 @@
 					"table:account.bought"
 				],
 				"ddl": [
-					{"header":{"advice":"","kind":"createFunction","language":"plpgsql","name":{"name":"__immutable_bought_qnl77t4alo","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"211b92e734edcbe601958e5cd52db69e5677e414a382ac39f498a941caa9162c"},
+					{"header":{"advice":"","kind":"createFunction","language":"plpgsql","name":{"name":"__immutable_bought_qnl77t4alo","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"40d81ff62f5729f99dfe90cbc9f67871050c52a468b7f89544bf9b6e14d3e9ec"},
 					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[],"name":"__immutable_bought_qnl77t4alo","schema":"config"}]},"privileges":["EXECUTE"]}
 				],
 				"ident": "function:config.__immutable_bought_qnl77t4alo",
@@ -9184,7 +9184,7 @@
 					"table:account.sold"
 				],
 				"ddl": [
-					{"header":{"advice":"","kind":"createFunction","language":"plpgsql","name":{"name":"__immutable_sold_e3yxhhf3hy","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"d157f118e9829e2970ee2315afa629351a2c6000ef1da078f03932bf6803b324"},
+					{"header":{"advice":"","kind":"createFunction","language":"plpgsql","name":{"name":"__immutable_sold_e3yxhhf3hy","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","source":"646fc923930471e2d7333a5e95243ef49f6fcb459c06d5c6ed1df3389cf153a9"},
 					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[],"name":"__immutable_sold_e3yxhhf3hy","schema":"config"}]},"privileges":["EXECUTE"]}
 				],
 				"ident": "function:config.__immutable_sold_e3yxhhf3hy",
@@ -10801,7 +10801,7 @@
 					"table:account.bought"
 				],
 				"ddl": [
-					{"barrier":false,"columns":["tick","seq","lot","day","cik","shares","price","fees"],"kind":"createView","name":{"name":"bought","schema":"__account"},"query":{"body":{"distinct":false,"from":[{"alias":"BOUGHT","kind":"table","table":{"name":"bought","schema":"account"}}],"groupBy":[],"kind":"core","rows":"keyed","targets":[{"expr":{"column":"tick","kind":"column","table":"BOUGHT"}},{"expr":{"column":"seq","kind":"column","table":"BOUGHT"}},{"expr":{"column":"lot","kind":"column","table":"BOUGHT"}},{"expr":{"column":"day","kind":"column","table":"BOUGHT"}},{"expr":{"column":"cik","kind":"column","table":"BOUGHT"}},{"expr":{"column":"shares","kind":"column","table":"BOUGHT"}},{"expr":{"column":"price","kind":"column","table":"BOUGHT"}},{"expr":{"column":"fees","kind":"column","table":"BOUGHT"}}]},"kind":"select","orderBy":[]}}
+					{"barrier":false,"columns":["tick","seq","lot","day","cik","shares","price","notional","fees"],"kind":"createView","name":{"name":"bought","schema":"__account"},"query":{"body":{"distinct":false,"from":[{"alias":"BOUGHT","kind":"table","table":{"name":"bought","schema":"account"}}],"groupBy":[],"kind":"core","rows":"keyed","targets":[{"expr":{"column":"tick","kind":"column","table":"BOUGHT"}},{"expr":{"column":"seq","kind":"column","table":"BOUGHT"}},{"expr":{"column":"lot","kind":"column","table":"BOUGHT"}},{"expr":{"column":"day","kind":"column","table":"BOUGHT"}},{"expr":{"column":"cik","kind":"column","table":"BOUGHT"}},{"expr":{"column":"shares","kind":"column","table":"BOUGHT"}},{"expr":{"column":"price","kind":"column","table":"BOUGHT"}},{"expr":{"column":"notional","kind":"column","table":"BOUGHT"}},{"expr":{"column":"fees","kind":"column","table":"BOUGHT"}}]},"kind":"select","orderBy":[]}}
 				],
 				"ident": "view:__account.bought",
 				"kind": "view"
@@ -11018,7 +11018,7 @@
 					"table:account.sold"
 				],
 				"ddl": [
-					{"barrier":false,"columns":["tick","seq","order","day","cik","price","fees","lots"],"kind":"createView","name":{"name":"sold","schema":"__account"},"query":{"body":{"distinct":false,"from":[{"alias":"SOLD","kind":"table","table":{"name":"sold","schema":"account"}}],"groupBy":[],"kind":"core","rows":"keyed","targets":[{"expr":{"column":"tick","kind":"column","table":"SOLD"}},{"expr":{"column":"seq","kind":"column","table":"SOLD"}},{"expr":{"column":"order","kind":"column","table":"SOLD"}},{"expr":{"column":"day","kind":"column","table":"SOLD"}},{"expr":{"column":"cik","kind":"column","table":"SOLD"}},{"expr":{"column":"price","kind":"column","table":"SOLD"}},{"expr":{"column":"fees","kind":"column","table":"SOLD"}},{"expr":{"column":"lots","kind":"column","table":"SOLD"}}]},"kind":"select","orderBy":[]}}
+					{"barrier":false,"columns":["tick","seq","order","day","cik","price","notional","fees","lots"],"kind":"createView","name":{"name":"sold","schema":"__account"},"query":{"body":{"distinct":false,"from":[{"alias":"SOLD","kind":"table","table":{"name":"sold","schema":"account"}}],"groupBy":[],"kind":"core","rows":"keyed","targets":[{"expr":{"column":"tick","kind":"column","table":"SOLD"}},{"expr":{"column":"seq","kind":"column","table":"SOLD"}},{"expr":{"column":"order","kind":"column","table":"SOLD"}},{"expr":{"column":"day","kind":"column","table":"SOLD"}},{"expr":{"column":"cik","kind":"column","table":"SOLD"}},{"expr":{"column":"price","kind":"column","table":"SOLD"}},{"expr":{"column":"notional","kind":"column","table":"SOLD"}},{"expr":{"column":"fees","kind":"column","table":"SOLD"}},{"expr":{"column":"lots","kind":"column","table":"SOLD"}}]},"kind":"select","orderBy":[]}}
 				],
 				"ident": "view:__account.sold",
 				"kind": "view"
@@ -12253,7 +12253,7 @@
 	},
 	"schema": "config",
 	"schemaName": "Config",
-	"seal": "8fe33e9719632427d042d043569080d974f9b7982d2bf9920039792e5ffbdd46",
+	"seal": "7e35901a09cc25425d74179a804617f135042ded7564d8f2aa27af7af81a50e8",
 	"theory": {
 		"laws": {
 			"__adopted_in_event_23iqg4ictd": {
@@ -13101,7 +13101,7 @@
 				]
 			},
 			"Bought": {
-				"attnums": 8,
+				"attnums": 9,
 				"fields": [
 					{
 						"column": "tick",
@@ -13155,6 +13155,14 @@
 						"column": "price",
 						"name": "price",
 						"type": "8c896e9ba1a7cd0cb2ea7fe8e5ea0694effb55a54c9a71c2ff9ea50649e7afd2",
+						"writing": {
+							"kind": "caller"
+						}
+					},
+					{
+						"column": "notional",
+						"name": "notional",
+						"type": "6ad5f623bd0847125fe28da3ef5209647f0ca4fd129848f4abda0d7b675142de",
 						"writing": {
 							"kind": "caller"
 						}
@@ -15206,7 +15214,7 @@
 				"mutable": false
 			},
 			"Sold": {
-				"attnums": 10,
+				"attnums": 11,
 				"fields": [
 					{
 						"column": "tick",
@@ -15252,6 +15260,14 @@
 						"column": "price",
 						"name": "price",
 						"type": "8c896e9ba1a7cd0cb2ea7fe8e5ea0694effb55a54c9a71c2ff9ea50649e7afd2",
+						"writing": {
+							"kind": "caller"
+						}
+					},
+					{
+						"column": "notional",
+						"name": "notional",
+						"type": "6ad5f623bd0847125fe28da3ef5209647f0ca4fd129848f4abda0d7b675142de",
 						"writing": {
 							"kind": "caller"
 						}
@@ -15748,7 +15764,7 @@
 				]
 			}
 		},
-		"schema": "96fecf8818caa678ad3c732c11a8d835f7be3b1029a2473dacb65493a97d3438",
+		"schema": "0fded403a31239c70c7fd8b1009207eb522e9b7578bc772848e1833a4fdad301",
 		"spellings": {
 			"6f455cf9ae3ae949a8ec24d893670b4d80c66103be4934e74c460786dcefcf13": "^[0-9]{10}$"
 		}

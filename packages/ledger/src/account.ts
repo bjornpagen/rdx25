@@ -40,8 +40,9 @@ const Event = g.relation("Event", { tick: Instant, seq: g.natural, kind: g.close
 
 /**
  * A purchase filled for one of the bot's own orders (§5), which opens a lot: its name (the order's event), its trading
- * day, the issuer, and the shares filled at their average price with the fees paid, as the broker states them. A lot
- * opens once, so each order fills once in the log.
+ * day, the issuer, the shares filled at their average price, the exact execution notional (sum of each execution's
+ * shares times its price), and the fees paid, as the broker states them. A lot opens once, so each order fills once in
+ * the log.
  */
 const Bought = g.relation(
 	"Bought",
@@ -53,16 +54,17 @@ const Bought = g.relation(
 		cik: Cik,
 		shares: Shares,
 		price: Price,
+		notional: Dollars,
 		fees: Fees
 	},
 	["tick", "seq"]
 )
 
 /**
- * A sale filled for one of the bot's own orders (§5): the order, its trading day, the issuer, the average price and the
- * fees paid, as the broker states them, and how many lots it relieved, at least one, which grizzle counts. Each order
- * fills once in the log; a sale of more lots than Robinhood takes in one order goes out in parts, each its own order and
- * its own fill.
+ * A sale filled for one of the bot's own orders (§5): the order, its trading day, the issuer, the average price, the
+ * exact execution notional (sum of each execution's shares times its price), the fees paid, as the broker states them,
+ * and how many lots it relieved, at least one, which grizzle counts. Each order fills once in the log; a sale of more
+ * lots than Robinhood takes in one order goes out in parts, each its own order and its own fill.
  */
 const Sold = g.relation(
 	"Sold",
@@ -73,6 +75,7 @@ const Sold = g.relation(
 		day: g.date,
 		cik: Cik,
 		price: Price,
+		notional: Dollars,
 		fees: Fees,
 		lots: g.drawn(g.natural)
 	},

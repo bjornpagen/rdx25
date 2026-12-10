@@ -542,6 +542,24 @@ export type Filled = Readonly<{
 }>
 
 /**
+ * The exact dollar notional of a filled order: the sum of each execution's shares times its price (falling back to
+ * `shares * average` only when the broker reported no executions), rounded half-even to the ledger's micro-dollar
+ * (`DOLLAR_SCALE`). Unlike `shares * average`, this stays within half a micro-dollar of the true execution cash
+ * regardless of share count, even when multi-execution `average_price` rounds at the sixth decimal place.
+ */
+export const notionalOf = (filled: Filled): BigDecimal.BigDecimal =>
+	BigDecimal.round(
+		Arr.isReadonlyArrayNonEmpty(filled.executions)
+			? BigDecimal.sumAll(
+					Arr.map(filled.executions, (execution) =>
+						BigDecimal.multiply(execution.shares, execution.price)
+					)
+				)
+			: BigDecimal.multiply(filled.shares, filled.average),
+		{ scale: DOLLAR_SCALE, mode: "half-even" }
+	)
+
+/**
  * An order as the bot reads it: the key the broker stores it under, an approval's id whatever `ref_id` it was placed
  * with, none when it has none; who initiated it, its state, and what it filled, or nothing.
  */

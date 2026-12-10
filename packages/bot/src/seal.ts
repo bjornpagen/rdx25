@@ -3,7 +3,7 @@ import { Base64Url } from "effect/encoding"
 import { grantKeyText } from "#env.ts"
 
 /**
- * The key the broker's and the bank's grants are sealed under, so the ledger, a dump of it, cloudflare-gate and the
+ * The key the broker's grant is sealed under, so the ledger, a dump of it, cloudflare-gate and the
  * refresh's login hold only ciphertext of a refresh token or a client secret: an AES-256-GCM key. The tick's Worker
  * holds it as a secret binding and the owner's commands read it from their environment; nothing else holds it.
  */

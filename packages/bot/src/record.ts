@@ -1,4 +1,4 @@
-import { type Order as BrokerOrder, orderPhaseOf } from "@rdx25/adapters/robinhood"
+import { type Order as BrokerOrder, notionalOf, orderPhaseOf } from "@rdx25/adapters/robinhood"
 import { marketDayOf } from "@rdx25/adapters/time"
 import {
 	type Book,
@@ -128,6 +128,7 @@ export const recordFills = (
 				cik,
 				shares: filled.shares,
 				price: filled.average,
+				notional: notionalOf(filled),
 				fees: filled.fees
 			}
 			events.push(bought)
@@ -152,6 +153,7 @@ export const recordFills = (
 			day,
 			cik,
 			price: filled.average,
+			notional: notionalOf(filled),
 			fees: filled.fees,
 			lots: lots.value
 		}

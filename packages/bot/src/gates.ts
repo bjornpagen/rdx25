@@ -110,15 +110,15 @@ export const sharesApart = (
 /**
  * How far a ledger lot's whole cost may stand from the broker's `tax_cost_basis` of the same lot. On a dollar-based
  * fractional purchase, Robinhood charges and records `tax_cost_basis` to the cent while truncating shares to
- * `SHARE_SCALE` (6 places), so the ledger's `shares * average_price` stands below `tax_cost_basis` by up to
- * `price * 10^-6` (plus 6-place `average_price` rounding across multi-execution fills). One cent bounds that gap for
- * every share under $10,000 while refusing any lot relieved at a different basis.
+ * `SHARE_SCALE` (6 places), so the ledger's execution notional stands below `tax_cost_basis` by up to `price * 10^-6`
+ * (and cent rounding is at most half a cent). One cent bounds that gap for every share under $10,000 while refusing
+ * any lot relieved at a different basis.
  *
  * @limitKind derived
  * @owner the reconcile (packages/bot/src/gates.ts)
  * @unit dollars
  * @scope one lot's whole cost, the ledger's against the broker's
- * @derivation dollar-based share truncation leaves `0 <= tax_cost_basis - shares * price < price * 10^-6`, strictly
+ * @derivation dollar-based share truncation leaves `0 <= tax_cost_basis - notional < price * 10^-6`, strictly
  *   under one cent for share prices under $10,000, and cent-rounded `tax_cost_basis` differs from exact cost by at
  *   most half a cent; one cent (`10^-CENT_SCALE`) covers both while rejecting lots two cents apart
  * @from core's CENT_SCALE and SHARE_SCALE

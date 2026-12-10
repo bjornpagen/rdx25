@@ -59,13 +59,12 @@ export const fillsOf = (
 								side: "buy",
 								mid: purchase.mid,
 								fill: event.price,
-								dollars: BigDecimal.multiply(event.shares, event.price)
+								dollars: event.notional
 							}
 						})
 					)
 				)
-			case "Sold": {
-				const shares = BigDecimal.sumAll(Arr.map(event.lots, (relief) => relief.shares))
+			case "Sold":
 				return Option.toArray(
 					Option.map(
 						Option.flatMap(Option.fromUndefinedOr(byDay.get(event.day)), (day) =>
@@ -78,12 +77,11 @@ export const fillsOf = (
 								side: "sell",
 								mid: sale.mid,
 								fill: event.price,
-								dollars: BigDecimal.multiply(shares, event.price)
+								dollars: event.notional
 							}
 						})
 					)
 				)
-			}
 			case "Adopted":
 			case "Split":
 				return []

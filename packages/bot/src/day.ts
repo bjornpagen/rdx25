@@ -1,4 +1,4 @@
-import type { Order, Refusal } from "@rdx25/adapters/robinhood"
+import { notionalOf, type Order, type Refusal } from "@rdx25/adapters/robinhood"
 import { LOTS_PER_SALE } from "@rdx25/core/execution"
 import { type Cik, type Issuer, isoOf, issuerOfCik, type Ticker } from "@rdx25/core/model"
 import {
@@ -190,7 +190,7 @@ type Outcome = Readonly<{
 	filled: Option.Option<Readonly<{ shares: BigDecimal.BigDecimal; dollars: BigDecimal.BigDecimal }>>
 }>
 
-/** Each planned order with its parts and what they filled, every part of a sale together, at the broker's average prices. */
+/** Each planned order with its parts and what they filled, every part of a sale together, at each execution's exact notional. */
 const outcomesOf = (
 	orders: ReadonlyArray<PlannedOrder>,
 	parts: ReadonlyArray<readonly [Submission, ReadonlyArray<Order>]>
@@ -211,9 +211,7 @@ const outcomesOf = (
 			filled: BigDecimal.isPositive(shares)
 				? Option.some({
 						shares,
-						dollars: BigDecimal.sumAll(
-							Arr.map(fills, (fill) => BigDecimal.multiply(fill.shares, fill.average))
-						)
+						dollars: BigDecimal.sumAll(Arr.map(fills, notionalOf))
 					})
 				: Option.none()
 		}

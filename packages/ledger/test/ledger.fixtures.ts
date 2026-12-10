@@ -139,11 +139,19 @@ type Which = 0 | 1
  * sale relieves lots its issuer opened in an earlier tick, and a split never leaves its shares as they were.
  */
 type Planned = Readonly<
-	| { kind: "Bought"; which: Which; shares: number; price: number; fees: number }
+	| {
+			kind: "Bought"
+			which: Which
+			shares: number
+			price: number
+			notional: number
+			fees: number
+	  }
 	| {
 			kind: "Sold"
 			which: Which
 			price: number
+			notional: number
 			fees: number
 			reliefs: Arr.NonEmptyReadonlyArray<PlannedRelief>
 	  }
@@ -193,6 +201,7 @@ const soldGen =
 			kind: "Sold",
 			which,
 			price: source.draw(priceGen),
+			notional: source.draw(unitsGen),
 			fees: source.draw(feesGen),
 			reliefs: nonEmptyOf(
 				source.draw(uniqueArray(int(0, lots - 1), relief, { min: 1, max: Math.min(3, lots) }))
@@ -208,6 +217,7 @@ const plannedGen = (before: Opened): Gen<Planned> =>
 			which: source.draw(whichGen),
 			shares: source.draw(unitsGen),
 			price: source.draw(priceGen),
+			notional: source.draw(unitsGen),
 			fees: source.draw(feesGen)
 		}),
 		(source) => ({
@@ -293,6 +303,7 @@ export const recordedOf = (ticks: ReadonlyArray<PlannedTick>): ReadonlyArray<Rec
 							cik,
 							shares: millionths(planned.shares),
 							price: millionths(planned.price),
+							notional: millionths(planned.notional),
 							fees: millionths(planned.fees)
 						}
 					case "Sold":
@@ -302,6 +313,7 @@ export const recordedOf = (ticks: ReadonlyArray<PlannedTick>): ReadonlyArray<Rec
 							day,
 							cik,
 							price: millionths(planned.price),
+							notional: millionths(planned.notional),
 							fees: millionths(planned.fees),
 							lots: Arr.map(planned.reliefs, (relief): Relief => ({
 								lot: Arr.getUnsafe(so.lots[planned.which], relief.lot),
@@ -385,11 +397,18 @@ const normalEvent = (event: Recorded): Recorded => {
 	const n = BigDecimal.normalize
 	switch (event.kind) {
 		case "Bought":
-			return { ...event, shares: n(event.shares), price: n(event.price), fees: n(event.fees) }
+			return {
+				...event,
+				shares: n(event.shares),
+				price: n(event.price),
+				notional: n(event.notional),
+				fees: n(event.fees)
+			}
 		case "Sold":
 			return {
 				...event,
 				price: n(event.price),
+				notional: n(event.notional),
 				fees: n(event.fees),
 				lots: nonEmptyOf(normalReliefs(event.lots))
 			}
@@ -414,6 +433,7 @@ export const DESK_LOTS: Arr.NonEmptyReadonlyArray<Recorded> = nonEmptyOf(
 			cik: cikAt(issuer),
 			shares: millionths(100_000_000),
 			price: millionths(10_000_000),
+			notional: millionths(1_000_000_000),
 			fees: millionths(0)
 		}))
 	)
@@ -868,6 +888,7 @@ export const fillOf = (decided: DecidedDay, key: PartKey, order: string): SoldEv
 	day: decided.day,
 	cik: key.cik,
 	price: millionths(1_000_000),
+	notional: millionths(1_000_000),
 	fees: millionths(0),
 	lots: nonEmptyOf(namesOf(decided, key))
 })
@@ -1340,6 +1361,7 @@ export const OPENING: Arr.NonEmptyReadonlyArray<Recorded> = [
 		cik: cikAt(0),
 		shares: millionths(2_000_000),
 		price: millionths(1_000_000),
+		notional: millionths(2_000_000),
 		fees: millionths(0)
 	},
 	{
@@ -1349,6 +1371,7 @@ export const OPENING: Arr.NonEmptyReadonlyArray<Recorded> = [
 		cik: cikAt(1),
 		shares: millionths(2_000_000),
 		price: millionths(1_000_000),
+		notional: millionths(2_000_000),
 		fees: millionths(0)
 	}
 ]
@@ -1360,6 +1383,7 @@ const saleOf = (order: string, lots: Arr.NonEmptyReadonlyArray<Relief>): SoldEve
 	day: addDays(FIRST_DAY, 1),
 	cik: cikAt(0),
 	price: millionths(1_000_000),
+	notional: millionths(1_000_000),
 	fees: millionths(0),
 	lots
 })
@@ -1388,6 +1412,7 @@ export const breachingOf = (breach: Breach, nonPositive: number): Breaching => {
 		cik: cikAt(0),
 		shares: millionths(1_000_000),
 		price: millionths(1_000_000),
+		notional: millionths(1_000_000),
 		fees: millionths(0)
 	})
 	const plain = (events: Arr.NonEmptyReadonlyArray<Recorded>): Breaching => ({
@@ -1523,8 +1548,14 @@ export const carriedInOrder = (carried: Carried): Carried => ({
 
 /** A purchase, a sale or an adopted lot, its amounts as whole millionths, for the fold's view of each. */
 type Fill = Readonly<
-	| { kind: "Bought"; shares: number; price: number; fees: number }
-	| { kind: "Sold"; price: number; fees: number; reliefs: Arr.NonEmptyReadonlyArray<number> }
+	| { kind: "Bought"; shares: number; price: number; notional: number; fees: number }
+	| {
+			kind: "Sold"
+			price: number
+			notional: number
+			fees: number
+			reliefs: Arr.NonEmptyReadonlyArray<number>
+	  }
 	| { kind: "Adopted"; shares: number; cost: number; held: number }
 >
 
@@ -1533,11 +1564,13 @@ export const fillGen: Gen<Fill> = oneOf<Fill>([
 		kind: "Bought",
 		shares: source.draw(unitsGen),
 		price: source.draw(priceGen),
+		notional: source.draw(unitsGen),
 		fees: source.draw(feesGen)
 	}),
 	(source) => ({
 		kind: "Sold",
 		price: source.draw(priceGen),
+		notional: source.draw(unitsGen),
 		fees: source.draw(feesGen),
 		reliefs: source.draw(nonEmptyGen(unitsGen, 3))
 	}),
@@ -1560,6 +1593,7 @@ export const recordedFill = (fill: Fill): Recorded => {
 				cik: cikAt(0),
 				shares: millionths(fill.shares),
 				price: millionths(fill.price),
+				notional: millionths(fill.notional),
 				fees: millionths(fill.fees)
 			}
 		case "Sold":
@@ -1569,6 +1603,7 @@ export const recordedFill = (fill: Fill): Recorded => {
 				day: FIRST_DAY,
 				cik: cikAt(0),
 				price: millionths(fill.price),
+				notional: millionths(fill.notional),
 				fees: millionths(fill.fees),
 				lots: Arr.map(fill.reliefs, (shares, index) => ({
 					lot: lotOfEvent(String(index)),
@@ -1588,24 +1623,17 @@ export const recordedFill = (fill: Fill): Recorded => {
 }
 
 /**
- * The dollars a fill moves, computed apart in whole trillionths (a millionth of shares at a millionth of a dollar):
- * a purchase's shares at their price and its fees, a sale's shares at their price less its fees, an adopted lot's cost.
+ * The dollars a fill moves, computed apart in whole millionths: a purchase's execution notional plus its fees, a
+ * sale's execution notional less its fees, an adopted lot's cost.
  */
 export const dollarsOfFill = (fill: Fill): BigDecimal.BigDecimal => {
 	switch (fill.kind) {
 		case "Bought":
-			return BigDecimal.make(
-				BigInt(fill.shares) * BigInt(fill.price) + BigInt(fill.fees) * 1_000_000n,
-				12
-			)
+			return BigDecimal.make(BigInt(fill.notional) + BigInt(fill.fees), 6)
 		case "Sold":
-			return BigDecimal.make(
-				Arr.reduce(fill.reliefs, 0n, (sum, shares) => sum + BigInt(shares)) * BigInt(fill.price) -
-					BigInt(fill.fees) * 1_000_000n,
-				12
-			)
+			return BigDecimal.make(BigInt(fill.notional) - BigInt(fill.fees), 6)
 		case "Adopted":
-			return BigDecimal.make(BigInt(fill.cost) * 1_000_000n, 12)
+			return BigDecimal.make(BigInt(fill.cost), 6)
 	}
 }
 

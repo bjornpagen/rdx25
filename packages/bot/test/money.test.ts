@@ -9,14 +9,14 @@
 import { assert } from "@bjornpagen/testing/assert"
 import { property } from "@bjornpagen/testing/property"
 import { orderPhaseOf } from "@rdx25/adapters/robinhood"
-import { EMPTY_BOOK, lotOfEvent, type LotId, sharesOf, ZERO } from "@rdx25/core/model"
+import { dayOf, EMPTY_BOOK, lotOfEvent, type LotId, sharesOf, ZERO } from "@rdx25/core/model"
 import { applyEvent } from "@rdx25/core/tax"
 import { eventOf } from "@rdx25/ledger/ledger"
 import { Array as Arr, BigDecimal, Effect, Option, Result } from "effect"
 import { lotsReconciled } from "#gates.ts"
 import type { BrokerLot } from "#inputs.ts"
 import { type Known, realizedBySale, recordFills } from "#record.ts"
-import { bookOf, CIKS, cents, exact } from "#test/bot.fixtures.ts"
+import { bookOf, brokerLotOf, CIKS, cents, exact, ISSUERS } from "#test/bot.fixtures.ts"
 import {
 	adoptedOf,
 	DEEP_LOTS,
@@ -25,6 +25,8 @@ import {
 	filledOf,
 	inputsGen,
 	lotsGen,
+	multiExecGen,
+	multiFilledOf,
 	NOTHING_KNOWN,
 	orderings,
 	ordersGen,
@@ -514,8 +516,12 @@ export const saleRealizesItsLots = property.explore(saleGen, {
 					Arr.map(named, (entry) => [entry.lot.id, exact(entry.lot.shares)] as const),
 					"a sale filled in full relieves each lot its order named, whole, in the order named"
 				)
+				const proceeds = BigDecimal.round(BigDecimal.multiply(shares, price), {
+					scale: 6,
+					mode: "half-even"
+				})
 				const gain = BigDecimal.subtract(
-					BigDecimal.subtract(BigDecimal.multiply(shares, price), fees),
+					BigDecimal.subtract(proceeds, fees),
 					BigDecimal.sumAll(Arr.map(named, (entry) => entry.lot.cost))
 				)
 				c.note(BigDecimal.isNegative(gain) ? "a loss" : "a gain")
@@ -543,6 +549,141 @@ export const saleRealizesItsLots = property.explore(saleGen, {
 			original: "\t\t\trealized.set(event.order, relieved.realized)",
 			replacement: "\t\t\trealized.set(event.order, ZERO)",
 			why: "Every sale's realized gain reads as nothing, so the tick's email and the digest report no gain or loss."
+		}
+	]
+})
+
+export const multiExecutionFillsKeepExactNotional = property.explore(multiExecGen, {
+	needs: {},
+	situations: [
+		"multi-execution buy drifting past a cent on average_price",
+		"multi-execution sale drifting past a cent on average_price",
+		"multi-execution fill within a cent"
+	],
+	check:
+		(_resources, c) =>
+		({ side, executions, fees }) =>
+			Effect.sync(() => {
+				const filled = multiFilledOf(executions, fees)
+				const exactNotional = BigDecimal.round(
+					BigDecimal.sumAll(Arr.map(executions, (e) => BigDecimal.multiply(e.shares, e.price))),
+					{ scale: 6, mode: "half-even" }
+				)
+				const approx = BigDecimal.multiply(filled.shares, filled.average)
+				const drifts = BigDecimal.isGreaterThan(
+					BigDecimal.abs(BigDecimal.subtract(exactNotional, approx)),
+					cents(1)
+				)
+				if (drifts) {
+					c.note(
+						side === "buy"
+							? "multi-execution buy drifting past a cent on average_price"
+							: "multi-execution sale drifting past a cent on average_price"
+					)
+				} else {
+					c.note("multi-execution fill within a cent")
+				}
+				const issuer = Arr.getUnsafe(ISSUERS, 0)
+				if (side === "buy") {
+					const recorded = Result.getOrThrow(
+						recordFills(
+							POLICY.tax,
+							EMPTY_BOOK,
+							[orderOf("buy-multi", 0, "buy", Option.some(filled))],
+							TICKERS,
+							NOTHING_KNOWN,
+							new Map()
+						)
+					)
+					const book = Arr.reduce(recorded, EMPTY_BOOK, (before, event) =>
+						applyEvent(before, POLICY.tax, eventOf(event))
+					)
+					const lot = Option.getOrThrow(
+						Arr.head(
+							Arr.flatMap(book.positions, (pos) =>
+								Arr.flatMap(pos.lots, (open) =>
+									Option.toArray(
+										Option.map(open.holding, (holding) => ({
+											id: open.id,
+											issuer: pos.issuer,
+											bought: open.bought,
+											shares: holding.shares,
+											cost: holding.cost
+										}))
+									)
+								)
+							)
+						)
+					)
+					const expectedCost = BigDecimal.sum(exactNotional, fees)
+					assert.deepEqual(
+						exact(lot.cost),
+						exact(expectedCost),
+						"multi-execution purchase basis uses exact execution notional, not shares * rounded average_price"
+					)
+					const brokerCost = BigDecimal.round(expectedCost, { scale: 2, mode: "half-even" })
+					const reconciled = lotsReconciled(book, [brokerLotOf(lot, brokerCost)])
+					assert.deepEqual(
+						reconciled.apart,
+						[],
+						"multi-execution purchase reconciles cleanly against broker cent-rounded tax_cost_basis"
+					)
+					return
+				}
+				const openingCost = BigDecimal.multiply(filled.shares, cents(500))
+				const adopted = adoptedOf([
+					{
+						id: lotOfEvent("adopted-multi"),
+						issuer,
+						bought: Option.getOrThrow(dayOf("2025-01-02")),
+						shares: filled.shares,
+						cost: openingCost
+					}
+				])
+				const book = Arr.reduce(adopted, EMPTY_BOOK, (before, event) =>
+					applyEvent(before, POLICY.tax, eventOf(event))
+				)
+				const recorded = Result.getOrThrow(
+					recordFills(
+						POLICY.tax,
+						book,
+						[orderOf("sell-multi", 0, "sell", Option.some(filled))],
+						TICKERS,
+						NOTHING_KNOWN,
+						new Map([["sell-multi", [{ lot: lotOfEvent("adopted-multi"), shares: filled.shares }]]])
+					)
+				)
+				const realized = realizedBySale(POLICY.tax, [...adopted, ...recorded], eventOf)
+				const expectedGain = BigDecimal.subtract(
+					BigDecimal.subtract(exactNotional, fees),
+					openingCost
+				)
+				assert.deepEqual(
+					Arr.map(Arr.fromIterable(realized), ([order, amount]) => [order, exact(amount)] as const),
+					[["sell-multi", exact(expectedGain)]],
+					"multi-execution sale realizes exact execution notional less fees and basis"
+				)
+			}),
+	oracle: {
+		kind: "specification",
+		name: "§6.1: multi-execution fills record sum(exec.shares * exec.price) so basis and proceeds never drift with average_price rounding"
+	},
+	kept: [],
+	kills: [
+		{
+			file: "packages/bot/src/record.ts",
+			original:
+				"\t\t\t\tshares: filled.shares,\n\t\t\t\tprice: filled.average,\n\t\t\t\tnotional: notionalOf(filled),",
+			replacement:
+				'\t\t\t\tshares: filled.shares,\n\t\t\t\tprice: filled.average,\n\t\t\t\tnotional: BigDecimal.round(BigDecimal.multiply(filled.shares, filled.average), { scale: 6, mode: "half-even" }),',
+			why: "A multi-execution purchase computes shares * rounded average_price instead of summing executions, breaking lot reconciliation past BASIS_BOUND."
+		},
+		{
+			file: "packages/bot/src/record.ts",
+			original: "\t\t\tcik,\n\t\t\tprice: filled.average,\n\t\t\tnotional: notionalOf(filled),",
+			replacement:
+				'\t\t\tcik,\n\t\t\tprice: filled.average,\n\t\t\tnotional: BigDecimal.round(BigDecimal.multiply(filled.shares, filled.average), { scale: 6, mode: "half-even" }),',
+			why: "A multi-execution sale computes shares * rounded average_price instead of summing executions, drifting realized gain past a cent."
 		}
 	]
 })

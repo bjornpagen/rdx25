@@ -8,8 +8,7 @@ import {
 	type LedgerEvent,
 	LotId,
 	type Relief,
-	type SaleReason,
-	sharesOf as reliefSharesOf
+	type SaleReason
 } from "@rdx25/core/model"
 import {
 	Array as Arr,
@@ -141,6 +140,7 @@ export type Recorded = Readonly<
 			cik: Cik
 			shares: BigDecimal.BigDecimal
 			price: BigDecimal.BigDecimal
+			notional: BigDecimal.BigDecimal
 			fees: BigDecimal.BigDecimal
 	  }
 	| {
@@ -149,6 +149,7 @@ export type Recorded = Readonly<
 			day: Day
 			cik: Cik
 			price: BigDecimal.BigDecimal
+			notional: BigDecimal.BigDecimal
 			fees: BigDecimal.BigDecimal
 			lots: Arr.NonEmptyReadonlyArray<Relief>
 	  }
@@ -339,6 +340,7 @@ const recordRowsOf = (at: g.Infer<typeof Instant>, events: ReadonlyArray<Recorde
 			cik: cikOf(event.cik),
 			shares: event.shares.pipe(numericOf, sharesOf),
 			price: event.price.pipe(numericOf, priceOf),
+			notional: event.notional.pipe(numericOf, dollarsOf),
 			fees: event.fees.pipe(numericOf, feesOf)
 		})),
 		Sold: Arr.map(sold, ({ tick, seq, event }) => ({
@@ -348,6 +350,7 @@ const recordRowsOf = (at: g.Infer<typeof Instant>, events: ReadonlyArray<Recorde
 			day: calendarOf(event.day),
 			cik: cikOf(event.cik),
 			price: event.price.pipe(numericOf, priceOf),
+			notional: event.notional.pipe(numericOf, dollarsOf),
 			fees: event.fees.pipe(numericOf, feesOf)
 		})),
 		Relief: Arr.flatMap(sold, ({ tick, seq, event }) =>
@@ -655,6 +658,7 @@ export const history = Effect.fn("rdx25.ledger.history")(function* () {
 				cik: Cik.make(row.cik),
 				shares: decimalOf(row.shares),
 				price: decimalOf(row.price),
+				notional: decimalOf(row.notional),
 				fees: decimalOf(row.fees)
 			} satisfies Recorded
 		})),
@@ -667,6 +671,7 @@ export const history = Effect.fn("rdx25.ledger.history")(function* () {
 				day: dayOfEpoch(row.day),
 				cik: Cik.make(row.cik),
 				price: decimalOf(row.price),
+				notional: decimalOf(row.notional),
 				fees: decimalOf(row.fees),
 				lots: reliefsOf(row.reliefs)
 			} satisfies Recorded
@@ -1069,9 +1074,9 @@ export const grant = Effect.fn("rdx25.ledger.grant")(function* (server: Server, 
 
 /**
  * The fold's view of a recorded event (core's LedgerEvent), every amount exact: a purchase opens its lot at its whole
- * cost, its shares at their average price and its fees; a sale relieves the lots it names for its proceeds, its shares
- * at their average price less its fees; an adopted lot opens at its whole cost on the day it was acquired; a split
- * scales the issuer's lots.
+ * cost, its execution notional plus its fees; a sale relieves the lots it names for its proceeds, its execution
+ * notional less its fees; an adopted lot opens at its whole cost on the day it was acquired; a split scales the
+ * issuer's lots.
  */
 export const eventOf = (recorded: Recorded): LedgerEvent => {
 	switch (recorded.kind) {
@@ -1082,7 +1087,7 @@ export const eventOf = (recorded: Recorded): LedgerEvent => {
 				issuer: issuerOfCik(recorded.cik),
 				lot: recorded.lot,
 				shares: recorded.shares,
-				cost: BigDecimal.sum(BigDecimal.multiply(recorded.shares, recorded.price), recorded.fees),
+				cost: BigDecimal.sum(recorded.notional, recorded.fees),
 				acquired: recorded.day
 			}
 		case "Sold":
@@ -1091,10 +1096,7 @@ export const eventOf = (recorded: Recorded): LedgerEvent => {
 				day: recorded.day,
 				issuer: issuerOfCik(recorded.cik),
 				lots: recorded.lots,
-				proceeds: BigDecimal.subtract(
-					BigDecimal.multiply(reliefSharesOf(recorded), recorded.price),
-					recorded.fees
-				)
+				proceeds: BigDecimal.subtract(recorded.notional, recorded.fees)
 			}
 		case "Adopted":
 			return {

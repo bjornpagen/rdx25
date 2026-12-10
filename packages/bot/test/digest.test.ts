@@ -63,7 +63,7 @@ export const fillsMeasuredAgainstTheirMid = property.explore(fillsGen, {
 										side: order.side,
 										mid: exact(order.mid),
 										fill: exact(fill.price),
-										dollars: exact(BigDecimal.multiply(fill.shares, fill.price))
+										dollars: exact(fill.notional)
 									}
 								]
 							: []
@@ -85,9 +85,11 @@ export const fillsMeasuredAgainstTheirMid = property.explore(fillsGen, {
 		},
 		{
 			file: "packages/bot/src/digest-figures.ts",
-			original: "\t\t\t\t\t\t\t\tdollars: BigDecimal.multiply(shares, event.price)",
-			replacement: "\t\t\t\t\t\t\t\tdollars: event.price",
-			why: "A sale weighs its price per share instead of its dollars, so a large sale counts no more than a small one in the weighted slippage."
+			original:
+				'\t\t\t\t\t\t\t\tside: "sell",\n\t\t\t\t\t\t\t\tmid: sale.mid,\n\t\t\t\t\t\t\t\tfill: event.price,\n\t\t\t\t\t\t\t\tdollars: event.notional',
+			replacement:
+				'\t\t\t\t\t\t\t\tside: "sell",\n\t\t\t\t\t\t\t\tmid: sale.mid,\n\t\t\t\t\t\t\t\tfill: event.price,\n\t\t\t\t\t\t\t\tdollars: event.price',
+			why: "A sale weighs its price per share instead of its notional dollars, so a large sale counts no more than a small one in the weighted slippage."
 		},
 		{
 			file: "packages/bot/src/digest-figures.ts",

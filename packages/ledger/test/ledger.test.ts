@@ -983,7 +983,7 @@ export const fillsFoldExact = property.explore(fillGen, {
 			assert.deepEqual(
 				BigDecimal.normalize(dollars),
 				BigDecimal.normalize(dollarsOfFill(fill)),
-				"a purchase costs its shares at their price and its fees, a sale yields its shares at their price less its fees, exactly"
+				"a purchase costs its execution notional plus its fees, a sale yields its execution notional less its fees, exactly"
 			)
 		}),
 	oracle: {
@@ -994,18 +994,22 @@ export const fillsFoldExact = property.explore(fillGen, {
 	kills: [
 		{
 			file: "packages/ledger/src/ledger.ts",
-			original:
-				"\t\t\t\tcost: BigDecimal.sum(BigDecimal.multiply(recorded.shares, recorded.price), recorded.fees),",
-			replacement:
-				"\t\t\t\tcost: BigDecimal.subtract(BigDecimal.multiply(recorded.shares, recorded.price), recorded.fees),",
+			original: "\t\t\t\tcost: BigDecimal.sum(recorded.notional, recorded.fees),",
+			replacement: "\t\t\t\tcost: BigDecimal.subtract(recorded.notional, recorded.fees),",
 			why: "A purchase's fees are taken off its basis, so its sale reports a gain too large."
 		},
 		{
 			file: "packages/ledger/src/ledger.ts",
-			original: "\t\t\t\t\tBigDecimal.multiply(reliefSharesOf(recorded), recorded.price),",
+			original: "\t\t\t\tcost: BigDecimal.sum(recorded.notional, recorded.fees),",
 			replacement:
-				"\t\t\t\t\tBigDecimal.multiply(Arr.headNonEmpty(recorded.lots).shares, recorded.price),",
-			why: "A sale of several lots is paid for its first lot's shares alone, so its proceeds are short."
+				"\t\t\t\tcost: BigDecimal.sum(BigDecimal.multiply(recorded.shares, recorded.price), recorded.fees),",
+			why: "A purchase multiplies shares by rounded average_price instead of using its stored execution notional."
+		},
+		{
+			file: "packages/ledger/src/ledger.ts",
+			original: "\t\t\t\tproceeds: BigDecimal.subtract(recorded.notional, recorded.fees)",
+			replacement: "\t\t\t\tproceeds: BigDecimal.sum(recorded.notional, recorded.fees)",
+			why: "A sale's fees are added to its proceeds instead of taken off, overstating realized gains."
 		}
 	]
 })

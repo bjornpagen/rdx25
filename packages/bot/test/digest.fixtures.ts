@@ -45,7 +45,13 @@ type DrawnOrder = Readonly<{
 	cik: Cik
 	side: "buy" | "sell"
 	mid: BigDecimal.BigDecimal
-	fill: Option.Option<Readonly<{ shares: BigDecimal.BigDecimal; price: BigDecimal.BigDecimal }>>
+	fill: Option.Option<
+		Readonly<{
+			shares: BigDecimal.BigDecimal
+			price: BigDecimal.BigDecimal
+			notional: BigDecimal.BigDecimal
+		}>
+	>
 	decided: boolean
 }>
 
@@ -53,7 +59,7 @@ type DrawnOrder = Readonly<{
 const eventsOf = (order: DrawnOrder, at: number, split: boolean): ReadonlyArray<Recorded> =>
 	Option.match(order.fill, {
 		onNone: () => [],
-		onSome: ({ shares, price }): ReadonlyArray<Recorded> => {
+		onSome: ({ shares, price, notional }): ReadonlyArray<Recorded> => {
 			if (order.side === "buy") {
 				return [
 					{
@@ -63,6 +69,7 @@ const eventsOf = (order: DrawnOrder, at: number, split: boolean): ReadonlyArray<
 						cik: order.cik,
 						shares,
 						price,
+						notional,
 						fees: cents(0)
 					}
 				]
@@ -75,6 +82,7 @@ const eventsOf = (order: DrawnOrder, at: number, split: boolean): ReadonlyArray<
 					day: order.day,
 					cik: order.cik,
 					price,
+					notional,
 					fees: cents(0),
 					lots: split
 						? [
@@ -127,7 +135,14 @@ export const fillsGen: Gen<
 								!quiet && (at === 0 || source.draw(boolean))
 									? Option.some({
 											shares: millionths(shares),
-											price: BigDecimal.make(BigInt(mid * (10_000 + off)), 6)
+											price: BigDecimal.make(BigInt(mid * (10_000 + off)), 6),
+											notional: BigDecimal.round(
+												BigDecimal.multiply(
+													millionths(shares),
+													BigDecimal.make(BigInt(mid * (10_000 + off)), 6)
+												),
+												{ scale: 6, mode: "half-even" }
+											)
 										})
 									: Option.none(),
 							decided: source.draw(int(0, 5)) > 0

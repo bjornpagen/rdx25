@@ -398,10 +398,13 @@ const history = g.query(Desk).reads({
 	sold: g
 		.query(Desk)
 		.rule((r) => {
-			const { tick, seq, order, day, cik, price, fees, lots } = g.v(Desk.relations.Sold, "sold")
+			const { tick, seq, order, day, cik, price, notional, fees, lots } = g.v(
+				Desk.relations.Sold,
+				"sold"
+			)
 			return r
-				.match(Desk.relations.Sold, { tick, seq, order, day, cik, price, fees, lots })
-				.find({ tick, seq, order, day: g.Time.epochDay(day), cik, price, fees })
+				.match(Desk.relations.Sold, { tick, seq, order, day, cik, price, notional, fees, lots })
+				.find({ tick, seq, order, day: g.Time.epochDay(day), cik, price, notional, fees })
 		})
 		.attach(
 			"reliefs",

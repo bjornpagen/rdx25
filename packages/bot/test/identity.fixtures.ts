@@ -2,7 +2,7 @@ import { array, element, type Gen, int } from "@bjornpagen/testing/gen"
 import { addDays, Cik, dayOf, LotId, Ticker } from "@rdx25/core/model"
 import type { Universe } from "@rdx25/core/universe"
 import type { Recorded } from "@rdx25/ledger/ledger"
-import { Array as Arr, Option } from "effect"
+import { Array as Arr, BigDecimal, Option } from "effect"
 import type { Identities } from "#identity.ts"
 import { cents, millionths } from "#test/bot.fixtures.ts"
 
@@ -51,13 +51,21 @@ export const purchasesGen: Gen<ReadonlyArray<Extract<Recorded, Readonly<{ kind: 
 				{ min: 1, max: 6 }
 			)
 		),
-		(drawn, at) => ({
-			kind: "Bought" as const,
-			lot: LotId.make(`event bought-${String(at)}`),
-			day: addDays(FIRST, at),
-			cik: drawn.cik,
-			shares: millionths(drawn.shares),
-			price: cents(drawn.price),
-			fees: cents(0)
-		})
+		(drawn, at) => {
+			const shares = millionths(drawn.shares)
+			const price = cents(drawn.price)
+			return {
+				kind: "Bought" as const,
+				lot: LotId.make(`event bought-${String(at)}`),
+				day: addDays(FIRST, at),
+				cik: drawn.cik,
+				shares,
+				price,
+				notional: BigDecimal.round(BigDecimal.multiply(shares, price), {
+					scale: 6,
+					mode: "half-even"
+				}),
+				fees: cents(0)
+			}
+		}
 	)

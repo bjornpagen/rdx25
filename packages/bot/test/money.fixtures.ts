@@ -448,3 +448,65 @@ export const adoptedOf = (lots: ReadonlyArray<DrawnLot>): ReadonlyArray<Recorded
 		shares: lot.shares,
 		cost: lot.cost
 	}))
+
+/**
+ * Multi-execution fills across distinct prices, including large share counts where 6-place `average_price` rounding
+ * causes `shares * average_price` to drift past the 1-cent `BASIS_BOUND` (e.g. 2 @ $10.00 + 40,001 @ $10.01).
+ */
+export const multiExecGen: Gen<
+	Readonly<{
+		side: "buy" | "sell"
+		executions: Arr.NonEmptyReadonlyArray<
+			Readonly<{ shares: BigDecimal.BigDecimal; price: BigDecimal.BigDecimal }>
+		>
+		fees: BigDecimal.BigDecimal
+	}>
+> = (source) => {
+	const side = source.draw(element(["buy", "sell"] as const))
+	const drift = source.draw(boolean)
+	const basePrice = source.draw(int(1000, 50_000))
+	const bump = source.draw(int(1, 5))
+	const executions: Arr.NonEmptyReadonlyArray<
+		Readonly<{ shares: BigDecimal.BigDecimal; price: BigDecimal.BigDecimal }>
+	> = drift
+		? [
+				{ shares: BigDecimal.fromBigInt(2n), price: cents(basePrice) },
+				{ shares: BigDecimal.fromBigInt(40_001n), price: cents(basePrice + bump) }
+			]
+		: [
+				{ shares: millionths(source.draw(int(100_000, 10_000_000))), price: cents(basePrice) },
+				{
+					shares: millionths(source.draw(int(100_000, 50_000_000))),
+					price: cents(basePrice + bump)
+				}
+			]
+	const fees = side === "buy" ? cents(0) : cents(source.draw(int(0, 100)))
+	return { side, executions, fees }
+}
+
+/** A multi-execution `Filled` as Robinhood reports it: exact shares, 6-place rounded average_price, and each execution. */
+export const multiFilledOf = (
+	executions: Arr.NonEmptyReadonlyArray<
+		Readonly<{ shares: BigDecimal.BigDecimal; price: BigDecimal.BigDecimal }>
+	>,
+	fees: BigDecimal.BigDecimal
+): Filled => {
+	const shares = BigDecimal.sumAll(Arr.map(executions, (e) => e.shares))
+	const total = BigDecimal.sumAll(
+		Arr.map(executions, (e) => BigDecimal.multiply(e.shares, e.price))
+	)
+	const average = BigDecimal.round(BigDecimal.divideUnsafe(total, shares), {
+		scale: 6,
+		mode: "half-even"
+	})
+	return {
+		shares,
+		average,
+		fees,
+		executions: Arr.map(executions, (e, at) => ({
+			shares: e.shares,
+			price: e.price,
+			fees: at === 0 ? fees : cents(0)
+		}))
+	}
+}
