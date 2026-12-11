@@ -1,5 +1,5 @@
 import { addDays, civilOf, type Day, type Issuer } from "@rdx25/core/model"
-import { Array as Arr, BigDecimal, Effect, Option, Result, Schema } from "effect"
+import { Array as Arr, BigDecimal, Effect, Number as Num, Option, Result, Schema } from "effect"
 import type { History } from "#history.ts"
 import type { Mark, Run } from "#replay.ts"
 import { depositDollars } from "#sessions.ts"
@@ -150,7 +150,7 @@ const ruleReturns = (marks: ReadonlyArray<Mark>): ReadonlyArray<number> =>
 	)
 
 const standardDeviation = (values: ReadonlyArray<number>): number => {
-	const mean = Arr.reduce(values, 0, (sum, value) => sum + value) / values.length
+	const mean = Num.sumAll(values) / values.length
 	return Math.sqrt(
 		Arr.reduce(values, 0, (sum, value) => sum + (value - mean) ** 2) / (values.length - 1)
 	)
@@ -173,11 +173,14 @@ export const ratesOf = Effect.fn("rdx25.backtest.rates")(function* (history: His
 	const end = lastMark.session.price.day
 	const value = lastMark.value
 	const side = run.book.side
-	const afterTaxLiquidation = BigDecimal.subtract(
-		BigDecimal.sum(value, side),
-		run.liquidation.sellAll
+	const afterTaxLiquidation = value.pipe(
+		BigDecimal.sum(side),
+		BigDecimal.subtract(run.liquidation.sellAll)
 	)
-	const holdForever = BigDecimal.subtract(BigDecimal.sum(value, side), run.liquidation.holdForever)
+	const holdForever = value.pipe(
+		BigDecimal.sum(side),
+		BigDecimal.subtract(run.liquidation.holdForever)
+	)
 	const returns = logReturns(history, run.marks)
 	const rule = ruleReturns(run.marks)
 	const gaps = Arr.drop(
@@ -187,7 +190,7 @@ export const ratesOf = Effect.fn("rdx25.backtest.rates")(function* (history: His
 	const yearAgo = yearBefore(end)
 	const trailingYear = Option.map(
 		Arr.findLastIndex(run.marks, (mark) => mark.session.price.day <= yearAgo),
-		(from) => Arr.reduce(Arr.drop(returns, from + 1), 0, (sum, logReturn) => sum + logReturn)
+		(from) => Num.sumAll(Arr.drop(returns, from + 1))
 	)
 	let cumulative = 0
 	let peak = 0

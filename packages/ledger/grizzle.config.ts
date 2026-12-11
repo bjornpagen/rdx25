@@ -16,6 +16,7 @@ export default g.defineConfig({
 	installations: () => import("#installations.ts"),
 	migrations: "migrations",
 	rolePrefixBytes: 0,
+	planAdvice: "pinned",
 	connection: Effect.gen(function* () {
 		const role = yield* Config.String("RDX25_LEDGER_ROLE")
 		const database = yield* Config.String("RDX25_LEDGER_DATABASE").pipe(Config.withDefault("rdx25"))

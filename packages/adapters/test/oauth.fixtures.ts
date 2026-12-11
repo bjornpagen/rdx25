@@ -11,11 +11,11 @@ const ISSUER = "https://auth.robinhood.test"
 export type Requests = Array<Readonly<{ path: string; body: string }>>
 
 const answer = (status: number, body: Json): Promise<Response> =>
-	Effect.runPromise(
+	jsonTextOf(body).pipe(
 		Effect.map(
-			jsonTextOf(body),
 			(text) => new Response(text, { status, headers: { "content-type": "application/json" } })
-		)
+		),
+		Effect.runPromise
 	)
 
 /**

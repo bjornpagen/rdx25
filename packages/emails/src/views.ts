@@ -282,7 +282,7 @@ export const tickView = (tick: Tick): View => {
 const taxSection = (tax: TaxLine, day: Day): Section => {
 	const harbor = safeHarbor(tax, day)
 	const effect = BigDecimal.isNegative(tax.added)
-		? `rdx25 saves ${dollars(BigDecimal.negate(tax.added))} of this year's tax`
+		? `rdx25 saves ${tax.added.pipe(BigDecimal.negate, dollars)} of this year's tax`
 		: `rdx25 adds ${dollars(tax.added)} to this year's tax`
 	const share = `${exactPercent(tax.safeHarbor)} of last year's tax`
 	const pace = harbor.onPace

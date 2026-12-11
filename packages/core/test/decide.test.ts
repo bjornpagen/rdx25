@@ -46,12 +46,9 @@ export const noOrderUnderMinimum = property.explore(answeredGen, {
 					[
 						...Arr.flatMap(orders.sells, (sale) =>
 							Arr.filter(Arr.chunksOf(sale.lots, LOTS_PER_SALE), (part) =>
-								BigDecimal.isLessThan(
-									BigDecimal.multiply(
-										sharesOf({ ...sale, lots: part }),
-										priceIn(scenario, sale.issuer)
-									),
-									MINIMUM_ORDER
+								sharesOf({ ...sale, lots: part }).pipe(
+									BigDecimal.multiply(priceIn(scenario, sale.issuer)),
+									BigDecimal.isLessThan(MINIMUM_ORDER)
 								)
 							)
 						),

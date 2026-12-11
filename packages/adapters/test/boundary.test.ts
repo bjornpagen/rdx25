@@ -11,7 +11,7 @@
  * Robinhood's published tool schemas and the MCP result's own form.
  */
 import { assert } from "@bjornpagen/testing/assert"
-import { aimed } from "@bjornpagen/testing/gen"
+import { steeredAt } from "@bjornpagen/testing/gen"
 import { property } from "@bjornpagen/testing/property"
 import { Array as Arr, Effect, Exit, Option, Schema } from "effect"
 import { McpFailed } from "#oauth.ts"
@@ -38,14 +38,14 @@ import {
 } from "#test/boundary.fixtures.ts"
 
 export const robinhoodFailsClosed = property.explore(
-	aimed(brokenRobinhoodGen, [
-		["an unknown order state", unknownStateGen],
-		["an unknown approval state", unknownApprovalGen],
-		["an unpriced fill", crossFieldGen("an unpriced fill")],
-		["neither an order nor an approval", crossFieldGen("neither an order nor an approval")],
-		["a price or share count at or below zero", belowZeroGen],
-		["a bar beginning past midnight", barPastMidnightGen]
-	]),
+	steeredAt(brokenRobinhoodGen, {
+		"an unknown order state": unknownStateGen,
+		"an unknown approval state": unknownApprovalGen,
+		"an unpriced fill": crossFieldGen("an unpriced fill"),
+		"neither an order nor an approval": crossFieldGen("neither an order nor an approval"),
+		"a price or share count at or below zero": belowZeroGen,
+		"a bar beginning past midnight": barPastMidnightGen
+	}),
 	{
 		needs: {},
 		situations: [

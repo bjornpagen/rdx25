@@ -115,9 +115,12 @@ export const IsoDay = Schema.String.pipe(
 		Day,
 		SchemaTransformation.transformEffect({
 			decode: (text: string, options) =>
-				Effect.mapError(
-					Effect.fromOption(dayOf(text)),
-					() => new SchemaIssue.InvalidValue({ expected: "an ISO date, YYYY-MM-DD" }, text, options)
+				dayOf(text).pipe(
+					Effect.fromOption,
+					Effect.mapError(
+						() =>
+							new SchemaIssue.InvalidValue({ expected: "an ISO date, YYYY-MM-DD" }, text, options)
+					)
 				),
 			encode: (count: number) => Effect.succeed(isoOf(day(count)))
 		})

@@ -152,9 +152,11 @@ export const quotesJudged = property.explore(quoteGen, {
 	check: (_resources, c) => (quoted) =>
 		Effect.sync(() => {
 			const spread = BigDecimal.subtract(quoted.ask, quoted.bid)
-			const tight = BigDecimal.isLessThan(
-				BigDecimal.multiply(spread, BigDecimal.fromBigInt(1000n)),
-				BigDecimal.multiply(BigDecimal.sum(quoted.ask, quoted.bid), BigDecimal.make(25n, 1))
+			const tight = spread.pipe(
+				BigDecimal.multiply(BigDecimal.fromBigInt(1000n)),
+				BigDecimal.isLessThan(
+					quoted.ask.pipe(BigDecimal.sum(quoted.bid), BigDecimal.multiply(BigDecimal.make(25n, 1)))
+				)
 			)
 			const stale = DateTime.toEpochMillis(NOW) - DateTime.toEpochMillis(quoted.at) > 60_000
 			c.note(tight ? "a tight spread" : "a wide spread")
@@ -173,8 +175,8 @@ export const quotesJudged = property.explore(quoteGen, {
 	kills: [
 		{
 			file: "packages/bot/src/gates.ts",
-			original: "\t\tBigDecimal.subtract(quoted.ask, quoted.bid),",
-			replacement: "\t\tBigDecimal.subtract(quoted.bid, quoted.ask),",
+			original: "\tquoted.ask.pipe(\n\t\tBigDecimal.subtract(quoted.bid),",
+			replacement: "\tquoted.bid.pipe(\n\t\tBigDecimal.subtract(quoted.ask),",
 			why: "Every spread reads as negative, so a wide name is traded."
 		},
 		{

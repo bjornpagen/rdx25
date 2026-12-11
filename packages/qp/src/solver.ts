@@ -1,4 +1,4 @@
-import { Array as Arr, Context, Effect, Layer, Option, Schema } from "effect"
+import { Array as Arr, Context, Effect, Layer, Number as Num, Option, Schema } from "effect"
 import source compiled from "#qp.wasm"
 
 /** A sparse matrix in compressed sparse column form, as Clarabel reads it. */
@@ -140,11 +140,7 @@ const hostOf = (memory: () => WebAssembly.Memory, written: Array<Uint8Array>) =>
 					written.push(new Uint8Array(memory().buffer, at, length).slice())
 					return length
 				})
-				words().setUint32(
-					wrote,
-					Arr.reduce(lengths, 0, (sum, length) => sum + length),
-					true
-				)
+				words().setUint32(wrote, Num.sumAll(lengths), true)
 				return 0
 			},
 			proc_exit: (code: number) => {

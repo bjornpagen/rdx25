@@ -45,10 +45,13 @@ export const safeHarbor = (tax: TaxLine, day: Day): SafeHarbor => {
 	const gone = BigDecimal.fromBigInt(BigInt(addDays(day, 1) - start))
 	const year = BigDecimal.fromBigInt(BigInt(next - start))
 	const required = BigDecimal.multiply(tax.safeHarbor, tax.lastYearTax)
-	const due = BigDecimal.round(BigDecimal.divideUnsafe(BigDecimal.multiply(required, gone), year), {
-		scale: CENT_SCALE,
-		mode: "ceil"
-	})
+	const due = BigDecimal.round(
+		required.pipe(BigDecimal.multiply(gone), BigDecimal.divideUnsafe(year)),
+		{
+			scale: CENT_SCALE,
+			mode: "ceil"
+		}
+	)
 	return {
 		required,
 		due,

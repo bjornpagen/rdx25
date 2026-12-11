@@ -23,6 +23,7 @@ export default g.defineConfig({
 	installations: () => Promise.resolve(installations),
 	migrations: "../migrations",
 	rolePrefixBytes: TEST_ROLE_PREFIX_BYTES,
+	planAdvice: "pinned",
 	connection: Effect.gen(function* () {
 		const facts = yield* Config.all({
 			port: Config.Port("RDX25_LEDGER_PORT"),

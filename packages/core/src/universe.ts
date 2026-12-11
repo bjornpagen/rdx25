@@ -372,14 +372,13 @@ const countOf = (counts: ReadonlyArray<Option.Option<Count>>): Option.Option<Cou
  * the ticker stands for. None when it is no positive count.
  */
 const tradedShares = (count: Count, perReceipt: Option.Option<number>): Option.Option<number> =>
-	Option.filter(
-		Option.some(
-			Option.match(perReceipt, {
-				onNone: () => count.shares,
-				onSome: (ordinary) => count.shares / ordinary
-			})
-		),
-		(shares) => shares > 0
+	perReceipt.pipe(
+		Option.match({
+			onNone: () => count.shares,
+			onSome: (ordinary) => count.shares / ordinary
+		}),
+		Option.some,
+		Option.filter((shares) => shares > 0)
 	)
 
 /** Distills a candidate's raw SEC facts into the compact observed counts and annual filings stored per refresh. */
@@ -419,14 +418,15 @@ export const readingFromObserved = (
 			available,
 			intensity
 		})),
-		disagreement: Option.flatMap(
-			Option.filter(count, (chosen) => chosen.source === "cover"),
-			(chosenCover) =>
+		disagreement: count.pipe(
+			Option.filter((chosen) => chosen.source === "cover"),
+			Option.flatMap((chosenCover) =>
 				Option.flatMap(weighted, (other) =>
 					Math.abs(chosenCover.shares / other.shares - 1) > SHARE_COUNT_TOLERANCE
 						? Option.some({ cover: chosenCover.shares, weighted: other.shares })
 						: Option.none()
 				)
+			)
 		)
 	}
 }
@@ -460,11 +460,9 @@ export const universeOf = (
 	refreshed,
 	hand: new Map(
 		Arr.flatMap(candidates, (candidate) =>
-			Option.toArray(
-				Option.map(
-					Option.fromUndefinedOr(hand.get(candidate.ticker)),
-					(intensity) => [candidate.cik, intensity] as const
-				)
+			Option.fromUndefinedOr(hand.get(candidate.ticker)).pipe(
+				Option.map((intensity) => [candidate.cik, intensity] as const),
+				Option.toArray
 			)
 		)
 	)
@@ -481,13 +479,14 @@ export const readUniverse = (
 ): Universe =>
 	universeOf(
 		Arr.flatMap(readings, (reading) =>
-			Option.toArray(
-				Option.map(reading.shares, (shares): Candidate => ({
+			reading.shares.pipe(
+				Option.map((shares): Candidate => ({
 					cik: reading.cik,
 					ticker: reading.ticker,
 					shares,
 					filings: reading.filings
-				}))
+				})),
+				Option.toArray
 			)
 		),
 		screen.hand,

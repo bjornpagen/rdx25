@@ -127,6 +127,6 @@ export const Sec = g.schema.extend(
 		g.contained(g.on(CoverCount, "refresh", "cik"), g.on(Fetched, "refresh", "cik")),
 		g.contained(g.on(WeightedCount, "refresh", "cik"), g.on(Fetched, "refresh", "cik")),
 		g.contained(g.on(AnnualIntensity, "refresh", "cik"), g.on(Fetched, "refresh", "cik")),
-		g.check("SpanEndsAfterStart", Spanned, (s) => s.gt(s.end, s.start))
+		g.check("SpanEndsAfterStart", Spanned, (s) => g.Logic.gt(s.end, s.start))
 	]
 )

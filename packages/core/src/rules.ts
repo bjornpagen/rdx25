@@ -146,7 +146,10 @@ export const targetWeights = (
 	cap: (issuer: Issuer) => Option.Option<number>
 ): ReadonlyArray<readonly [Issuer, number]> => {
 	const sized = Arr.flatMap(members, (issuer) =>
-		Option.toArray(Option.map(cap(issuer), (value) => [issuer, value] as const))
+		cap(issuer).pipe(
+			Option.map((value) => [issuer, value] as const),
+			Option.toArray
+		)
 	)
 	const total = Arr.reduce(sized, 0, (sum, [, value]) => sum + value)
 	return Arr.map(sized, ([issuer, value]) => [issuer, value / total] as const)

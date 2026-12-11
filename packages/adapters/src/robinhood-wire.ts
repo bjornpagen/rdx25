@@ -95,7 +95,7 @@ export const portfolioWire = (
 		settled: BigDecimal.BigDecimal
 	}>
 ): Json => ({
-	total_value: everyPlace(BigDecimal.sum(portfolio.equity, portfolio.cash)),
+	total_value: portfolio.equity.pipe(BigDecimal.sum(portfolio.cash), everyPlace),
 	equity_value: twoPlaces(portfolio.equity),
 	options_value: "0",
 	futures_value: "0",
@@ -125,7 +125,7 @@ export const positionWire = (
 	symbol: position.symbol,
 	quantity: sixPlaces(position.shares),
 	intraday_quantity: sixPlaces(position.today),
-	shares_available_for_sells: sixPlaces(BigDecimal.subtract(position.shares, position.held)),
+	shares_available_for_sells: position.shares.pipe(BigDecimal.subtract(position.held), sixPlaces),
 	shares_held_for_sells: sixPlaces(position.held),
 	shares_held_for_stock_grants: sixPlaces(ZERO),
 	shares_held_for_options_events: sixPlaces(ZERO),
@@ -162,10 +162,13 @@ export const lotWire = (
 			return {
 				...common,
 				is_selectable: true,
-				...Option.match(BigDecimal.divide(lot.basis.cost, lot.shares), {
-					onNone: () => ({}),
-					onSome: (perShare) => ({ cost_per_share: sixPlaces(perShare) })
-				}),
+				...lot.basis.cost.pipe(
+					BigDecimal.divide(lot.shares),
+					Option.match({
+						onNone: () => ({}),
+						onSome: (perShare) => ({ cost_per_share: sixPlaces(perShare) })
+					})
+				),
 				tax_cost_basis: sixPlaces(lot.basis.cost),
 				open_date: isoOf(lot.basis.opened),
 				term: "st"
@@ -215,8 +218,9 @@ export const quoteWire = (
 	}>
 ): Json => {
 	const sides = sidesOf(quote.book, quote.lastAt)
-	const previousClose = sixPlaces(
-		Option.match(quote.previous, { onNone: () => ZERO, onSome: (previous) => previous.close })
+	const previousClose = quote.previous.pipe(
+		Option.match({ onNone: () => ZERO, onSome: (previous) => previous.close }),
+		sixPlaces
 	)
 	return {
 		symbol: quote.symbol,
@@ -228,8 +232,9 @@ export const quoteWire = (
 			venue_last_non_reg_trade_time: null,
 			adjusted_previous_close: previousClose,
 			previous_close: previousClose,
-			previous_close_date: Option.getOrNull(
-				Option.map(quote.previous, (previous) => isoOf(previous.day))
+			previous_close_date: quote.previous.pipe(
+				Option.map((previous) => isoOf(previous.day)),
+				Option.getOrNull
 			),
 			bid_price: sixPlaces(sides.bid),
 			venue_bid_time: instantText(sides.bidAt),
@@ -328,11 +333,14 @@ export const orderWire = (
 		quantity:
 			order.amount.kind === "shares"
 				? sixPlaces(order.amount.shares)
-				: Option.getOrNull(Option.map(average, () => sixPlaces(filled))),
+				: average.pipe(
+						Option.map(() => sixPlaces(filled)),
+						Option.getOrNull
+					),
 		cumulative_quantity: sixPlaces(filled),
 		price: null,
 		stop_price: null,
-		average_price: Option.getOrNull(Option.map(average, sixPlaces)),
+		average_price: average.pipe(Option.map(sixPlaces), Option.getOrNull),
 		fees: sixPlaces(order.fees),
 		dollar_based_amount:
 			order.amount.kind === "dollars"
@@ -344,8 +352,9 @@ export const orderWire = (
 		placed_agent: order.placed === "agent" ? "agentic" : order.placed === "drip" ? "drip" : "user",
 		agent_initiated: order.placed === "agent",
 		created_at: instantText(order.created),
-		last_transaction_at: Option.getOrNull(
-			Option.map(Arr.last(order.fills), (fill) => instantText(fill.at))
+		last_transaction_at: Arr.last(order.fills).pipe(
+			Option.map((fill) => instantText(fill.at)),
+			Option.getOrNull
 		),
 		executions: Arr.map(order.fills, (fill, at) => ({
 			id: fill.id,

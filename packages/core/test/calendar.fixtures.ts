@@ -64,7 +64,7 @@ export const effectDayOf = (days: number) => {
 		iso: DateTime.formatIsoDateUtc(at),
 		year: DateTime.getPartUtc(at, "year"),
 		weekday: DateTime.getPartUtc(at, "weekDay"),
-		month: DateTime.formatIsoDateUtc(DateTime.startOf(at, "month"))
+		month: at.pipe(DateTime.startOf("month"), DateTime.formatIsoDateUtc)
 	}
 }
 

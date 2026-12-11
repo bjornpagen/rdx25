@@ -55,12 +55,13 @@ const program = Effect.gen(function* () {
 				yield* Effect.forEach(shadow.faults, (fault) => Effect.logWarning(faultLine(fault)), {
 					discard: true
 				})
-				yield* Effect.log(
-					Option.match(shadow.clean.since, {
+				yield* shadow.clean.since.pipe(
+					Option.match({
 						onNone: () => "clean: no day decided since the last fault",
 						onSome: (since) =>
 							`clean: ${String(shadow.clean.days)} days decided since ${isoOf(since)}, none held, crashed or missed`
-					})
+					}),
+					Effect.log
 				)
 			})
 	})
@@ -69,7 +70,9 @@ const program = Effect.gen(function* () {
 program.pipe(
 	Effect.scoped,
 	Effect.provide(
-		Layer.unwrap(Effect.map(ownerEnvironment, (env) => ledgerStoreLive(env.ledger))).pipe(
+		ownerEnvironment.pipe(
+			Effect.map((env) => ledgerStoreLive(env.ledger)),
+			Layer.unwrap,
 			Layer.provideMerge(Layer.merge(NodeServices.layer, FetchHttpClient.layer))
 		)
 	),

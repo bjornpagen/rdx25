@@ -5,7 +5,7 @@ import { digest } from "#digest.ts"
 import { SignedOut, tick } from "#tick.ts"
 
 /** What ended a run, as an alert names it: the failure the cause holds, a defect's, or an interruption. */
-const failureOf = <E>(cause: Cause.Cause<E>): string => Formatter.format(Cause.squash(cause))
+const failureOf = <E>(cause: Cause.Cause<E>): string => cause.pipe(Cause.squash, Formatter.format)
 
 /** The trouble of a failed tick: signed out of the broker, or crashed with its failure. */
 const tickTrouble = <E>(cause: Cause.Cause<E>): Trouble =>

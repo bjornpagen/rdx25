@@ -17,14 +17,15 @@ import { calendarOf, numericOf } from "#wire.ts"
 
 /** The owner's database layer over the ledger: the owner's login, with a pool of `sessions` sessions. */
 export const ownerLayer = (connection: LedgerConnection, sessions: number) =>
-	Layer.unwrap(
-		Effect.map(connectionOf(connection), (reached) =>
+	connectionOf(connection).pipe(
+		Effect.map((reached) =>
 			gRuntime.DbLayer.make({
 				...reached,
 				login: Owner,
 				pool: { kind: "kept", max: sessions }
 			})
-		)
+		),
+		Layer.unwrap
 	)
 
 /**

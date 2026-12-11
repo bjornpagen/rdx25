@@ -29,9 +29,25 @@ type SimWorld = Readonly<{
 	solver: Context.Service.Shape<typeof Solver>
 }>
 
+/**
+ * Provisional CPU budget for loading market history and the Clarabel WASM solver once per worker.
+ *
+ * @limitKind provisional
+ * @owner @rdx25/sim test fixtures (sim.fixtures.ts)
+ * @unit milliseconds of CPU
+ * @scope one worker's initial history + WASM solver load
+ * @guards runaway simulation fixture startup time
+ * @measure tighten to 2x observed need open CPU from toolchain-test run
+ * @origin initial toolchain@main repin
+ * @recorded 2026-12-10
+ */
+const worldNeedBudget = 60_000
+
 /** The market of the history and the solver. */
 export const worldNeed: Need<SimWorld> = {
 	key: "rdx25-sim-world",
+	budget: worldNeedBudget,
+	runNeeds: [],
 	open: Effect.gen(function* () {
 		const history = yield* loadHistory
 		const solver = yield* Layer.build(SolverLive).pipe(

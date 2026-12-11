@@ -7,7 +7,7 @@ import { BigDecimal, Duration, Option, Schema } from "effect"
 const numericOf = Schema.decodeUnknownOption(Schema.TemplateLiteral([Schema.Finite]))
 
 const textOf = (amount: BigDecimal.BigDecimal) =>
-	Option.getOrThrow(numericOf(BigDecimal.format(amount)))
+	amount.pipe(BigDecimal.format, numericOf, Option.getOrThrow)
 
 /**
  * Dollars to the cent, grouped by thousands, half away from zero, the sign shown as asked and decided on the amount as

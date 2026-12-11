@@ -417,7 +417,7 @@ const writtenAnswer = (tool: RobinhoodTool, giant: boolean): Gen<Built> => {
 				return built(
 					portfolioWire({
 						equity: source.draw(cents(0, 99_999_999)),
-						cash: BigDecimal.sum(BigDecimal.max(settled, ZERO), source.draw(cents(0, 100_000))),
+						cash: settled.pipe(BigDecimal.max(ZERO), BigDecimal.sum(source.draw(cents(0, 100000)))),
 						settled
 					}),
 					[

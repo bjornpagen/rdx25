@@ -27,9 +27,9 @@ export const failedRunLogsItsCause = property.explore(jobGen, {
 				logged,
 				(entry) =>
 					entry.level === "Error" &&
-					Option.exists(
-						Cause.findErrorOption(entry.cause),
-						(error) => Schema.is(JobFailed)(error) && error.number === drawn.number
+					entry.cause.pipe(
+						Cause.findErrorOption,
+						Option.exists((error) => Schema.is(JobFailed)(error) && error.number === drawn.number)
 					)
 			)
 			yield* agree(

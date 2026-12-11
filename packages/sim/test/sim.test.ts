@@ -8,7 +8,7 @@
  * stated, judged on the broker's own books.
  */
 import { assert } from "@bjornpagen/testing/assert"
-import { aimed } from "@bjornpagen/testing/gen"
+import { steeredAt } from "@bjornpagen/testing/gen"
 import { property, ReplayToken } from "@bjornpagen/testing/property"
 import { SETTLE_PAUSES } from "@rdx25/bot/act"
 import { type Issuer, issuerOfCik, isoOf } from "@rdx25/core/model"
@@ -32,13 +32,13 @@ import {
 } from "#test/sim.fixtures.ts"
 
 export const brokerNeverWronged = property.explore(
-	aimed(caseGen, [
-		["a settle read failed after placing", settleReadFailsCaseGen],
-		["the settle's last read failed after the owner approved", lastSettleReadFailsCaseGen],
-		["no settle read came back after placing", ordersUnreadAfterPlacingCaseGen],
-		["a crashed tick run again after it placed", rerunAfterPlacingCaseGen],
-		["a sale naming its lots", sellingStretchCaseGen]
-	]),
+	steeredAt(caseGen, {
+		"a settle read failed after placing": settleReadFailsCaseGen,
+		"the settle's last read failed after the owner approved": lastSettleReadFailsCaseGen,
+		"no settle read came back after placing": ordersUnreadAfterPlacingCaseGen,
+		"a crashed tick run again after it placed": rerunAfterPlacingCaseGen,
+		"a sale naming its lots": sellingStretchCaseGen
+	}),
 	{
 		needs: { world: worldNeed },
 		situations: [
@@ -257,8 +257,8 @@ export const brokerNeverWronged = property.explore(
 			},
 			{
 				file: "packages/bot/src/day.ts",
-				original: '\t\t\tOption.filter(decided, (found) => found.verdict === "trade"),',
-				replacement: "\t\t\tdecided,",
+				original: '\t\t\tOption.filter((found) => found.verdict === "trade"),',
+				replacement: "\t\t\tOption.filter(() => true),",
 				why: "A dry run or a day a gate held places its orders."
 			},
 			{
@@ -309,7 +309,9 @@ export const brokerNeverWronged = property.explore(
 )
 
 export const ledgerFollowsBroker = property.explore(
-	aimed(caseGen, [["a tick crashed after it placed", ordersUnreadAfterPlacingCaseGen]]),
+	steeredAt(caseGen, {
+		"a tick crashed after it placed": ordersUnreadAfterPlacingCaseGen
+	}),
 	{
 		needs: { world: worldNeed },
 		situations: [
@@ -450,11 +452,12 @@ export const membershipCarried = property.explore(caseGen, {
 				assert.deepEqual(
 					Arr.map(chain, (carried) => ordered(persistedOf(carried))),
 					Arr.map(chain, (carried, at) =>
-						ordered(
-							Option.match(Arr.get(chain, at - 1), {
+						Arr.get(chain, at - 1).pipe(
+							Option.match({
 								onNone: () => persistedFrom(rawOf(carried)),
 								onSome: (earlier) => persist(rule, persistedOf(earlier), rawOf(carried))
-							})
+							}),
+							ordered
 						)
 					),
 					"each decided day's membership is §3.3's persistence of the day before's and its own raw membership"

@@ -132,7 +132,7 @@ const apartBy = (
 	one: BigDecimal.BigDecimal,
 	other: BigDecimal.BigDecimal,
 	tolerance: BigDecimal.BigDecimal
-) => BigDecimal.isGreaterThan(BigDecimal.abs(BigDecimal.subtract(one, other)), tolerance)
+) => one.pipe(BigDecimal.subtract(other), BigDecimal.abs, BigDecimal.isGreaterThan(tolerance))
 
 /**
  * Where two outcomes trade an issuer apart by more than the solver's tolerance in shares or in dollars, and the issuers

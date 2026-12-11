@@ -362,9 +362,9 @@ export const runDay = Effect.fn("rdx25.bot.day")(function* (settings: Settings, 
 			onSome: (found) => plannedOf(found, tickerOf)
 		})
 		yield* Ref.set(stage, "place")
-		const submissions = yield* Option.match(
-			Option.filter(decided, (found) => found.verdict === "trade"),
-			{
+		const submissions = yield* decided.pipe(
+			Option.filter((found) => found.verdict === "trade"),
+			Option.match({
 				onNone: () => Effect.succeed<ReadonlyArray<Submission>>([]),
 				onSome: (found) =>
 					place(
@@ -376,7 +376,7 @@ export const runDay = Effect.fn("rdx25.bot.day")(function* (settings: Settings, 
 						partsOf(world.day, found, tickerOf),
 						found.pairing
 					)
-			}
+			})
 		)
 		yield* Ref.set(stage, "settle")
 		const settled =
@@ -417,9 +417,9 @@ export const runDay = Effect.fn("rdx25.bot.day")(function* (settings: Settings, 
 		)
 		yield* store.finish(run, Option.isSome(decided) ? { kind: "done" } : { kind: "closed" })
 		const unmailed = !Arr.contains(before.mailed, "tick")
-		yield* Option.match(
-			Option.filter(tickToSend(tick), () => unmailed),
-			{
+		yield* tickToSend(tick).pipe(
+			Option.filter(() => unmailed),
+			Option.match({
 				onNone: () => Effect.void,
 				onSome: (sending) =>
 					Effect.gen(function* () {
@@ -433,14 +433,15 @@ export const runDay = Effect.fn("rdx25.bot.day")(function* (settings: Settings, 
 							)
 						)
 					})
-			}
+			})
 		)
 		return { decided, submissions, recorded, tick }
 	})
 	return yield* body.pipe(
 		Effect.tapCause(() =>
-			Effect.flatMap(Ref.get(stage), (at) =>
-				Effect.ignore(store.finish(run, { kind: "crashed", stage: at }))
+			stage.pipe(
+				Ref.get,
+				Effect.flatMap((at) => Effect.ignore(store.finish(run, { kind: "crashed", stage: at })))
 			)
 		)
 	)

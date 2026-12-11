@@ -131,8 +131,10 @@ const Nothing = Decimal.check(
 
 /** A list the broker writes as null when it has nothing to list, read as the empty list here and nowhere else. */
 const listOf = <S extends Schema.Top & { readonly DecodingServices: never }>(item: S) =>
-	Schema.NullOr(Schema.Array(item)).pipe(
-		Schema.decodeTo(Schema.Array(Schema.toType(item)), {
+	item.pipe(
+		Schema.Array,
+		Schema.NullOr,
+		Schema.decodeTo(item.pipe(Schema.toType, Schema.Array), {
 			decode: SchemaGetter.transform((items: ReadonlyArray<S["Type"]> | null) => items ?? []),
 			encode: SchemaGetter.transform((items: ReadonlyArray<S["Type"]>) => items)
 		})
@@ -145,7 +147,7 @@ const listOf = <S extends Schema.Top & { readonly DecodingServices: never }>(ite
 const Next = Schema.optionalKey(Schema.String).pipe(
 	Schema.decodeTo(Schema.Option(Schema.NonEmptyString), {
 		decode: SchemaGetter.transformOptional((next: Option.Option<string>) =>
-			Option.some(Option.filter(next, Str.isNonEmpty))
+			next.pipe(Option.filter(Str.isNonEmpty), Option.some)
 		),
 		encode: SchemaGetter.transformOptional((next: Option.Option<Option.Option<string>>) =>
 			Option.flatten(next)
@@ -226,7 +228,7 @@ const LotWire = Schema.Union([
 		quantity: Positive,
 		quantity_available: NonNegative,
 		is_selectable: Schema.Literal(false),
-		tax_cost_basis: Schema.optionalKey(Schema.NullOr(NonNegative)),
+		tax_cost_basis: NonNegative.pipe(Schema.NullOr, Schema.optionalKey),
 		open_date: Schema.optionalKey(Schema.Union([IsoDay, Schema.Literal("")]))
 	})
 ])
@@ -777,7 +779,7 @@ const PlaceAnswer = Schema.Struct({
 	data: Schema.Union([
 		Schema.Struct({
 			order: OrderWire,
-			approval: Schema.optionalKey(Schema.NullOr(ApprovalWire))
+			approval: ApprovalWire.pipe(Schema.NullOr, Schema.optionalKey)
 		}).pipe(
 			Schema.decodeTo(Submitted, {
 				decode: SchemaGetter.transform(
@@ -1018,13 +1020,14 @@ export const robinhoodOf = (port: McpPort): Context.Service.Shape<typeof Robinho
 			Effect.map((answers) =>
 				Arr.flatMap(answers, (answer) =>
 					Arr.flatMap(answer.data.results, (result) =>
-						Option.toArray(
-							Option.map(Option.fromNullOr(result.quote), (quote) => ({
+						Option.fromNullOr(result.quote).pipe(
+							Option.map((quote) => ({
 								symbol: result.symbol,
 								traded: quote.traded,
 								book: quote.book,
 								close: result.close
-							}))
+							})),
+							Option.toArray
 						)
 					)
 				)

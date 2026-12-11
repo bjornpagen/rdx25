@@ -5,13 +5,15 @@
  * Oracle: Google Cloud Workload Identity Federation token exchange (RFC 8693) and Cloudflare `oidc_tokens` contract.
  */
 import { assert } from "@bjornpagen/testing/assert"
+import { finite } from "@bjornpagen/testing/gen"
 import { property } from "@bjornpagen/testing/property"
 import { Effect, Exit, Option, Ref, Schema } from "effect"
 import { HttpClient } from "effect/http"
 import { GmailFailed, sendGmail } from "#gmail.ts"
 import { googleClient, outcomeGen, routeOf } from "#test/gmail.fixtures.ts"
 
-export const gmailUsesCloudflareOidc = property.explore(outcomeGen, {
+export const gmailUsesCloudflareOidc = property.exhaust(finite(outcomeGen), {
+	box: "all 5 Cloudflare OIDC / Google STS outcomes (success, missing binding, empty token, binding rejection, STS refusal)",
 	needs: {},
 	situations: [
 		"sent through Cloudflare oidc_tokens and Google STS",
@@ -92,9 +94,9 @@ export const gmailUsesCloudflareOidc = property.explore(outcomeGen, {
 	kills: [
 		{
 			file: "packages/adapters/src/gmail.ts",
-			original: "\t\t\tSchema.decodeEffect(Schema.NonEmptyString)(token).pipe(",
-			replacement: "\t\t\tSchema.decodeEffect(Schema.String)(token).pipe(",
-			why: "An empty OIDC token is forwarded to Google STS instead of failing at the OIDC binding step."
+			original: '\tyield* sendViaEmail(route, from, to, message, { boundaryPrefix: "rdx25" })',
+			replacement: "",
+			why: "Skipping sendViaEmail drops all Gmail delivery and silently succeeds even when the OIDC binding is missing or STS refuses."
 		}
 	]
 })

@@ -261,8 +261,10 @@ const Cursor = Schema.OptionFromOptionalKey(
 )
 
 /** The symbols a market data call asks for: none, written as null, is the empty list, read so here and nowhere else. */
-const Symbols = Schema.NullOr(Schema.Array(Ticker)).pipe(
-	Schema.decodeTo(Schema.Array(Schema.toType(Ticker)), {
+const Symbols = Ticker.pipe(
+	Schema.Array,
+	Schema.NullOr,
+	Schema.decodeTo(Ticker.pipe(Schema.toType, Schema.Array), {
 		decode: SchemaGetter.transform((symbols: ReadonlyArray<Ticker> | null) => symbols ?? []),
 		encode: SchemaGetter.transform((symbols: ReadonlyArray<Ticker>) => symbols)
 	})
@@ -280,7 +282,7 @@ const OrdersArgs = Schema.Struct({
 const ApprovalsArgs = Schema.Struct({
 	account_number: Schema.String,
 	cursor: Cursor,
-	approval_ids: Schema.OptionFromOptionalNullOr(Schema.Array(Schema.String))
+	approval_ids: Schema.String.pipe(Schema.Array, Schema.OptionFromOptionalNullOr)
 })
 const CancelArgs = Schema.Struct({ account_number: Schema.String, order_id: Schema.String })
 const DeclineArgs = Schema.Struct({ account_number: Schema.String, approval_id: Schema.String })
@@ -375,9 +377,10 @@ const executionOf = (
 	const fees =
 		side === "buy"
 			? ZERO
-			: BigDecimal.sum(
-					feeCents(BigDecimal.multiply(notional, SEC_FEE)),
-					feeCents(BigDecimal.multiply(shares, TAF_PER_SHARE))
+			: notional.pipe(
+					BigDecimal.multiply(SEC_FEE),
+					feeCents,
+					BigDecimal.sum(shares.pipe(BigDecimal.multiply(TAF_PER_SHARE), feeCents))
 				)
 	return {
 		id,
@@ -661,9 +664,9 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 		reliefs: ReadonlyArray<readonly [Named, BigDecimal.BigDecimal]>
 	) => {
 		const day = today().day
-		const net = BigDecimal.subtract(
-			BigDecimal.multiply(execution.price, execution.shares),
-			execution.fees
+		const net = execution.price.pipe(
+			BigDecimal.multiply(execution.shares),
+			BigDecimal.subtract(execution.fees)
 		)
 		for (const [named, taken] of reliefs) {
 			const lot = Option.getOrThrowWith(
@@ -672,7 +675,7 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 			)
 			const left = BigDecimal.subtract(lot.shares, taken)
 			const kept = BigDecimal.round(
-				BigDecimal.divideUnsafe(BigDecimal.multiply(lot.cost, left), lot.shares),
+				lot.cost.pipe(BigDecimal.multiply(left), BigDecimal.divideUnsafe(lot.shares)),
 				{ scale: DOLLAR_SCALE, mode: "half-even" }
 			)
 			const relieved = BigDecimal.subtract(lot.cost, kept)
@@ -680,9 +683,9 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 			lot.cost = kept
 			named.left = BigDecimal.subtract(named.left, taken)
 			if (
-				BigDecimal.isLessThan(
-					BigDecimal.multiply(taken, net),
-					BigDecimal.multiply(relieved, execution.shares)
+				taken.pipe(
+					BigDecimal.multiply(net),
+					BigDecimal.isLessThan(BigDecimal.multiply(relieved, execution.shares))
 				)
 			) {
 				for (const purchase of purchases) {
@@ -1100,19 +1103,25 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 	 */
 	const quoteOf = (symbol: Ticker): ReadonlyArray<Json> => {
 		const day = today()
-		return Arr.map(Option.toArray(lastTradeOf(day, symbol)), ([last, lastAt]) =>
-			quoteWire({
-				symbol,
-				last,
-				lastAt,
-				book: {
-					kind: "quoted",
-					bid: movedBy(last, -setup.halfSpread),
-					ask: movedBy(last, setup.halfSpread),
-					at: day.instant
-				},
-				previous: Option.map(day.before.close(symbol), (close) => ({ close, day: day.before.day }))
-			})
+		return lastTradeOf(day, symbol).pipe(
+			Option.toArray,
+			Arr.map(([last, lastAt]) =>
+				quoteWire({
+					symbol,
+					last,
+					lastAt,
+					book: {
+						kind: "quoted",
+						bid: movedBy(last, -setup.halfSpread),
+						ask: movedBy(last, setup.halfSpread),
+						at: day.instant
+					},
+					previous: Option.map(day.before.close(symbol), (close) => ({
+						close,
+						day: day.before.day
+					}))
+				})
+			)
 		)
 	}
 
@@ -1128,11 +1137,14 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 			onNone: () => [],
 			onSome: ([closing, close]) =>
 				DateTime.isLessThan(day.instant, closing)
-					? Arr.map(Option.toArray(Arr.last(past)), ([, earlier]) => ({
-							day: day.day,
-							close: earlier,
-							interpolated: true
-						}))
+					? Arr.last(past).pipe(
+							Option.toArray,
+							Arr.map(([, earlier]) => ({
+								day: day.day,
+								close: earlier,
+								interpolated: true
+							}))
+						)
 					: [{ day: day.day, close, interpolated: false }]
 		})
 		return barsWire(symbol, [

@@ -43,13 +43,15 @@ export const quotedOf = (quote: Quote): Option.Option<Quoted> =>
 
 /** The middle of a two-sided book, exact. */
 export const midOf = (quoted: Quoted): BigDecimal.BigDecimal =>
-	BigDecimal.multiply(BigDecimal.sum(quoted.bid, quoted.ask), HALF)
+	quoted.bid.pipe(BigDecimal.sum(quoted.ask), BigDecimal.multiply(HALF))
 
 /** Whether a name's quote is narrower than the spread limit (§5): a name quoted wider is skipped for the day. */
 export const spreadTight = (ops: Operations, quoted: Quoted): boolean =>
-	BigDecimal.isLessThan(
-		BigDecimal.subtract(quoted.ask, quoted.bid),
-		BigDecimal.multiply(midOf(quoted), BigDecimal.fromNumberUnsafe(ops.maxSpread))
+	quoted.ask.pipe(
+		BigDecimal.subtract(quoted.bid),
+		BigDecimal.isLessThan(
+			BigDecimal.multiply(midOf(quoted), BigDecimal.fromNumberUnsafe(ops.maxSpread))
+		)
 	)
 
 /** The freshness limit of §8 as a span. */
@@ -142,9 +144,10 @@ const near = (mine: Ours, theirs: BrokerLot): boolean => {
 			return (
 				mine.day === theirs.basis.acquired &&
 				BigDecimal.equals(mine.shares, theirs.shares) &&
-				BigDecimal.isLessThanOrEqualTo(
-					BigDecimal.abs(BigDecimal.subtract(mine.cost, theirs.basis.cost)),
-					BASIS_BOUND
+				mine.cost.pipe(
+					BigDecimal.subtract(theirs.basis.cost),
+					BigDecimal.abs,
+					BigDecimal.isLessThanOrEqualTo(BASIS_BOUND)
 				)
 			)
 	}

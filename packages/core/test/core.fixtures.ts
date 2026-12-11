@@ -364,9 +364,9 @@ export const washedPart = (
 	BigDecimal.subtract(
 		loss,
 		BigDecimal.round(
-			BigDecimal.divideUnsafe(
-				BigDecimal.multiply(loss, BigDecimal.subtract(shares, matched)),
-				shares
+			loss.pipe(
+				BigDecimal.multiply(BigDecimal.subtract(shares, matched)),
+				BigDecimal.divideUnsafe(shares)
 			),
 			{ scale: 6, mode: "half-even" }
 		)

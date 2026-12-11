@@ -72,13 +72,13 @@ export const refreshFacts = Effect.gen(function* () {
 	const answered = yield* Stream.fromIterable(screen.candidates).pipe(
 		Stream.mapEffect(
 			(candidate) =>
-				Effect.map(
-					Stream.runCollect(sec.facts(candidate.cik, conceptsOf(screen, candidate.cik))),
-					(filed) => {
+				sec.facts(candidate.cik, conceptsOf(screen, candidate.cik)).pipe(
+					Stream.runCollect,
+					Effect.map((filed) => {
 						const screened = screenedOf(filed)
 						const observed = observeCandidate(screen, candidate, screened)
 						return { candidate, screened, observed }
-					}
+					})
 				),
 			{ concurrency: "unbounded" }
 		),
@@ -104,11 +104,12 @@ export const refreshFacts = Effect.gen(function* () {
 		candidates: readings.length,
 		counted: Arr.filter(readings, (reading) => Option.isSome(reading.shares)).length,
 		disagreements: Arr.flatMap(readings, (reading) =>
-			Option.toArray(
-				Option.map(reading.disagreement, (disagreement) => ({
+			reading.disagreement.pipe(
+				Option.map((disagreement) => ({
 					ticker: reading.ticker,
 					...disagreement
-				}))
+				})),
+				Option.toArray
 			)
 		),
 		uncounted: Arr.flatMap(readings, (reading) =>

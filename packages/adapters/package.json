@@ -23,6 +23,7 @@
 		"mutate": "toolchain-test mutate"
 	},
 	"dependencies": {
+		"@bjornpagen/email": "workspace:*",
 		"@modelcontextprotocol/sdk": "catalog:",
 		"@rdx25/core": "workspace:*",
 		"@rdx25/json": "workspace:*",

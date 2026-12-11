@@ -1,11 +1,5 @@
 import { standard } from "@bjornpagen/devtools/preset"
-import {
-	CASE_LISTS,
-	CLOCK_RULES,
-	EVERY_FILE_RULES,
-	MODULE_RULES,
-	TEST_RULES
-} from "@bjornpagen/testing/oxlint"
+import { CASE_LISTS } from "@bjornpagen/testing/oxlint"
 import { defineConfig } from "oxlint"
 import toolchain from "#toolchain.config.ts"
 
@@ -32,6 +26,7 @@ export default defineConfig(
 		},
 		restrictedGlobals: [],
 		restrictedProperties: [],
+		restrictions: [],
 		unassignedImports: [],
 		environment: { library: [], readers: [] },
 		ceremony: ["**/*.test.ts"],
@@ -94,14 +89,16 @@ export default defineConfig(
 						module: "@bjornpagen/grizzle/runtime",
 						guards: { kind: "module" },
 						doors: [
+							"packages/ledger/src/gate.ts",
 							"packages/ledger/src/ingest.ts",
 							"packages/ledger/src/ledger.ts",
 							"packages/ledger/src/owner.ts",
+							"packages/ledger/test/gate.fixtures.ts",
 							"packages/ledger/test/grizzle.config.ts",
 							"packages/ledger/test/ledger.fixtures.ts"
 						],
 						message:
-							"grizzle's runtime, which serves each login its committed workload, is the ledger's: only the logins' modules (ledger.ts, owner.ts, ingest.ts) import it, and the properties' fixtures, which serve each worker's logins under its own role prefix."
+							"grizzle's runtime, which serves each login its committed workload, is the ledger's: only the logins' modules (gate.ts, ledger.ts, owner.ts, ingest.ts) import it, and the properties' fixtures, which serve each worker's logins under its own role prefix."
 					},
 					{
 						module: "@bjornpagen/grizzle/http",
@@ -128,11 +125,7 @@ export default defineConfig(
 		ownPlugins: [],
 		tests: {
 			library: "installed",
-			jsPlugin: "@bjornpagen/testing/oxlint",
-			rules: TEST_RULES,
-			modules: MODULE_RULES,
-			everyFile: EVERY_FILE_RULES,
-			clock: { files: [], rules: CLOCK_RULES }
+			clockFree: []
 		},
 		overrides: []
 	})

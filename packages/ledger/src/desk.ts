@@ -273,7 +273,7 @@ const GrantedScope = g.relation(
 
 /** The claims of one side. */
 const claimed = (side: (typeof SIDES)[number]) =>
-	g.select(Claim, (claim) => claim.eq(claim.side, side))
+	g.select(Claim, (claim) => g.Logic.eq(claim.side, side))
 
 /**
  * The desk (§1.3, §4, §5, §8), over the account: each run and what it came to; each trading day decided, once and
@@ -321,12 +321,12 @@ export const Desk = g.schema.extend(
 	[
 		g.law(
 			{ name: "SoldAfterOpening", source: "Tax Lot Chronology" },
-			g.check("SoldAfterOpening", RelievedLot, (r) => r.ge(r.soldDay, r.openedDay))
+			g.check("SoldAfterOpening", RelievedLot, (r) => g.Logic.ge(r.soldDay, r.openedDay))
 		),
 		g.law(
 			{ name: "DecidedOnOrAfterRefresh", source: "Decision Chronology" },
 			g.check("DecidedOnOrAfterRefresh", Decided, (d) =>
-				d.ge(g.Type.base(d.day), g.Type.base(d.refresh))
+				g.Logic.ge(g.Type.base(d.day), g.Type.base(d.refresh))
 			)
 		),
 		g.unit.sealed("DayUnit", { day: TradingDay }),
@@ -338,9 +338,9 @@ export const Desk = g.schema.extend(
 		g.contained(g.on(Held, "day"), g.on(Decided, "day")),
 		g.counted(g.on(Part, "day", "cik"), g.fin(Sale, "parts")),
 		g.contained(g.on(Part, "day", "cik", g.pred("part")), g.on(Part, "day", "cik", "part")),
-		g.check("SaleGoesOut", Sale, (sale) => sale.ge(sale.parts, 1n)),
+		g.check("SaleGoesOut", Sale, (sale) => g.Logic.ge(sale.parts, 1n)),
 		g.counted(g.on(Names, "day", "cik", "part"), g.fin(Part, "lots")),
-		g.check("PartNamesLots", Part, (part) => part.ge(part.lots, 1n)),
+		g.check("PartNamesLots", Part, (part) => g.Logic.ge(part.lots, 1n)),
 		g.contained(g.on(Names, "lot"), g.on(Account.relations.Lot, "id")),
 		g.contained(
 			g.on(Paired, "day", "cik", "part", "lot"),
@@ -350,7 +350,7 @@ export const Desk = g.schema.extend(
 		g.contained(g.on(claimed("buy"), "on", "cik"), g.on(Purchase, "day", "cik")),
 		g.contained(g.on(claimed("sell"), "on", "cik", "part"), g.on(Part, "day", "cik", "part")),
 		g.check("PurchaseIsOnePart", Claim, (claim) =>
-			claim.or([claim.eq(claim.side, "sell"), claim.eq(claim.part, 0n)])
+			g.Logic.or([g.Logic.eq(claim.side, "sell"), g.Logic.eq(claim.part, 0n)])
 		),
 		g.contained(g.on(Claim, "holder"), g.on(Run, "at")),
 		g.contained(

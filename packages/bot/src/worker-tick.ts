@@ -23,7 +23,7 @@ const DECISION = { hour: 15, minute: 30 } as const
 
 /** Whether an instant is the decision instant on New York's wall clock. */
 const decides = (instant: DateTime.DateTime): boolean => {
-	const parts = DateTime.toParts(DateTime.setZoneNamedUnsafe(instant, MARKET_ZONE))
+	const parts = instant.pipe(DateTime.setZoneNamedUnsafe(MARKET_ZONE), DateTime.toParts)
 	return parts.hour === DECISION.hour && parts.minute === DECISION.minute
 }
 
@@ -32,14 +32,16 @@ const decides = (instant: DateTime.DateTime): boolean => {
  * service the job needs, from the Worker's bindings.
  */
 const servicesOf = (bindings: unknown) =>
-	Layer.unwrap(
-		Effect.map(workerEnvironment(bindings), (env) =>
+	workerEnvironment(bindings).pipe(
+		Effect.map((env) =>
 			Layer.mergeAll(grantStoreLive, gmailLayer(env.gmail), SolverLive).pipe(
 				Layer.provideMerge(ledgerStoreLive(env.ledger)),
 				Layer.provideMerge(FetchHttpClient.layer)
 			)
-		)
-	).pipe(Layer.provide(configOf(bindings)))
+		),
+		Layer.unwrap,
+		Layer.provide(configOf(bindings))
+	)
 
 /**
  * The rdx25-tick Worker: its cron events, each sending the run (run.ts) when its instant is 15:30 in New York, and the

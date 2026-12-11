@@ -181,10 +181,11 @@ const IpoRequest = g.relation(
 
 /** The events of one kind: the header rows a detail row of that kind mirrors. */
 const ofKind = (kind: "Bought" | "Sold" | "Adopted" | "Split") =>
-	g.select(Event, (event) => event.eq(event.kind, kind))
+	g.select(Event, (event) => g.Logic.eq(event.kind, kind))
 
 /** The lots one kind of event opened. */
-const openedBy = (kind: "Bought" | "Adopted") => g.select(Lot, (lot) => lot.eq(lot.opening, kind))
+const openedBy = (kind: "Bought" | "Adopted") =>
+	g.select(Lot, (lot) => g.Logic.eq(lot.opening, kind))
 
 /**
  * The account (§6.1, §6.2), over SEC's facts and the owner's configuration: the append-only log of every fill, adopted
@@ -216,7 +217,7 @@ export const Account = g.schema.extend(
 		g.counted(g.on(Event, "tick"), g.fin(Tick, "events")),
 		g.contained(g.on(Event, "tick", g.pred("seq")), g.on(Event, "tick", "seq")),
 		g.contained(g.on(Tick, "at", g.pred("events")), g.on(Event, "tick", "seq")),
-		g.check("TickHoldsEvents", Tick, (tick) => tick.ge(tick.events, 1n)),
+		g.check("TickHoldsEvents", Tick, (tick) => g.Logic.ge(tick.events, 1n)),
 		g.mirrors(g.on(Bought, "tick", "seq"), g.on(ofKind("Bought"), "tick", "seq")),
 		g.mirrors(g.on(Sold, "tick", "seq"), g.on(ofKind("Sold"), "tick", "seq")),
 		g.mirrors(g.on(Adopted, "tick", "seq"), g.on(ofKind("Adopted"), "tick", "seq")),
@@ -234,10 +235,10 @@ export const Account = g.schema.extend(
 		g.contained(g.on(Sold, "cik"), g.on(Issuer, "cik")),
 		g.contained(g.on(Split, "cik"), g.on(Issuer, "cik")),
 		g.counted(g.on(Relief, "tick", "seq"), g.fin(Sold, "lots")),
-		g.check("SaleRelievesLots", Sold, (sold) => sold.ge(sold.lots, 1n)),
+		g.check("SaleRelievesLots", Sold, (sold) => g.Logic.ge(sold.lots, 1n)),
 		g.contained(g.on(Relief, "tick", "seq", "cik", "day"), g.on(Sold, "tick", "seq", "cik", "day")),
 		g.contained(g.on(Relief, "lot", "cik"), g.on(Lot, "id", "cik")),
-		g.check("SplitSplits", Split, (split) => split.ne(split.issued, split.surrendered)),
-		g.check("RequestBeforeIpo", IpoRequest, (request) => request.le(request.made, request.ipo))
+		g.check("SplitSplits", Split, (split) => g.Logic.ne(split.issued, split.surrendered)),
+		g.check("RequestBeforeIpo", IpoRequest, (request) => g.Logic.le(request.made, request.ipo))
 	]
 )

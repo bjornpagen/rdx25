@@ -35,7 +35,12 @@ const program = Effect.gen(function* () {
 })
 
 const GrantsLive = grantStoreLive.pipe(
-	Layer.provide(Layer.unwrap(Effect.map(ownerEnvironment, (env) => ledgerStoreLive(env.ledger))))
+	Layer.provide(
+		ownerEnvironment.pipe(
+			Effect.map((env) => ledgerStoreLive(env.ledger)),
+			Layer.unwrap
+		)
+	)
 )
 
 program.pipe(

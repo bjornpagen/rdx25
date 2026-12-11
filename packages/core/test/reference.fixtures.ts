@@ -1,5 +1,5 @@
 import { type Gen, int, oneOf } from "@bjornpagen/testing/gen"
-import { Array as Arr, BigDecimal, Option, Order } from "effect"
+import { Array as Arr, BigDecimal, Number as Num, Option, Order } from "effect"
 import { decide, purchasable } from "#decide.ts"
 import { LOTS_PER_SALE, MINIMUM_ORDER } from "#execution.ts"
 import {
@@ -84,7 +84,7 @@ export const referenceOrders = (
 	}
 	const prices = taxPrices(LAW, DECISION, scenario.year, account)
 	const shareOfAccount = (dollars: BigDecimal.BigDecimal) =>
-		BigDecimal.toNumberUnsafe(BigDecimal.divideUnsafe(dollars, account))
+		dollars.pipe(BigDecimal.divideUnsafe(account), BigDecimal.toNumberUnsafe)
 	const lots: ReadonlyArray<Placed> = Arr.flatMap(issuers, (issuer, k) => {
 		const at = placeOf(issuer)
 		const price = priceOf(issuer)
@@ -122,11 +122,14 @@ export const referenceOrders = (
 	const read = (answer: ReadonlyArray<number>) => ({
 		buys: Arr.map(Arr.take(answer, n), (share) => BigDecimal.fromNumberUnsafe(Math.max(share, 0))),
 		sold: Arr.map(Arr.take(Arr.drop(answer, n), lots.length), (fraction) =>
-			BigDecimal.fromNumberUnsafe(Math.min(Math.max(fraction, 0), 1))
+			BigDecimal.fromNumberUnsafe(Num.clamp(fraction, { minimum: 0, maximum: 1 }))
 		)
 	})
 	const empty: ReadonlyArray<number> = []
-	const first = read(Option.getOrElse(Arr.head(answers), () => empty))
+	const first = Arr.head(answers).pipe(
+		Option.getOrElse(() => empty),
+		read
+	)
 	const noise = BigDecimal.multiply(MILLIONTH, account)
 	let lotLocks = Arr.map(lots, (lot) => lot.lock)
 	let clash = false
@@ -151,7 +154,12 @@ export const referenceOrders = (
 			}
 		}
 	}
-	const solved = clash ? read(Option.getOrElse(Arr.get(answers, 1), () => empty)) : first
+	const solved = clash
+		? Arr.get(answers, 1).pipe(
+				Option.getOrElse(() => empty),
+				read
+			)
+		: first
 	const sells = Arr.flatMap(issuers, (issuer): ReadonlyArray<Sell> => {
 		const held = Arr.filter(
 			Arr.map(lots, (lot, j) => [lot, j] as const),
@@ -172,7 +180,7 @@ export const referenceOrders = (
 			const taken = BigDecimal.isGreaterThanOrEqualTo(left, lot.value)
 				? lot.shares
 				: BigDecimal.round(
-						BigDecimal.multiply(BigDecimal.divideUnsafe(left, lot.value), lot.shares),
+						left.pipe(BigDecimal.divideUnsafe(lot.value), BigDecimal.multiply(lot.shares)),
 						{
 							scale: 6,
 							mode: "half-even"
@@ -321,7 +329,7 @@ export const referencePlaced = (
 	return Arr.flatMap(buys, (purchase) => {
 		const dollars = BigDecimal.isGreaterThan(wanted, settled)
 			? BigDecimal.floor(
-					BigDecimal.divideUnsafe(BigDecimal.multiply(purchase.dollars, settled), wanted),
+					purchase.dollars.pipe(BigDecimal.multiply(settled), BigDecimal.divideUnsafe(wanted)),
 					2
 				)
 			: purchase.dollars

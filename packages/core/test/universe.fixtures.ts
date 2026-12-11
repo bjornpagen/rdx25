@@ -73,7 +73,12 @@ export const screenOf = (hand: Option.Option<HandCount>): Screen => ({
 	candidates: [{ cik: CIK, ticker: TICKER }],
 	rdOverrides: [],
 	hand: new Map(),
-	shareCounts: new Map(Option.toArray(Option.map(hand, (count) => [TICKER, count] as const))),
+	shareCounts: new Map(
+		hand.pipe(
+			Option.map((count) => [TICKER, count] as const),
+			Option.toArray
+		)
+	),
 	depositary: new Map()
 })
 

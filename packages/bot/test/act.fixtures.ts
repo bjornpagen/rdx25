@@ -165,7 +165,10 @@ export const submittedGen: Gen<
 								)
 							: Option.none()
 		const became = source.draw(boolean)
-		const own = Option.toArray(Option.filter(stored, () => became))
+		const own = stored.pipe(
+			Option.filter(() => became),
+			Option.toArray
+		)
 		const lost =
 			placement.kind === "unknown" && became ? [filledOf(part, `lost-${String(at)}`, unseen)] : []
 		const decoys = source.draw(boolean)

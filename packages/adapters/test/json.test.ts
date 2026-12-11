@@ -47,7 +47,7 @@ export const jsonWritesOnlyWhatItCanSpell = property.explore(writtenGen, {
 						c.note("a number JSON cannot spell")
 						const defect = Exit.match(written, {
 							onSuccess: () => Option.none<unknown>(),
-							onFailure: (cause) => Result.getSuccess(Cause.findDefect(cause))
+							onFailure: (cause) => cause.pipe(Cause.findDefect, Result.getSuccess)
 						})
 						assert.ok(
 							Option.exists(defect, Schema.is(JsonNotFinite)),
@@ -58,9 +58,9 @@ export const jsonWritesOnlyWhatItCanSpell = property.explore(writtenGen, {
 								["where it was planted", Option.some([path, String(bad)] as const)],
 								[
 									"where the door found it",
-									Option.map(
-										Option.filter(defect, Schema.is(JsonNotFinite)),
-										(found) => [found.path, found.value] as const
+									defect.pipe(
+										Option.filter(Schema.is(JsonNotFinite)),
+										Option.map((found) => [found.path, found.value] as const)
 									)
 								]
 							],

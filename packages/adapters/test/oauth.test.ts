@@ -6,6 +6,7 @@
  * was. Oracles: RFC 6749 §5.2 and §6.
  */
 import { assert } from "@bjornpagen/testing/assert"
+import { finite } from "@bjornpagen/testing/gen"
 import { property } from "@bjornpagen/testing/property"
 import { Effect, Exit, Option, Ref, Schema } from "effect"
 import {
@@ -29,7 +30,8 @@ import {
 	STORED_REFRESH
 } from "#test/oauth.fixtures.ts"
 
-export const signInFailsTyped = property.explore(refreshGen, {
+export const signInFailsTyped = property.exhaust(finite(refreshGen), {
+	box: "all 10 grant-refresh outcomes across stored grant states, token rotation, revocation codes, and transient failures",
 	needs: {},
 	situations: [
 		"a kept grant refreshed",
@@ -112,9 +114,8 @@ export const signInFailsTyped = property.explore(refreshGen, {
 		},
 		{
 			file: "packages/adapters/src/oauth.ts",
-			original:
-				"\t\tOption.filter(code, (found) => Arr.some(REVOKED, (revoked) => revoked === found)),",
-			replacement: "\t\tOption.filter(code, () => false),",
+			original: "\t\tOption.filter((found) => Arr.some(REVOKED, (revoked) => revoked === found)),",
+			replacement: "\t\tOption.filter(() => false),",
 			why: "A revoked grant reads as a passing failure, and the bot never asks for a new consent."
 		},
 		{

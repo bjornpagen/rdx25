@@ -32,11 +32,27 @@ import {
 	OPS
 } from "#test/bot.fixtures.ts"
 
+/**
+ * Provisional CPU budget for loading the Clarabel WASM solver once per worker.
+ *
+ * @limitKind provisional
+ * @owner @rdx25/bot test fixtures (money.fixtures.ts)
+ * @unit milliseconds of CPU
+ * @scope one worker's initial WASM module load
+ * @guards runaway solver startup time
+ * @measure tighten to 2x observed need open CPU from toolchain-test run
+ * @origin initial toolchain@main repin
+ * @recorded 2026-12-10
+ */
+const solverNeedBudget = 30_000
+
 /** The solver, loaded once a worker. */
 export const solverNeed: Need<Context.Service.Shape<typeof Solver>> = {
 	key: "rdx25-bot-solver",
+	budget: solverNeedBudget,
+	runNeeds: [],
 	open: Layer.build(SolverLive).pipe(
-		Effect.map((context) => Effect.succeed(Context.get(context, Solver)))
+		Effect.map((context) => context.pipe(Context.get(Solver), Effect.succeed))
 	)
 }
 
@@ -425,9 +441,10 @@ export const sameLot = (lot: DrawnLot, other: BrokerLot): boolean =>
 	other.basis.kind === "synced" &&
 	other.basis.acquired === lot.bought &&
 	BigDecimal.equals(other.shares, lot.shares) &&
-	BigDecimal.isLessThanOrEqualTo(
-		BigDecimal.abs(BigDecimal.subtract(other.basis.cost, lot.cost)),
-		BigDecimal.make(1n, 2)
+	other.basis.cost.pipe(
+		BigDecimal.subtract(lot.cost),
+		BigDecimal.abs,
+		BigDecimal.isLessThanOrEqualTo(BigDecimal.make(1n, 2))
 	)
 
 /** Every ordering of the broker's lots: at most four of them, so at most 24. */

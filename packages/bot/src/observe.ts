@@ -80,13 +80,14 @@ export const brokerLotsOf = (
 	ciks: ReadonlyMap<Ticker, Cik>
 ): ReadonlyArray<BrokerLot> =>
 	Arr.flatMap(lots, (lot) =>
-		Option.toArray(
-			Option.map(cikOfSymbol(ciks, lot.symbol), (cik) => ({
+		cikOfSymbol(ciks, lot.symbol).pipe(
+			Option.map((cik) => ({
 				issuer: issuerOfCik(cik),
 				id: lot.id,
 				shares: lot.shares,
 				basis: lot.basis
-			}))
+			})),
+			Option.toArray
 		)
 	)
 
@@ -256,12 +257,13 @@ export const observe = Effect.fn("rdx25.bot.observe")(function* (settings: Setti
 	const foreignBuys = [
 		...Arr.flatMap(orders, (order) =>
 			order.side === "buy" && Option.isSome(order.filled) && order.origin.kind !== "agent"
-				? Option.toArray(
-						Option.map(heldIssuerOf(order.symbol), (issuer) => ({
+				? heldIssuerOf(order.symbol).pipe(
+						Option.map((issuer) => ({
 							issuer,
 							account,
 							order: order.id
-						}))
+						})),
+						Option.toArray
 					)
 				: []
 		),
@@ -270,12 +272,13 @@ export const observe = Effect.fn("rdx25.bot.observe")(function* (settings: Setti
 				? Arr.flatMap(read.success, (purchase) =>
 						purchase.bot
 							? []
-							: Option.toArray(
-									Option.map(heldIssuerOf(purchase.symbol), (issuer) => ({
+							: heldIssuerOf(purchase.symbol).pipe(
+									Option.map((issuer) => ({
 										issuer,
 										account: number,
 										order: purchase.order
-									}))
+									})),
+									Option.toArray
 								)
 					)
 				: []
@@ -295,13 +298,14 @@ export const observe = Effect.fn("rdx25.bot.observe")(function* (settings: Setti
 		brokerLots,
 		unknownSymbols,
 		quotes: Arr.flatMap(quotes, (quote) =>
-			Option.toArray(
-				Option.map(issuerOf(quote.symbol), (issuer) => ({
+			issuerOf(quote.symbol).pipe(
+				Option.map((issuer) => ({
 					issuer,
 					ticker: TickerSchema.make(quote.symbol),
 					traded: quote.traded,
 					book: quote.book
-				}))
+				})),
+				Option.toArray
 			)
 		),
 		closes: [],
@@ -325,8 +329,9 @@ export const observe = Effect.fn("rdx25.bot.observe")(function* (settings: Setti
 				: []
 		),
 		purchases: Arr.flatMap(purchases, (purchase) =>
-			Option.toArray(
-				Option.map(issuerOf(purchase.symbol), (issuer) => [issuer, purchase.day] as const)
+			issuerOf(purchase.symbol).pipe(
+				Option.map((issuer) => [issuer, purchase.day] as const),
+				Option.toArray
 			)
 		),
 		foreignBuys,

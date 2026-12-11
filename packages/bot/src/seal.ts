@@ -52,7 +52,10 @@ export const grantKeyLive = Layer.effect(
 	GrantKey,
 	Effect.gen(function* () {
 		const written = yield* grantKeyText
-		const bytes = yield* Effect.fromResult(Base64Url.decode(Redacted.value(written))).pipe(
+		const bytes = yield* written.pipe(
+			Redacted.value,
+			Base64Url.decode,
+			Effect.fromResult,
 			Effect.mapError(() =>
 				GrantSealFailed.make({ field: "RDX25_GRANT_KEY", message: "the key is not base64url" })
 			)

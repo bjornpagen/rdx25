@@ -76,14 +76,14 @@ export const lossCarriesByCharacter = property.explore(yearGen, {
 			const bothLost = BigDecimal.isNegative(short) && BigDecimal.isNegative(long)
 			c.note(bothLost ? "a net loss of both characters" : "a net loss of one character")
 			const shortCarry = bothLost
-				? BigDecimal.max(ZERO, BigDecimal.subtract(BigDecimal.negate(short), offset))
+				? BigDecimal.max(ZERO, short.pipe(BigDecimal.negate, BigDecimal.subtract(offset)))
 				: BigDecimal.isNegative(short)
 					? rest
 					: ZERO
 			assert.deepEqual(
 				settledOf(settled),
 				{
-					tax: exact(BigDecimal.negate(BigDecimal.multiply(offset, LAW.ordinary))),
+					tax: offset.pipe(BigDecimal.multiply(LAW.ordinary), BigDecimal.negate, exact),
 					carried: byCharacter({ short: shortCarry, long: BigDecimal.subtract(rest, shortCarry) })
 				},
 				"a net loss refunds the ordinary rate on at most the offset, the short-term loss takes the offset first, and the rest carries out by character"
@@ -97,14 +97,16 @@ export const lossCarriesByCharacter = property.explore(yearGen, {
 	kills: [
 		{
 			file: "packages/core/src/tax.ts",
-			original: "\tconst offset = BigDecimal.min(law.lossOffset, positive(BigDecimal.negate(net)))",
-			replacement: "\tconst offset = positive(BigDecimal.negate(net))",
+			original:
+				"\tconst offset = net.pipe(BigDecimal.negate, positive, BigDecimal.min(law.lossOffset))",
+			replacement: "\tconst offset = net.pipe(BigDecimal.negate, positive)",
 			why: "The whole net loss offsets ordinary income: the refund is too large and nothing carries out."
 		},
 		{
 			file: "packages/core/src/tax.ts",
-			original: "\t\t\t\t\tpositive(BigDecimal.subtract(offset, shortLoss))",
-			replacement: "\t\t\t\t\toffset",
+			original:
+				"\t\t\t\tBigDecimal.subtract(offset.pipe(BigDecimal.subtract(shortLoss), positive)),",
+			replacement: "\t\t\t\tBigDecimal.subtract(offset),",
 			why: "The offset is taken from the long-term loss too when the short-term loss already absorbed it, so a dollar of loss is lost from the carry."
 		}
 	]
@@ -166,20 +168,15 @@ export const priceIsTheLawsRate = property.explore(pricedGen, {
 				const number = BigDecimal.toNumberUnsafe
 				if (deep) {
 					c.note("a year deep in carried loss")
-					const carried = BigDecimal.subtract(
-						BigDecimal.negate(
-							BigDecimal.sumAll([
-								year.realized.short,
-								year.realized.long,
-								BigDecimal.negate(year.carried.long)
-							])
-						),
-						LAW.lossOffset
-					)
+					const carried = BigDecimal.sumAll([
+						year.realized.short,
+						year.realized.long,
+						BigDecimal.negate(year.carried.long)
+					]).pipe(BigDecimal.negate, BigDecimal.subtract(LAW.lossOffset))
 					const years =
 						number(carried) / (DECISION.gainFlow * number(account) + number(LAW.lossOffset))
 					const worth =
-						number(BigDecimal.sum(LAW.longTermLow, LAW.niit)) *
+						LAW.longTermLow.pipe(BigDecimal.sum(LAW.niit), number) *
 						Math.exp(-DECISION.carryDiscount * years)
 					assert.deepEqual(
 						price,
@@ -201,7 +198,7 @@ export const priceIsTheLawsRate = property.explore(pricedGen, {
 					character === "short" ? LAW.ordinary : above ? LAW.longTermHigh : LAW.longTermLow
 				assert.deepEqual(
 					price,
-					number(BigDecimal.sum(rate, LAW.niit)) - DECISION.basisValue,
+					rate.pipe(BigDecimal.sum(LAW.niit), number) - DECISION.basisValue,
 					"with gains of both characters, a lot's dollar is taxed at its character's rate, read in the direction its sale moves the year"
 				)
 			}),
@@ -220,9 +217,9 @@ export const priceIsTheLawsRate = property.explore(pricedGen, {
 		{
 			file: "packages/core/src/tax.ts",
 			original:
-				"\t\t\tcarryWorth * perDollar(BigDecimal.subtract(carriedOut(moved), carriedOut(settled))) -",
+				"\t\t\tcarryWorth * carriedOut(moved).pipe(BigDecimal.subtract(carriedOut(settled)), perDollar) -",
 			replacement:
-				"\t\t\tcarryWorth * perDollar(BigDecimal.subtract(carriedOut(settled), carriedOut(moved))) -",
+				"\t\t\tcarryWorth * carriedOut(settled).pipe(BigDecimal.subtract(carriedOut(moved)), perDollar) -",
 			why: "Using up a carried loss is counted as a gain of carry, so a year deep in carry sells its winners for a credit."
 		},
 		{
@@ -279,8 +276,8 @@ export const washMovesLossIntoCost = property.explore(washGen, {
 					},
 					{
 						washed: exact(washed),
-						costs: [exact(BigDecimal.sum(replacement, washed))],
-						shortTerm: exact(BigDecimal.negate(BigDecimal.subtract(loss, washed)))
+						costs: [replacement.pipe(BigDecimal.sum(washed), exact)],
+						shortTerm: loss.pipe(BigDecimal.subtract(washed), BigDecimal.negate, exact)
 					},
 					"the loss on every replaced share is washed into the replacement's cost, and only the rest stays realized"
 				)
@@ -325,9 +322,9 @@ export const soldReplacementStillWashes = property.explore(soldReplacementGen, {
 					acquired: day
 				})
 				const trim = BigDecimal.floor(
-					BigDecimal.divideUnsafe(
-						BigDecimal.multiply(bought, BigDecimal.fromBigInt(BigInt(tenths))),
-						BigDecimal.fromBigInt(10n)
+					bought.pipe(
+						BigDecimal.multiply(BigDecimal.fromBigInt(BigInt(tenths))),
+						BigDecimal.divideUnsafe(BigDecimal.fromBigInt(10n))
 					),
 					6
 				)
@@ -370,7 +367,7 @@ export const soldReplacementStillWashes = property.explore(soldReplacementGen, {
 							replacement
 						])
 					),
-					exact(BigDecimal.subtract(trimProceeds, loss)),
+					trimProceeds.pipe(BigDecimal.subtract(loss), exact),
 					"every dollar of the loss is realized or carried in the held shares' cost, none lost or counted twice"
 				)
 			}),
@@ -413,9 +410,9 @@ export const saleRelievesNamedLots = property.explore(namedSaleGen, {
 						shares: BigDecimal.max(
 							millionths(1),
 							BigDecimal.floor(
-								BigDecimal.divideUnsafe(
-									BigDecimal.multiply(lot.shares, BigDecimal.fromBigInt(BigInt(permille))),
-									BigDecimal.fromBigInt(1000n)
+								lot.shares.pipe(
+									BigDecimal.multiply(BigDecimal.fromBigInt(BigInt(permille))),
+									BigDecimal.divideUnsafe(BigDecimal.fromBigInt(1000n))
 								),
 								6
 							)
@@ -447,7 +444,7 @@ export const saleRelievesNamedLots = property.explore(namedSaleGen, {
 					}
 					return [
 						lotOfPurchase(count),
-						BigDecimal.isZero(left) ? Option.none() : Option.some(exact(left))
+						BigDecimal.isZero(left) ? Option.none() : left.pipe(exact, Option.some)
 					]
 				})
 				assert.deepEqual(
@@ -458,14 +455,12 @@ export const saleRelievesNamedLots = property.explore(namedSaleGen, {
 				assert.deepEqual(
 					[
 						exact(sold.book.cash),
-						exact(
-							BigDecimal.sum(
-								sold.realized,
-								BigDecimal.subtract(heldCost(book), heldCost(sold.book))
-							)
+						sold.realized.pipe(
+							BigDecimal.sum(BigDecimal.subtract(heldCost(book), heldCost(sold.book))),
+							exact
 						)
 					],
-					[exact(BigDecimal.sum(book.cash, proceeds)), exact(proceeds)],
+					[book.cash.pipe(BigDecimal.sum(proceeds), exact), exact(proceeds)],
 					"the proceeds reach cash whole, and every dollar of cost relieved is realized against them"
 				)
 			}),
@@ -515,9 +510,9 @@ export const splitKeepsCost = property.explore(splitGen, {
 				const before = openLots(bought, ISSUER)
 				if (
 					Arr.some(before, (open) =>
-						BigDecimal.isLessThan(
-							BigDecimal.multiply(open.holding.shares, by(issued)),
-							BigDecimal.multiply(millionths(1), by(surrendered))
+						open.holding.shares.pipe(
+							BigDecimal.multiply(by(issued)),
+							BigDecimal.isLessThan(BigDecimal.multiply(millionths(1), by(surrendered)))
 						)
 					)
 				) {
@@ -541,9 +536,9 @@ export const splitKeepsCost = property.explore(splitGen, {
 						([was, is]: readonly [Open, Open]) => {
 							const scaled = BigDecimal.multiply(was.holding.shares, by(issued))
 							const floor = BigDecimal.multiply(is.holding.shares, by(surrendered))
-							const ceiling = BigDecimal.multiply(
-								BigDecimal.sum(is.holding.shares, millionths(1)),
-								by(surrendered)
+							const ceiling = is.holding.shares.pipe(
+								BigDecimal.sum(millionths(1)),
+								BigDecimal.multiply(by(surrendered))
 							)
 							return BigDecimal.isLessThanOrEqualTo(floor, scaled) &&
 								BigDecimal.isLessThan(scaled, ceiling)
@@ -563,9 +558,9 @@ export const splitKeepsCost = property.explore(splitGen, {
 	kills: [
 		{
 			file: "packages/core/src/tax.ts",
-			original: "\t\t\t\tBigDecimal.multiply(shares, BigDecimal.fromBigInt(BigInt(issued))),",
+			original: "\t\t\tBigDecimal.multiply(BigDecimal.fromBigInt(BigInt(issued))),",
 			replacement:
-				"\t\t\t\tBigDecimal.multiply(BigDecimal.multiply(shares, BigDecimal.round(BigDecimal.divideUnsafe(BigDecimal.fromBigInt(BigInt(issued)), BigDecimal.fromBigInt(BigInt(surrendered))), { scale: 9 })), BigDecimal.fromBigInt(BigInt(surrendered))),",
+				"\t\t\tBigDecimal.multiply(BigDecimal.round(BigDecimal.divideUnsafe(BigDecimal.fromBigInt(BigInt(issued)), BigDecimal.fromBigInt(BigInt(surrendered))), { scale: 9 })), BigDecimal.multiply(BigDecimal.fromBigInt(BigInt(surrendered))),",
 			why: "The split's ratio is kept as a 9-place decimal, so a 1-for-3 turns 3 shares into 0.999999 and the lots never reconcile again."
 		}
 	]
@@ -607,9 +602,9 @@ export const statementWashLandsWhole = property.explore(statementGen, {
 				const shares = BigDecimal.max(
 					millionths(1),
 					BigDecimal.floor(
-						BigDecimal.divideUnsafe(
-							BigDecimal.multiply(held, BigDecimal.fromBigInt(BigInt(thousandths))),
-							BigDecimal.fromBigInt(1000n)
+						held.pipe(
+							BigDecimal.multiply(BigDecimal.fromBigInt(BigInt(thousandths))),
+							BigDecimal.divideUnsafe(BigDecimal.fromBigInt(1000n))
 						),
 						6
 					)
@@ -647,9 +642,10 @@ export const statementWashLandsWhole = property.explore(statementGen, {
 					)
 				assert.deepEqual(
 					{
-						placed: exact(BigDecimal.subtract(heldCost(washed), heldCost(book))),
-						realized: exact(
-							BigDecimal.subtract(washed.year.realized.short, book.year.realized.short)
+						placed: heldCost(washed).pipe(BigDecimal.subtract(heldCost(book)), exact),
+						realized: washed.year.realized.short.pipe(
+							BigDecimal.subtract(book.year.realized.short),
+							exact
 						),
 						older: costs(washed)
 					},

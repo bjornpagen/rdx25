@@ -116,7 +116,10 @@ export const ordersFitTheAccount = property.explore(inputsGen, {
 				)
 				const spendable =
 					inputs.settled.kind === "cash"
-						? BigDecimal.max(BigDecimal.subtract(inputs.settled.dollars, inputs.reserved), ZERO)
+						? inputs.settled.dollars.pipe(
+								BigDecimal.subtract(inputs.reserved),
+								BigDecimal.max(ZERO)
+							)
 						: ZERO
 				assert.ok(
 					BigDecimal.isLessThanOrEqualTo(BigDecimal.sumAll(bought), spendable),
@@ -198,12 +201,13 @@ export const salesNameTheirLots = property.explore(inputsGen, {
 				)
 				const drawn = Arr.flatMap(inputs.book.positions, (position) =>
 					Arr.flatMap(position.lots, (lot) =>
-						Option.toArray(
-							Option.map(lot.holding, (holding) => ({
+						lot.holding.pipe(
+							Option.map((holding) => ({
 								id: lot.id,
 								issuer: position.issuer,
 								holding
-							}))
+							})),
+							Option.toArray
 						)
 					)
 				)
@@ -520,9 +524,9 @@ export const saleRealizesItsLots = property.explore(saleGen, {
 					scale: 6,
 					mode: "half-even"
 				})
-				const gain = BigDecimal.subtract(
-					BigDecimal.subtract(proceeds, fees),
-					BigDecimal.sumAll(Arr.map(named, (entry) => entry.lot.cost))
+				const gain = proceeds.pipe(
+					BigDecimal.subtract(fees),
+					BigDecimal.subtract(BigDecimal.sumAll(Arr.map(named, (entry) => entry.lot.cost)))
 				)
 				c.note(BigDecimal.isNegative(gain) ? "a loss" : "a gain")
 				const realized = realizedBySale(POLICY.tax, [...adopted, ...recorded], eventOf)
@@ -570,9 +574,10 @@ export const multiExecutionFillsKeepExactNotional = property.explore(multiExecGe
 					{ scale: 6, mode: "half-even" }
 				)
 				const approx = BigDecimal.multiply(filled.shares, filled.average)
-				const drifts = BigDecimal.isGreaterThan(
-					BigDecimal.abs(BigDecimal.subtract(exactNotional, approx)),
-					cents(1)
+				const drifts = exactNotional.pipe(
+					BigDecimal.subtract(approx),
+					BigDecimal.abs,
+					BigDecimal.isGreaterThan(cents(1))
 				)
 				if (drifts) {
 					c.note(
@@ -602,14 +607,15 @@ export const multiExecutionFillsKeepExactNotional = property.explore(multiExecGe
 						Arr.head(
 							Arr.flatMap(book.positions, (pos) =>
 								Arr.flatMap(pos.lots, (open) =>
-									Option.toArray(
-										Option.map(open.holding, (holding) => ({
+									open.holding.pipe(
+										Option.map((holding) => ({
 											id: open.id,
 											issuer: pos.issuer,
 											bought: open.bought,
 											shares: holding.shares,
 											cost: holding.cost
-										}))
+										})),
+										Option.toArray
 									)
 								)
 							)
@@ -654,9 +660,9 @@ export const multiExecutionFillsKeepExactNotional = property.explore(multiExecGe
 					)
 				)
 				const realized = realizedBySale(POLICY.tax, [...adopted, ...recorded], eventOf)
-				const expectedGain = BigDecimal.subtract(
-					BigDecimal.subtract(exactNotional, fees),
-					openingCost
+				const expectedGain = exactNotional.pipe(
+					BigDecimal.subtract(fees),
+					BigDecimal.subtract(openingCost)
 				)
 				assert.deepEqual(
 					Arr.map(Arr.fromIterable(realized), ([order, amount]) => [order, exact(amount)] as const),

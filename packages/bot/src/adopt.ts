@@ -86,7 +86,10 @@ const program = Effect.gen(function* () {
 	}
 })
 
-const LedgerLive = Layer.unwrap(Effect.map(ownerEnvironment, (env) => ledgerStoreLive(env.ledger)))
+const LedgerLive = ownerEnvironment.pipe(
+	Effect.map((env) => ledgerStoreLive(env.ledger)),
+	Layer.unwrap
+)
 
 program.pipe(
 	Effect.scoped,

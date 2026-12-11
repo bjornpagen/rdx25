@@ -161,7 +161,10 @@ NodeRuntime.runMain(
 		Effect.provide(
 			Layer.mergeAll(
 				SolverLive,
-				Layer.unwrap(Effect.map(ownerEnvironment, (env) => ledgerStoreLive(env.ledger)))
+				ownerEnvironment.pipe(
+					Effect.map((env) => ledgerStoreLive(env.ledger)),
+					Layer.unwrap
+				)
 			).pipe(Layer.provideMerge(Layer.merge(NodeServices.layer, FetchHttpClient.layer)))
 		)
 	)

@@ -2,7 +2,7 @@ import { array, boolean, type Gen, int } from "@bjornpagen/testing/gen"
 import { EMPTY_YEAR, issuerOfTicker, Ticker } from "@rdx25/core/model"
 import { characterOf, taxPrices } from "@rdx25/core/tax"
 import { accountOf, DECISION, LAW, type Scenario } from "@rdx25/core/test/scenarios"
-import { Array as Arr, BigDecimal, Option } from "effect"
+import { Array as Arr, BigDecimal, Number as Num, Option } from "effect"
 
 /**
  * A tiny scenario the brute-force reference can search: two issuers, up to three lots, and no lock of §4.1 (no lot in
@@ -62,7 +62,7 @@ type Reference = Readonly<{
 export const referenceOf = (scenario: Scenario): Reference => {
 	const issuers = scenario.issuers.length
 	const cash = BigDecimal.toNumberUnsafe(scenario.cash)
-	const total = Arr.reduce(Arr.getSomes(scenario.caps), 0, (sum, cap) => sum + cap)
+	const total = Num.sumAll(Arr.getSomes(scenario.caps))
 	const targets = Arr.map(scenario.caps, (cap) =>
 		Option.match(cap, { onNone: () => 0, onSome: (value) => value / total })
 	)
@@ -115,7 +115,7 @@ export const referenceOf = (scenario: Scenario): Reference => {
 			return sum + lot.tau * gain * Arr.getUnsafe(point.sold, j)
 		})
 		const traded =
-			Arr.reduce(point.buys, 0, (sum, dollars) => sum + dollars) +
+			Num.sumAll(point.buys) +
 			Arr.reduce(
 				lots,
 				0,
@@ -125,11 +125,11 @@ export const referenceOf = (scenario: Scenario): Reference => {
 	}
 	const feasible = (point: Point): Point => {
 		const buys = Arr.map(point.buys, (dollars) => Math.max(dollars, 0))
-		const spent = Arr.reduce(buys, 0, (sum, dollars) => sum + dollars)
+		const spent = Num.sumAll(buys)
 		const scale = spent > cash ? cash / Math.max(spent, Number.MIN_VALUE) : 1
 		return {
 			buys: Arr.map(buys, (dollars) => dollars * scale),
-			sold: Arr.map(point.sold, (fraction) => Math.min(Math.max(fraction, 0), 1))
+			sold: Arr.map(point.sold, (fraction) => Num.clamp(fraction, { minimum: 0, maximum: 1 }))
 		}
 	}
 	return {
@@ -200,7 +200,11 @@ export const neighboursOf = (
 									: fraction
 						)
 					}
-					if (Arr.every(exchanged.sold, (fraction) => fraction >= 0 && fraction <= 1)) {
+					if (
+						Arr.every(exchanged.sold, (fraction) =>
+							Num.between(fraction, { minimum: 0, maximum: 1 })
+						)
+					) {
 						moved.push(exchanged)
 					}
 				}

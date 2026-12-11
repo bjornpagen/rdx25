@@ -4,7 +4,7 @@
  * the federal daylight-saving rule, computed apart from any time-zone database.
  */
 import { assert } from "@bjornpagen/testing/assert"
-import { aimed } from "@bjornpagen/testing/gen"
+import { steeredAt } from "@bjornpagen/testing/gen"
 import { property } from "@bjornpagen/testing/property"
 import { isoOf } from "@rdx25/core/model"
 import { DateTime, Effect, Schema } from "effect"
@@ -12,10 +12,10 @@ import { instantGen, nearChangeGen, summerMidnightGen } from "#test/time.fixture
 import { MarketDay, marketDayOf } from "#time.ts"
 
 export const marketDayIsNewYorks = property.explore(
-	aimed(instantGen, [
-		["within three hours of a change of the clocks", nearChangeGen],
-		["the first hour of a summer day in New York", summerMidnightGen]
-	]),
+	steeredAt(instantGen, {
+		"within three hours of a change of the clocks": nearChangeGen,
+		"the first hour of a summer day in New York": summerMidnightGen
+	}),
 	{
 		needs: {},
 		situations: [
@@ -56,7 +56,7 @@ export const marketDayIsNewYorks = property.explore(
 			},
 			{
 				file: "packages/adapters/src/time.ts",
-				original: "DateTime.zonedOffset(DateTime.setZoneNamedUnsafe(instant, MARKET_ZONE))",
+				original: "instant.pipe(DateTime.setZoneNamedUnsafe(MARKET_ZONE), DateTime.zonedOffset)",
 				replacement: "0",
 				why: "A fill or sale stamped after 19:00 in New York is read on the next day, as UTC."
 			}

@@ -41,7 +41,7 @@ const portion = (
 	taken: BigDecimal.BigDecimal,
 	of: BigDecimal.BigDecimal
 ): BigDecimal.BigDecimal =>
-	BigDecimal.round(BigDecimal.divideUnsafe(BigDecimal.multiply(whole, taken), of), {
+	BigDecimal.round(whole.pipe(BigDecimal.multiply(taken), BigDecimal.divideUnsafe(of)), {
 		scale: DOLLAR_SCALE,
 		mode: "half-even"
 	})
@@ -413,12 +413,10 @@ export const sellLots = (book: Book, law: TaxLaw, sale: Sold): Relieved => {
  */
 const split = (book: Book, issuer: Issuer, issued: number, surrendered: number): Book => {
 	const scaled = (shares: BigDecimal.BigDecimal) =>
-		BigDecimal.floor(
-			BigDecimal.divideUnsafe(
-				BigDecimal.multiply(shares, BigDecimal.fromBigInt(BigInt(issued))),
-				BigDecimal.fromBigInt(BigInt(surrendered))
-			),
-			SHARE_SCALE
+		shares.pipe(
+			BigDecimal.multiply(BigDecimal.fromBigInt(BigInt(issued))),
+			BigDecimal.divideUnsafe(BigDecimal.fromBigInt(BigInt(surrendered))),
+			BigDecimal.floor(SHARE_SCALE)
 		)
 	return withPending(
 		withLots(
@@ -554,10 +552,13 @@ const positive = (dollars: BigDecimal.BigDecimal) => BigDecimal.max(dollars, ZER
 
 /** The long-term capital gains tax on `gains` stacked on the year's ordinary income, below and above the 20% line. */
 const longTermTax = (law: TaxLaw, gains: BigDecimal.BigDecimal): BigDecimal.BigDecimal => {
-	const room = positive(BigDecimal.subtract(law.longTermTop, law.ordinaryTaxable))
-	return BigDecimal.sum(
-		BigDecimal.multiply(BigDecimal.min(gains, room), law.longTermLow),
-		BigDecimal.multiply(positive(BigDecimal.subtract(gains, room)), law.longTermHigh)
+	const room = law.longTermTop.pipe(BigDecimal.subtract(law.ordinaryTaxable), positive)
+	return gains.pipe(
+		BigDecimal.min(room),
+		BigDecimal.multiply(law.longTermLow),
+		BigDecimal.sum(
+			gains.pipe(BigDecimal.subtract(room), positive, BigDecimal.multiply(law.longTermHigh))
+		)
 	)
 }
 
@@ -576,7 +577,7 @@ export const yearTax = (law: TaxLaw, year: TaxYear): YearTax => {
 	const short = BigDecimal.subtract(year.realized.short, year.carried.short)
 	const long = BigDecimal.subtract(year.realized.long, year.carried.long)
 	const net = BigDecimal.sum(short, long)
-	const offset = BigDecimal.min(law.lossOffset, positive(BigDecimal.negate(net)))
+	const offset = net.pipe(BigDecimal.negate, positive, BigDecimal.min(law.lossOffset))
 	const netShort = BigDecimal.isNegative(net)
 		? ZERO
 		: BigDecimal.isNegative(long)
@@ -588,22 +589,25 @@ export const yearTax = (law: TaxLaw, year: TaxYear): YearTax => {
 			? net
 			: positive(long)
 	const investment = BigDecimal.sum(netLong, year.dividends)
-	const shortLoss = positive(BigDecimal.negate(short))
-	const longLoss = positive(BigDecimal.negate(long))
+	const shortLoss = short.pipe(BigDecimal.negate, positive)
+	const longLoss = long.pipe(BigDecimal.negate, positive)
 	return {
 		tax: BigDecimal.sumAll([
-			BigDecimal.negate(BigDecimal.multiply(offset, law.ordinary)),
+			offset.pipe(BigDecimal.multiply(law.ordinary), BigDecimal.negate),
 			BigDecimal.multiply(netShort, BigDecimal.sum(law.ordinary, law.niit)),
 			longTermTax(law, investment),
 			BigDecimal.multiply(law.niit, investment)
 		]),
 		carried: {
-			short: positive(BigDecimal.subtract(BigDecimal.subtract(shortLoss, offset), positive(long))),
-			long: positive(
-				BigDecimal.subtract(
-					BigDecimal.subtract(longLoss, positive(short)),
-					positive(BigDecimal.subtract(offset, shortLoss))
-				)
+			short: shortLoss.pipe(
+				BigDecimal.subtract(offset),
+				BigDecimal.subtract(positive(long)),
+				positive
+			),
+			long: longLoss.pipe(
+				BigDecimal.subtract(positive(short)),
+				BigDecimal.subtract(offset.pipe(BigDecimal.subtract(shortLoss), positive)),
+				positive
 			)
 		}
 	}
@@ -647,9 +651,9 @@ export const liquidation = (
 				realized,
 				law,
 				today - holding.acquired,
-				BigDecimal.subtract(
-					BigDecimal.multiply(holding.shares, price(position.issuer)),
-					holding.cost
+				holding.shares.pipe(
+					BigDecimal.multiply(price(position.issuer)),
+					BigDecimal.subtract(holding.cost)
 				)
 			)
 		)
@@ -702,16 +706,16 @@ export const taxPrices = (
 		(decision.gainFlow * BigDecimal.toNumberUnsafe(account) +
 			BigDecimal.toNumberUnsafe(law.lossOffset))
 	const carryWorth =
-		BigDecimal.toNumberUnsafe(BigDecimal.sum(law.longTermLow, law.niit)) *
+		law.longTermLow.pipe(BigDecimal.sum(law.niit), BigDecimal.toNumberUnsafe) *
 		Math.exp(-decision.carryDiscount * years)
 	const priceOf = (character: Character, direction: Direction) => {
 		const step = STEPS[direction]
 		const moved = yearTax(law, realizedIn(year, character, step))
 		const perDollar = (change: BigDecimal.BigDecimal) =>
-			BigDecimal.toNumberUnsafe(BigDecimal.divideUnsafe(change, step))
+			change.pipe(BigDecimal.divideUnsafe(step), BigDecimal.toNumberUnsafe)
 		return (
-			perDollar(BigDecimal.subtract(moved.tax, settled.tax)) -
-			carryWorth * perDollar(BigDecimal.subtract(carriedOut(moved), carriedOut(settled))) -
+			moved.tax.pipe(BigDecimal.subtract(settled.tax), perDollar) -
+			carryWorth * carriedOut(moved).pipe(BigDecimal.subtract(carriedOut(settled)), perDollar) -
 			decision.basisValue
 		)
 	}

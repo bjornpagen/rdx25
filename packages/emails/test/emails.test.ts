@@ -176,11 +176,13 @@ export const taxLineMonthly = property.explore(digestGen, {
 			}
 			const tax = digest.cadence.tax
 			const { gone, days } = yearGone(digest.day)
-			const short = BigDecimal.isLessThan(
-				BigDecimal.multiply(tax.withheld, BigDecimal.fromBigInt(days)),
-				BigDecimal.multiply(
-					BigDecimal.multiply(tax.safeHarbor, tax.lastYearTax),
-					BigDecimal.fromBigInt(gone)
+			const short = tax.withheld.pipe(
+				BigDecimal.multiply(BigDecimal.fromBigInt(days)),
+				BigDecimal.isLessThan(
+					tax.safeHarbor.pipe(
+						BigDecimal.multiply(tax.lastYearTax),
+						BigDecimal.multiply(BigDecimal.fromBigInt(gone))
+					)
 				)
 			)
 			c.note(short ? "a monthly digest short of the safe harbor" : "a monthly digest on pace")

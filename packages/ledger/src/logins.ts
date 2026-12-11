@@ -44,7 +44,7 @@ const tradingAt = g.query(Config).rule((r) => {
 	const row = g.v(Config.relations.Trading, "trading")
 	return r
 		.match(Config.relations.Trading, row)
-		.where(r.eq(row.edition, r.param("edition", EditionNo)))
+		.where(g.Logic.eq(row.edition, g.param("edition", EditionNo)))
 		.find(row)
 })
 
@@ -52,7 +52,7 @@ const decisionAt = g.query(Config).rule((r) => {
 	const row = g.v(Config.relations.Decision, "decision")
 	return r
 		.match(Config.relations.Decision, row)
-		.where(r.eq(row.edition, r.param("edition", EditionNo)))
+		.where(g.Logic.eq(row.edition, g.param("edition", EditionNo)))
 		.find(row)
 })
 
@@ -60,7 +60,7 @@ const indexRuleAt = g.query(Config).rule((r) => {
 	const row = g.v(Config.relations.IndexRule, "indexRule")
 	return r
 		.match(Config.relations.IndexRule, row)
-		.where(r.eq(row.edition, r.param("edition", EditionNo)))
+		.where(g.Logic.eq(row.edition, g.param("edition", EditionNo)))
 		.find(row)
 })
 
@@ -68,7 +68,7 @@ const operationsAt = g.query(Config).rule((r) => {
 	const row = g.v(Config.relations.Operations, "operations")
 	return r
 		.match(Config.relations.Operations, row)
-		.where(r.eq(row.edition, r.param("edition", EditionNo)))
+		.where(g.Logic.eq(row.edition, g.param("edition", EditionNo)))
 		.find(row)
 })
 
@@ -76,7 +76,7 @@ const alertsAt = g.query(Config).rule((r) => {
 	const row = g.v(Config.relations.Alerts, "alerts")
 	return r
 		.match(Config.relations.Alerts, row)
-		.where(r.eq(row.edition, r.param("edition", EditionNo)))
+		.where(g.Logic.eq(row.edition, g.param("edition", EditionNo)))
 		.find(row)
 })
 
@@ -84,7 +84,7 @@ const senderAt = g.query(Config).rule((r) => {
 	const row = g.v(Config.relations.Sender, "sender")
 	return r
 		.match(Config.relations.Sender, row)
-		.where(r.eq(row.edition, r.param("edition", EditionNo)))
+		.where(g.Logic.eq(row.edition, g.param("edition", EditionNo)))
 		.find(row)
 })
 
@@ -92,7 +92,7 @@ const recipientsAt = g.query(Config).rule((r) => {
 	const row = g.v(Config.relations.Recipient, "recipients")
 	return r
 		.match(Config.relations.Recipient, row)
-		.where(r.eq(row.edition, r.param("edition", EditionNo)))
+		.where(g.Logic.eq(row.edition, g.param("edition", EditionNo)))
 		.find(row)
 })
 
@@ -100,7 +100,7 @@ const lawsAt = g.query(Config).rule((r) => {
 	const row = g.v(Config.relations.Law, "laws")
 	return r
 		.match(Config.relations.Law, row)
-		.where(r.eq(row.edition, r.param("edition", EditionNo)))
+		.where(g.Logic.eq(row.edition, g.param("edition", EditionNo)))
 		.find(row)
 })
 
@@ -108,7 +108,7 @@ const candidatesAt = g.query(Config).rule((r) => {
 	const row = g.v(Config.relations.Candidate, "candidates")
 	return r
 		.match(Config.relations.Candidate, row)
-		.where(r.eq(row.edition, r.param("edition", EditionNo)))
+		.where(g.Logic.eq(row.edition, g.param("edition", EditionNo)))
 		.find(row)
 })
 
@@ -116,7 +116,7 @@ const identitiesAt = g.query(Config).rule((r) => {
 	const row = g.v(Config.relations.Identity, "identities")
 	return r
 		.match(Config.relations.Identity, row)
-		.where(r.eq(row.edition, r.param("edition", EditionNo)))
+		.where(g.Logic.eq(row.edition, g.param("edition", EditionNo)))
 		.find(row)
 })
 
@@ -124,7 +124,7 @@ const aliasesAt = g.query(Config).rule((r) => {
 	const row = g.v(Config.relations.Alias, "aliases")
 	return r
 		.match(Config.relations.Alias, row)
-		.where(r.eq(row.edition, r.param("edition", EditionNo)))
+		.where(g.Logic.eq(row.edition, g.param("edition", EditionNo)))
 		.find(row)
 })
 
@@ -132,7 +132,7 @@ const rdOverridesAt = g.query(Config).rule((r) => {
 	const row = g.v(Config.relations.RdOverride, "rdOverrides")
 	return r
 		.match(Config.relations.RdOverride, row)
-		.where(r.eq(row.edition, r.param("edition", EditionNo)))
+		.where(g.Logic.eq(row.edition, g.param("edition", EditionNo)))
 		.find(row)
 })
 
@@ -140,7 +140,7 @@ const rdConceptsAt = g.query(Config).rule((r) => {
 	const row = g.v(Config.relations.RdConcept, "rdConcepts")
 	return r
 		.match(Config.relations.RdConcept, row)
-		.where(r.eq(row.edition, r.param("edition", EditionNo)))
+		.where(g.Logic.eq(row.edition, g.param("edition", EditionNo)))
 		.find(row)
 })
 
@@ -148,7 +148,7 @@ const handIntensitiesAt = g.query(Config).rule((r) => {
 	const row = g.v(Config.relations.HandIntensity, "handIntensities")
 	return r
 		.match(Config.relations.HandIntensity, row)
-		.where(r.eq(row.edition, r.param("edition", EditionNo)))
+		.where(g.Logic.eq(row.edition, g.param("edition", EditionNo)))
 		.find(row)
 })
 
@@ -156,7 +156,7 @@ const handSharesAt = g.query(Config).rule((r) => {
 	const row = g.v(Config.relations.HandShares, "handShares")
 	return r
 		.match(Config.relations.HandShares, row)
-		.where(r.eq(row.edition, r.param("edition", EditionNo)))
+		.where(g.Logic.eq(row.edition, g.param("edition", EditionNo)))
 		.find(row)
 })
 
@@ -164,7 +164,7 @@ const depositariesAt = g.query(Config).rule((r) => {
 	const row = g.v(Config.relations.Depositary, "depositaries")
 	return r
 		.match(Config.relations.Depositary, row)
-		.where(r.eq(row.edition, r.param("edition", EditionNo)))
+		.where(g.Logic.eq(row.edition, g.param("edition", EditionNo)))
 		.find(row)
 })
 
@@ -172,7 +172,7 @@ const listingsAt = g.query(Config).rule((r) => {
 	const row = g.v(Config.relations.Listing, "listings")
 	return r
 		.match(Config.relations.Listing, row)
-		.where(r.eq(row.edition, r.param("edition", EditionNo)))
+		.where(g.Logic.eq(row.edition, g.param("edition", EditionNo)))
 		.find(row)
 })
 
@@ -297,7 +297,7 @@ const coverCountsOf = g.query(Sec).rule((r) => {
 	const row = g.v(Sec.relations.CoverCount, "cover")
 	return r
 		.match(Sec.relations.CoverCount, row)
-		.where(r.eq(row.refresh, r.param("refresh", RefreshDay)))
+		.where(g.Logic.eq(row.refresh, g.param("refresh", RefreshDay)))
 		.find(row)
 })
 
@@ -305,7 +305,7 @@ const weightedCountsOf = g.query(Sec).rule((r) => {
 	const row = g.v(Sec.relations.WeightedCount, "weighted")
 	return r
 		.match(Sec.relations.WeightedCount, row)
-		.where(r.eq(row.refresh, r.param("refresh", RefreshDay)))
+		.where(g.Logic.eq(row.refresh, g.param("refresh", RefreshDay)))
 		.find(row)
 })
 
@@ -313,7 +313,7 @@ const annualIntensitiesOf = g.query(Sec).rule((r) => {
 	const row = g.v(Sec.relations.AnnualIntensity, "intensity")
 	return r
 		.match(Sec.relations.AnnualIntensity, row)
-		.where(r.eq(row.refresh, r.param("refresh", RefreshDay)))
+		.where(g.Logic.eq(row.refresh, g.param("refresh", RefreshDay)))
 		.find(row)
 })
 
@@ -371,11 +371,11 @@ const claim = g.ChangeSet.empty(Keeper)
 			return r
 				.match(K.Claim, { on, cik, side, part, holder })
 				.where(
-					r.and([
-						r.eq(on, r.param("on", TradingDay)),
-						r.eq(cik, r.param("cik", Desk.relations.Claim.fields.cik)),
-						r.eq(side, r.param("side", Desk.relations.Claim.fields.side)),
-						r.eq(part, r.param("part", g.natural))
+					g.Logic.and([
+						g.Logic.eq(on, g.param("on", TradingDay)),
+						g.Logic.eq(cik, g.param("cik", Desk.relations.Claim.fields.cik)),
+						g.Logic.eq(side, g.param("side", Desk.relations.Claim.fields.side)),
+						g.Logic.eq(part, g.param("part", g.natural))
 					])
 				)
 				.find({ holder })
@@ -457,7 +457,7 @@ const memberships = g
 				purchases,
 				sales
 			})
-			.where(r.le(day, r.param("through", TradingDay)))
+			.where(g.Logic.le(day, g.param("through", TradingDay)))
 			.find({ decided: day, day: g.Time.epochDay(day) })
 	})
 	.attach(
@@ -478,7 +478,7 @@ const decidedOn = g.query(Desk).rule((r) => {
 	const row = g.v(Desk.relations.Decided, "decided")
 	return r
 		.match(Desk.relations.Decided, row)
-		.where(r.eq(row.day, r.param("day", TradingDay)))
+		.where(g.Logic.eq(row.day, g.param("day", TradingDay)))
 		.find(row)
 })
 
@@ -486,7 +486,7 @@ const stoodOn = g.query(Desk).rule((r) => {
 	const row = g.v(Desk.relations.Stood, "stood")
 	return r
 		.match(Desk.relations.Stood, row)
-		.where(r.eq(row.day, r.param("day", TradingDay)))
+		.where(g.Logic.eq(row.day, g.param("day", TradingDay)))
 		.find(row)
 })
 
@@ -494,7 +494,7 @@ const targetsOn = g.query(Desk).rule((r) => {
 	const row = g.v(Desk.relations.Target, "targets")
 	return r
 		.match(Desk.relations.Target, row)
-		.where(r.eq(row.day, r.param("day", TradingDay)))
+		.where(g.Logic.eq(row.day, g.param("day", TradingDay)))
 		.find(row)
 })
 
@@ -502,7 +502,7 @@ const heldOn = g.query(Desk).rule((r) => {
 	const row = g.v(Desk.relations.Held, "held")
 	return r
 		.match(Desk.relations.Held, row)
-		.where(r.eq(row.day, r.param("day", TradingDay)))
+		.where(g.Logic.eq(row.day, g.param("day", TradingDay)))
 		.find(row)
 })
 
@@ -510,7 +510,7 @@ const purchasesOn = g.query(Desk).rule((r) => {
 	const row = g.v(Desk.relations.Purchase, "purchases")
 	return r
 		.match(Desk.relations.Purchase, row)
-		.where(r.eq(row.day, r.param("day", TradingDay)))
+		.where(g.Logic.eq(row.day, g.param("day", TradingDay)))
 		.find(row)
 })
 
@@ -518,7 +518,7 @@ const salesOn = g.query(Desk).rule((r) => {
 	const row = g.v(Desk.relations.Sale, "sales")
 	return r
 		.match(Desk.relations.Sale, row)
-		.where(r.eq(row.day, r.param("day", TradingDay)))
+		.where(g.Logic.eq(row.day, g.param("day", TradingDay)))
 		.find(row)
 })
 
@@ -526,7 +526,7 @@ const partsOn = g.query(Desk).rule((r) => {
 	const row = g.v(Desk.relations.Part, "parts")
 	return r
 		.match(Desk.relations.Part, row)
-		.where(r.eq(row.day, r.param("day", TradingDay)))
+		.where(g.Logic.eq(row.day, g.param("day", TradingDay)))
 		.find(row)
 })
 
@@ -534,7 +534,7 @@ const pairedOn = g.query(Desk).rule((r) => {
 	const row = g.v(Desk.relations.Paired, "paired")
 	return r
 		.match(Desk.relations.Paired, row)
-		.where(r.eq(row.day, r.param("day", TradingDay)))
+		.where(g.Logic.eq(row.day, g.param("day", TradingDay)))
 		.find(row)
 })
 
@@ -542,7 +542,7 @@ const namesOn = g.query(Desk).rule((r) => {
 	const row = g.v(Desk.relations.Names, "names")
 	return r
 		.match(Desk.relations.Names, row)
-		.where(r.eq(row.day, r.param("day", TradingDay)))
+		.where(g.Logic.eq(row.day, g.param("day", TradingDay)))
 		.find(row)
 })
 
@@ -550,7 +550,7 @@ const claimsOn = g.query(Desk).rule((r) => {
 	const row = g.v(Desk.relations.Claim, "claims")
 	return r
 		.match(Desk.relations.Claim, row)
-		.where(r.eq(row.on, r.param("day", TradingDay)))
+		.where(g.Logic.eq(row.on, g.param("day", TradingDay)))
 		.find(row)
 })
 
@@ -558,7 +558,7 @@ const placedOn = g.query(Desk).rule((r) => {
 	const row = g.v(Desk.relations.Placed, "placed")
 	return r
 		.match(Desk.relations.Placed, row)
-		.where(r.eq(row.on, r.param("day", TradingDay)))
+		.where(g.Logic.eq(row.on, g.param("day", TradingDay)))
 		.find(row)
 })
 
@@ -566,7 +566,7 @@ const awaitingOn = g.query(Desk).rule((r) => {
 	const row = g.v(Desk.relations.Awaiting, "awaiting")
 	return r
 		.match(Desk.relations.Awaiting, row)
-		.where(r.eq(row.on, r.param("day", TradingDay)))
+		.where(g.Logic.eq(row.on, g.param("day", TradingDay)))
 		.find(row)
 })
 
@@ -574,7 +574,7 @@ const refusedOn = g.query(Desk).rule((r) => {
 	const row = g.v(Desk.relations.Refused, "refused")
 	return r
 		.match(Desk.relations.Refused, row)
-		.where(r.eq(row.on, r.param("day", TradingDay)))
+		.where(g.Logic.eq(row.on, g.param("day", TradingDay)))
 		.find(row)
 })
 
@@ -582,7 +582,7 @@ const mailedOn = g.query(Desk).rule((r) => {
 	const row = g.v(Desk.relations.Mailed, "mailed")
 	return r
 		.match(Desk.relations.Mailed, row)
-		.where(r.eq(row.on, r.param("day", TradingDay)))
+		.where(g.Logic.eq(row.on, g.param("day", TradingDay)))
 		.find(row)
 })
 
@@ -609,7 +609,7 @@ const unrecorded = g
 		const { order, on, cik, side, part } = g.v(Desk.relations.Placed, "placed")
 		return r
 			.match(Desk.relations.Placed, { order, on, cik, side, part })
-			.where(r.and([r.eq(side, "sell"), r.not(Desk.relations.Sold, { order })]))
+			.where(g.Logic.and([g.Logic.eq(side, "sell"), r.not(Desk.relations.Sold, { order })]))
 			.find({ order, on, day: g.Time.epochDay(on), cik, part })
 	})
 	.attach(
@@ -644,7 +644,7 @@ const runs = g
 		const { at, day } = g.v(Desk.relations.Run, "run")
 		return r
 			.match(Desk.relations.Run, { at, day })
-			.where(r.ge(day, r.param("since", g.date)))
+			.where(g.Logic.ge(day, g.param("since", g.date)))
 			.find({ at, day: g.Time.epochDay(day) })
 	})
 	.attach(
@@ -675,7 +675,7 @@ const totals = g.query(Desk).rule((r) => {
 			purchases,
 			sales
 		})
-		.where(r.ge(day, r.param("since", TradingDay)))
+		.where(g.Logic.ge(day, g.param("since", TradingDay)))
 		.find({ day: g.Time.epochDay(day), total, solve, verdict })
 })
 

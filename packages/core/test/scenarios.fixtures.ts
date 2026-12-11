@@ -206,7 +206,10 @@ const placeOf = (scenario: Scenario, issuer: Issuer): number =>
 /** The market a scenario decides in: its prices, cap weights, a one-factor covariance and its locks. */
 export const marketOf = (scenario: Scenario): Market => {
 	const members = Arr.flatMap(scenario.issuers, (issuer, at) =>
-		Option.toArray(Option.map(Arr.getUnsafe(scenario.caps, at), (cap) => [issuer, cap] as const))
+		Arr.getUnsafe(scenario.caps, at).pipe(
+			Option.map((cap) => [issuer, cap] as const),
+			Option.toArray
+		)
 	)
 	const total = Arr.reduce(members, 0, (sum, [, cap]) => sum + cap)
 	return {
@@ -238,11 +241,9 @@ export const marketOf = (scenario: Scenario): Market => {
 				(lot) => [Arr.getUnsafe(scenario.issuers, lot.at), addDays(TODAY, -lot.age)] as const
 			),
 			...Arr.flatMap(scenario.issuers, (issuer, at) =>
-				Option.toArray(
-					Option.map(
-						Arr.getUnsafe(scenario.unseen, at),
-						(ago) => [issuer, addDays(TODAY, -ago)] as const
-					)
+				Arr.getUnsafe(scenario.unseen, at).pipe(
+					Option.map((ago) => [issuer, addDays(TODAY, -ago)] as const),
+					Option.toArray
 				)
 			)
 		],

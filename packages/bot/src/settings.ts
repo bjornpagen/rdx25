@@ -73,15 +73,12 @@ const yearFact = (
 	year: number,
 	day: Day
 ): Result.Result<BigDecimal.BigDecimal, string> =>
-	Result.fromOption(
-		Option.map(
-			standing(
-				Arr.filter(rows, (row) => row.year === year),
-				day
-			),
-			(fact) => fact.dollars
-		),
-		() => `${name} of ${String(year)}`
+	standing(
+		Arr.filter(rows, (row) => row.year === year),
+		day
+	).pipe(
+		Option.map((fact) => fact.dollars),
+		Result.fromOption(() => `${name} of ${String(year)}`)
 	)
 
 /** The facts of a year by character that stand on a day, or the names of those the owner has not stated. */
@@ -124,9 +121,9 @@ export const settingsOf = (
 		lastYearTax: yearFact("last year's tax", stated.lastYearTax, year, day),
 		withheld: yearFact("withholding", stated.withheld, year, day),
 		dividends: yearFact("qualified dividends", stated.dividends, year, day),
-		roth: Result.fromOption(
-			Option.map(standing(stated.roth, day), (fact) => fact.dollars),
-			() => "Roth IRA balance"
+		roth: standing(stated.roth, day).pipe(
+			Option.map((fact) => fact.dollars),
+			Result.fromOption(() => "Roth IRA balance")
 		)
 	}
 	const carriedIn = characterFacts("carried-in loss", stated.carriedIn, year, day)

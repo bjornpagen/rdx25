@@ -37,9 +37,9 @@ const program = Effect.scoped(
 		const handler = yield* Effect.provide(ownerHttpHandler(HEARTBEAT_MS), layers)
 		const serverLayer = NodeHttpServer.layer(createServer, { host: "127.0.0.1", port })
 		const serverServices = yield* Layer.build(serverLayer)
-		yield* Effect.provide(
-			HttpServer.serveEffect()(HttpEffect.fromWebHandler(handler)),
-			serverServices
+		yield* HttpEffect.fromWebHandler(handler).pipe(
+			HttpServer.serveEffect(),
+			Effect.provide(serverServices)
 		)
 		yield* Console.log(`rdx25 Grizzle HTTP door listening on http://127.0.0.1:${String(port)}`)
 		return yield* Effect.never

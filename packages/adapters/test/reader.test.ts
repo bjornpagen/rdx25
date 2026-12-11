@@ -166,7 +166,10 @@ export const readerRefusesOneEditFromJson = property.exhaust(finite(oneEditGen),
 					["the parser's value", Option.map(whole, (value) => [{ path: [], value }])],
 					[
 						"the reader's value",
-						Option.map(Result.getSuccess(read), (selected) => plainSelected(selected))
+						read.pipe(
+							Result.getSuccess,
+							Option.map((selected) => plainSelected(selected))
+						)
 					]
 				],
 				exact

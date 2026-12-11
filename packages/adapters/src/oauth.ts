@@ -331,13 +331,13 @@ const refused = (server: McpServer) => (cause: unknown) => {
 		typeof cause === "object" && cause !== null && "errorCode" in cause
 			? Option.some(String(cause.errorCode))
 			: Option.none()
-	return Option.match(
-		Option.filter(code, (found) => Arr.some(REVOKED, (revoked) => revoked === found)),
-		{
+	return code.pipe(
+		Option.filter((found) => Arr.some(REVOKED, (revoked) => revoked === found)),
+		Option.match({
 			onNone: () => step(server, "refresh")(cause),
 			onSome: (found) =>
 				ConsentRevoked.make({ server: server.name, code: found, message: String(cause) })
-		}
+		})
 	)
 }
 

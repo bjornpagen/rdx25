@@ -17,14 +17,15 @@ import { calendarOf, numericOf, numericOfNumber } from "#wire.ts"
 
 /** The refresh's database layer over the ledger: its login, one session. */
 export const refreshLayer = (connection: LedgerConnection) =>
-	Layer.unwrap(
-		Effect.map(connectionOf(connection), (reached) =>
+	connectionOf(connection).pipe(
+		Effect.map((reached) =>
 			gRuntime.DbLayer.make({
 				...reached,
 				login: Refresh,
 				pool: { kind: "kept", max: POOL_SESSIONS }
 			})
-		)
+		),
+		Layer.unwrap
 	)
 
 /** The taxonomies the screen reads concepts from. */
@@ -80,23 +81,25 @@ export const refresh = Effect.fn("rdx25.ingest.refresh")(function* (refreshing: 
 					Refresh: [{ refresh: day }],
 					Fetched: Arr.map(refreshing.answered, ([cik]) => ({ refresh: day, cik: cikOf(cik) })),
 					CoverCount: Arr.flatMap(refreshing.answered, ([cik, , observed]) =>
-						Option.toArray(
-							Option.map(observed.cover, (c) => ({
+						observed.cover.pipe(
+							Option.map((c) => ({
 								refresh: day,
 								cik: cikOf(cik),
 								end: calendarOf(c.end),
 								shares: secValueOf(numericOfNumber(c.shares, FACTOR_SCALE))
-							}))
+							})),
+							Option.toArray
 						)
 					),
 					WeightedCount: Arr.flatMap(refreshing.answered, ([cik, , observed]) =>
-						Option.toArray(
-							Option.map(observed.weighted, (w) => ({
+						observed.weighted.pipe(
+							Option.map((w) => ({
 								refresh: day,
 								cik: cikOf(cik),
 								end: calendarOf(w.end),
 								shares: secValueOf(numericOfNumber(w.shares, FACTOR_SCALE))
-							}))
+							})),
+							Option.toArray
 						)
 					),
 					AnnualIntensity: Arr.flatMap(refreshing.answered, ([cik, , observed]) =>

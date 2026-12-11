@@ -21,7 +21,16 @@ import { type Cadence, type Digest, type IpoSuggestion, type Returns } from "@rd
 import { render } from "@rdx25/emails/templates"
 import { digestView } from "@rdx25/emails/views"
 import { eventOf } from "@rdx25/ledger/ledger"
-import { Array as Arr, BigDecimal, DateTime, Effect, Option, Order, Schema } from "effect"
+import {
+	Array as Arr,
+	BigDecimal,
+	DateTime,
+	Effect,
+	Number as Num,
+	Option,
+	Order,
+	Schema
+} from "effect"
 import { returnYearOf } from "#decision.ts"
 import { executionOf, fillDaysOf, fillsOf, ratio, weightsOf } from "#digest-figures.ts"
 import { midOf } from "#gates.ts"
@@ -83,11 +92,12 @@ const pricesOf = Effect.fn("rdx25.bot.digest.prices")(function* (
 		Arr.flatMap(quotes, (quote) => {
 			const book = quote.book
 			return book.kind === "quoted"
-				? Option.toArray(
-						Option.map(cikOfSymbol(world.ciks, quote.symbol), (cik) => {
+				? cikOfSymbol(world.ciks, quote.symbol).pipe(
+						Option.map((cik) => {
 							const issuer = issuerOfCik(cik)
 							return [issuer, midOf({ issuer, bid: book.bid, ask: book.ask, at: book.at })] as const
-						})
+						}),
+						Option.toArray
 					)
 				: []
 		})
@@ -109,11 +119,9 @@ const ipoOf = (
 	const ranked = Arr.sort(
 		Arr.flatMap(world.universe.candidates, (candidate) =>
 			members.has(issuerOfCik(candidate.cik))
-				? Option.toArray(
-						Option.map(
-							Option.fromUndefinedOr(prices.get(issuerOfCik(candidate.cik))),
-							(price) => BigDecimal.toNumberUnsafe(price) * candidate.shares
-						)
+				? Option.fromUndefinedOr(prices.get(issuerOfCik(candidate.cik))).pipe(
+						Option.map((price) => BigDecimal.toNumberUnsafe(price) * candidate.shares),
+						Option.toArray
 					)
 				: []
 		),
@@ -130,7 +138,7 @@ const ipoOf = (
 		if (!qualifies) {
 			return []
 		}
-		const weight = cap / (cap + Arr.reduce(kept, 0, (sum, other) => sum + other))
+		const weight = cap / (cap + Num.sumAll(kept))
 		return [
 			{
 				ticker: listing.ticker,

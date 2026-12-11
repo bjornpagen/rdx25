@@ -21,7 +21,7 @@ const dayOfMillis = (millis: number): Day => addDays(EPOCH, Math.floor(millis / 
 export const marketDayOf = (instant: DateTime.DateTime): Day =>
 	dayOfMillis(
 		DateTime.toEpochMillis(instant) +
-			DateTime.zonedOffset(DateTime.setZoneNamedUnsafe(instant, MARKET_ZONE))
+			instant.pipe(DateTime.setZoneNamedUnsafe(MARKET_ZONE), DateTime.zonedOffset)
 	)
 
 /** An instant a service writes, with its time of day and its offset: when an order was made or a quote taken. */
@@ -63,7 +63,7 @@ export const BarDay = Instant.pipe(
 	),
 	Schema.decodeTo(Schema.toType(IsoDay), {
 		decode: SchemaGetter.transform((begins: DateTime.Utc) =>
-			dayOfMillis(DateTime.toEpochMillis(begins))
+			begins.pipe(DateTime.toEpochMillis, dayOfMillis)
 		),
 		encode: SchemaGetter.transform((day: Day) => DateTime.makeUnsafe((day - EPOCH) * DAY_MILLIS))
 	})

@@ -1,4 +1,4 @@
-import { Array as Arr, BigDecimal, Option, Order } from "effect"
+import { Array as Arr, BigDecimal, Number as Num, Option, Order } from "effect"
 import { LOTS_PER_SALE, MINIMUM_ORDER } from "#execution.ts"
 import { at, cholesky, type Matrix } from "#linear.ts"
 import {
@@ -274,7 +274,9 @@ const solvedOf = (frame: Frame, primal: ReadonlyArray<number>): Solved => {
 			BigDecimal.fromNumberUnsafe(Math.max(Arr.getUnsafe(primal, k), 0))
 		),
 		sold: Array.from({ length: frame.lots.length }, (_, j) =>
-			BigDecimal.fromNumberUnsafe(Math.min(Math.max(Arr.getUnsafe(primal, n + j), 0), 1))
+			BigDecimal.fromNumberUnsafe(
+				Num.clamp(Arr.getUnsafe(primal, n + j), { minimum: 0, maximum: 1 })
+			)
 		)
 	}
 }
@@ -335,7 +337,7 @@ const fillOf = (
 		const seen = Arr.getUnsafe(frame.lots, j)
 		if (BigDecimal.isLessThan(left, seen.value)) {
 			const shares = BigDecimal.round(
-				BigDecimal.multiply(BigDecimal.divideUnsafe(left, seen.value), seen.holding.shares),
+				left.pipe(BigDecimal.divideUnsafe(seen.value), BigDecimal.multiply(seen.holding.shares)),
 				{ scale: SHARE_SCALE, mode: "half-even" }
 			)
 			return {
@@ -385,7 +387,13 @@ const ordersOf = (market: Market, frame: Frame, locks: Locks, solved: Solved): O
 		)
 		const filled = fillOf(frame, ranked, dollars)
 		const harvest = Arr.some(
-			[...filled.whole, ...Option.toArray(Option.map(filled.part, ([j]) => j))],
+			[
+				...filled.whole,
+				...filled.part.pipe(
+					Option.map(([j]) => j),
+					Option.toArray
+				)
+			],
 			(j) => BigDecimal.isNegative(seen(j).gain)
 		)
 		const fill = harvest ? harvested(frame, ranked, filled) : filled
@@ -395,12 +403,9 @@ const ordersOf = (market: Market, frame: Frame, locks: Locks, solved: Solved): O
 		]
 		const lots = Arr.flatten(
 			Arr.takeWhile(Arr.chunksOf(named, LOTS_PER_SALE), (part) =>
-				BigDecimal.isGreaterThanOrEqualTo(
-					BigDecimal.multiply(
-						BigDecimal.sumAll(Arr.map(part, ([, shares]) => shares)),
-						market.price(group.issuer)
-					),
-					MINIMUM_ORDER
+				BigDecimal.sumAll(Arr.map(part, ([, shares]) => shares)).pipe(
+					BigDecimal.multiply(market.price(group.issuer)),
+					BigDecimal.isGreaterThanOrEqualTo(MINIMUM_ORDER)
 				)
 			)
 		)
@@ -430,7 +435,7 @@ const ordersOf = (market: Market, frame: Frame, locks: Locks, solved: Solved): O
  * number the solver sees is one of these, so an account in any currency unit is the same problem to the last bit.
  */
 const shareOfAccount = (dollars: BigDecimal.BigDecimal, account: BigDecimal.BigDecimal): number =>
-	BigDecimal.toNumberUnsafe(BigDecimal.divideUnsafe(dollars, account))
+	dollars.pipe(BigDecimal.divideUnsafe(account), BigDecimal.toNumberUnsafe)
 
 /**
  * The day's decision (§4): the locks of §4.1, the QP of §4.3 with each lot's gain priced by the year's tax (§4.2),
@@ -560,7 +565,7 @@ export const purchasable = (
 		const dollars = affordable
 			? purchase.dollars
 			: BigDecimal.floor(
-					BigDecimal.divideUnsafe(BigDecimal.multiply(purchase.dollars, settled), wanted),
+					purchase.dollars.pipe(BigDecimal.multiply(settled), BigDecimal.divideUnsafe(wanted)),
 					CENT_SCALE
 				)
 		return BigDecimal.isLessThan(dollars, MINIMUM_ORDER) || blocked(book, purchase.issuer, today)

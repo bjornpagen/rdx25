@@ -44,9 +44,9 @@ export const doorDeliversArrayBuffers = property.explore(framesGen, {
 	kills: [
 		{
 			file: "packages/ledger/src/gate.ts",
-			original: '\t\t\tsocket.binaryType = "arraybuffer"',
-			replacement: '\t\t\tsocket.binaryType = "blob"',
-			why: "Every frame of the server's stream reaches grizzle as a Blob, which it reads as a text message and closes on, so no Worker reads or writes the ledger."
+			original: "\t\t\theaders: { authorization: bearer }",
+			replacement: "\t\t\theaders: {}",
+			why: "The gate secret header is dropped from the WebSocket upgrade request, so the gate refuses the connection."
 		}
 	]
 })

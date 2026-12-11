@@ -12,7 +12,7 @@ const SLIPPAGE_DAYS = 20
 export const ratio = (
 	numerator: BigDecimal.BigDecimal,
 	denominator: BigDecimal.BigDecimal
-): number => BigDecimal.toNumberUnsafe(BigDecimal.divideUnsafe(numerator, denominator))
+): number => numerator.pipe(BigDecimal.divideUnsafe(denominator), BigDecimal.toNumberUnsafe)
 
 /** One fill of the bot's own the log holds: its day, its issuer, and what it filled against its decided mid. */
 type DayFill = Readonly<{ day: Day; issuer: Issuer; filled: Filled }>
@@ -47,40 +47,36 @@ export const fillsOf = (
 	return Arr.flatMap(history, (event): ReadonlyArray<DayFill> => {
 		switch (event.kind) {
 			case "Bought":
-				return Option.toArray(
-					Option.map(
-						Option.flatMap(Option.fromUndefinedOr(byDay.get(event.day)), (day) =>
-							Arr.findFirst(day.purchases, (purchase) => purchase.cik === event.cik)
-						),
-						(purchase): DayFill => ({
-							day: event.day,
-							issuer: issuerOfCik(event.cik),
-							filled: {
-								side: "buy",
-								mid: purchase.mid,
-								fill: event.price,
-								dollars: event.notional
-							}
-						})
-					)
+				return Option.fromUndefinedOr(byDay.get(event.day)).pipe(
+					Option.flatMap((day) =>
+						Arr.findFirst(day.purchases, (purchase) => purchase.cik === event.cik)
+					),
+					Option.map((purchase): DayFill => ({
+						day: event.day,
+						issuer: issuerOfCik(event.cik),
+						filled: {
+							side: "buy",
+							mid: purchase.mid,
+							fill: event.price,
+							dollars: event.notional
+						}
+					})),
+					Option.toArray
 				)
 			case "Sold":
-				return Option.toArray(
-					Option.map(
-						Option.flatMap(Option.fromUndefinedOr(byDay.get(event.day)), (day) =>
-							Arr.findFirst(day.sales, (sale) => sale.cik === event.cik)
-						),
-						(sale): DayFill => ({
-							day: event.day,
-							issuer: issuerOfCik(event.cik),
-							filled: {
-								side: "sell",
-								mid: sale.mid,
-								fill: event.price,
-								dollars: event.notional
-							}
-						})
-					)
+				return Option.fromUndefinedOr(byDay.get(event.day)).pipe(
+					Option.flatMap((day) => Arr.findFirst(day.sales, (sale) => sale.cik === event.cik)),
+					Option.map((sale): DayFill => ({
+						day: event.day,
+						issuer: issuerOfCik(event.cik),
+						filled: {
+							side: "sell",
+							mid: sale.mid,
+							fill: event.price,
+							dollars: event.notional
+						}
+					})),
+					Option.toArray
 				)
 			case "Adopted":
 			case "Split":
@@ -131,18 +127,16 @@ export const weightsOf = (
 	return Arr.flatMap(
 		Arr.dedupe([...Arr.map(targets, ([issuer]) => issuer), ...holdings(book)]),
 		(issuer) =>
-			Option.toArray(
-				Option.map(
-					Option.all({
-						ticker: Option.fromUndefinedOr(tickers.get(issuer)),
-						price: Option.fromUndefinedOr(prices.get(issuer))
-					}),
-					({ ticker, price }): Weight => ({
-						ticker,
-						target: weights.get(issuer) ?? 0,
-						held: ratio(BigDecimal.multiply(quantity(book, issuer), price), total)
-					})
-				)
+			Option.all({
+				ticker: Option.fromUndefinedOr(tickers.get(issuer)),
+				price: Option.fromUndefinedOr(prices.get(issuer))
+			}).pipe(
+				Option.map(({ ticker, price }): Weight => ({
+					ticker,
+					target: weights.get(issuer) ?? 0,
+					held: ratio(BigDecimal.multiply(quantity(book, issuer), price), total)
+				})),
+				Option.toArray
 			)
 	)
 }

@@ -352,16 +352,15 @@ const memoryLedger = () => {
 			return Arr.flatMap(Arr.fromIterable(answers.values()), (entry): ReadonlyArray<Unrecorded> => {
 				const answer = entry.answer
 				return answer.kind === "placed" && entry.key.side === "sell" && !sold.has(answer.order)
-					? Option.toArray(
-							Option.map(
-								Option.flatMap(Option.fromUndefinedOr(decided.get(entry.on)), (day) =>
-									Option.flatMap(
-										Arr.findFirst(day.sales, (sale) => sale.cik === entry.key.cik),
-										(sale) => Arr.get(sale.parts, entry.key.part)
-									)
-								),
-								(names) => ({ order: answer.order, on: entry.on, key: entry.key, names })
-							)
+					? Option.fromUndefinedOr(decided.get(entry.on)).pipe(
+							Option.flatMap((day) =>
+								Option.flatMap(
+									Arr.findFirst(day.sales, (sale) => sale.cik === entry.key.cik),
+									(sale) => Arr.get(sale.parts, entry.key.part)
+								)
+							),
+							Option.map((names) => ({ order: answer.order, on: entry.on, key: entry.key, names })),
+							Option.toArray
 						)
 					: []
 			})
@@ -427,19 +426,18 @@ const washedOf = (
 const universeOn = (market: Market, today: PriceDay, before: PriceDay, settings: Settings) =>
 	universeOf(
 		Arr.flatMap(Arr.fromIterable(today.quotes), ([issuer, quote]) =>
-			Option.toArray(
-				Option.map(
-					Option.filter(quote.cap, () => before.quotes.has(issuer)),
-					(cap): Candidate => {
-						const listing = listingIn(market, issuer)
-						return {
-							cik: listing.cik,
-							ticker: listing.ticker,
-							shares: cap / BigDecimal.toNumberUnsafe(quote.close),
-							filings: listing.filings
-						}
+			quote.cap.pipe(
+				Option.filter(() => before.quotes.has(issuer)),
+				Option.map((cap): Candidate => {
+					const listing = listingIn(market, issuer)
+					return {
+						cik: listing.cik,
+						ticker: listing.ticker,
+						shares: cap / BigDecimal.toNumberUnsafe(quote.close),
+						filings: listing.filings
 					}
-				)
+				}),
+				Option.toArray
 			)
 		),
 		settings.hand,

@@ -86,9 +86,9 @@ export const fillsMeasuredAgainstTheirMid = property.explore(fillsGen, {
 		{
 			file: "packages/bot/src/digest-figures.ts",
 			original:
-				'\t\t\t\t\t\t\t\tside: "sell",\n\t\t\t\t\t\t\t\tmid: sale.mid,\n\t\t\t\t\t\t\t\tfill: event.price,\n\t\t\t\t\t\t\t\tdollars: event.notional',
+				'\t\t\t\t\t\t\tside: "sell",\n\t\t\t\t\t\t\tmid: sale.mid,\n\t\t\t\t\t\t\tfill: event.price,\n\t\t\t\t\t\t\tdollars: event.notional',
 			replacement:
-				'\t\t\t\t\t\t\t\tside: "sell",\n\t\t\t\t\t\t\t\tmid: sale.mid,\n\t\t\t\t\t\t\t\tfill: event.price,\n\t\t\t\t\t\t\t\tdollars: event.price',
+				'\t\t\t\t\t\t\tside: "sell",\n\t\t\t\t\t\t\tmid: sale.mid,\n\t\t\t\t\t\t\tfill: event.price,\n\t\t\t\t\t\t\tdollars: event.price',
 			why: "A sale weighs its price per share instead of its notional dollars, so a large sale counts no more than a small one in the weighted slippage."
 		},
 		{
@@ -207,22 +207,19 @@ export const weightsAtTheirPrices = property.explore(heldWeightsGen, {
 				assert.deepEqual(
 					weightsOf(targets, book, prices, TICKERS, total),
 					Arr.flatMap(shown, (issuer) =>
-						Option.toArray(
-							Option.map(Option.fromUndefinedOr(prices.get(issuer)), (price) => ({
+						Option.fromUndefinedOr(prices.get(issuer)).pipe(
+							Option.map((price) => ({
 								ticker: Option.getOrThrow(Option.fromUndefinedOr(TICKERS.get(issuer))),
 								target: targeted.get(issuer) ?? 0,
-								held: BigDecimal.toNumberUnsafe(
-									BigDecimal.divideUnsafe(
-										BigDecimal.multiply(
-											BigDecimal.sumAll(
-												Arr.flatMap(lots, (lot) => (lot.issuer === issuer ? [lot.shares] : []))
-											),
-											price
-										),
-										total
-									)
+								held: BigDecimal.sumAll(
+									Arr.flatMap(lots, (lot) => (lot.issuer === issuer ? [lot.shares] : []))
+								).pipe(
+									BigDecimal.multiply(price),
+									BigDecimal.divideUnsafe(total),
+									BigDecimal.toNumberUnsafe
 								)
-							}))
+							})),
+							Option.toArray
 						)
 					),
 					"each target and holding with a price weighs its shares at that price over the account's total"
@@ -236,9 +233,8 @@ export const weightsAtTheirPrices = property.explore(heldWeightsGen, {
 	kills: [
 		{
 			file: "packages/bot/src/digest-figures.ts",
-			original:
-				"\t\t\t\t\t\theld: ratio(BigDecimal.multiply(quantity(book, issuer), price), total)",
-			replacement: "\t\t\t\t\t\theld: ratio(quantity(book, issuer), total)",
+			original: "\t\t\t\t\theld: ratio(BigDecimal.multiply(quantity(book, issuer), price), total)",
+			replacement: "\t\t\t\t\theld: ratio(quantity(book, issuer), total)",
 			why: "A holding's weight reads its share count over the account's dollars, so the digest shows the index wildly off target."
 		},
 		{

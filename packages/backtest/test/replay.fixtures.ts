@@ -116,9 +116,10 @@ const priceFaults = (
 				...(onGrid(price)
 					? []
 					: [`${issuer} ${side}s at ${BigDecimal.format(price)}, off the grid`]),
-				...(BigDecimal.isLessThanOrEqualTo(
-					BigDecimal.abs(BigDecimal.subtract(price, moved)),
-					HALF_MILLIONTH
+				...(price.pipe(
+					BigDecimal.subtract(moved),
+					BigDecimal.abs,
+					BigDecimal.isLessThanOrEqualTo(HALF_MILLIONTH)
 				)
 					? []
 					: [`${issuer} ${side}s at ${BigDecimal.format(price)} for ${BigDecimal.format(moved)}`])
@@ -141,10 +142,13 @@ export const faultsOf = (
 					onSome: (day) => priceFaults(day, bought.issuer, "buy", fill.price)
 				}),
 				...(onGrid(shares) ? [] : [`${bought.issuer} buys ${BigDecimal.format(shares)} shares`]),
-				...(BigDecimal.isLessThanOrEqualTo(BigDecimal.multiply(shares, fill.price), fill.dollars) &&
+				...(shares.pipe(
+					BigDecimal.multiply(fill.price),
+					BigDecimal.isLessThanOrEqualTo(fill.dollars)
+				) &&
 				BigDecimal.isLessThan(
 					fill.dollars,
-					BigDecimal.multiply(BigDecimal.sum(shares, MILLIONTH), fill.price)
+					shares.pipe(BigDecimal.sum(MILLIONTH), BigDecimal.multiply(fill.price))
 				)
 					? []
 					: [

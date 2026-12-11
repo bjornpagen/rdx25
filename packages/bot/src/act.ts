@@ -235,8 +235,9 @@ export const recordAnswers = Effect.fn("rdx25.bot.act.answers")(function* (
 	const written = yield* store.answer(
 		day,
 		Arr.flatMap(submissions, (submission) =>
-			Option.toArray(
-				Option.map(answerOf(submission.placement), (found) => [submission.part.key, found] as const)
+			answerOf(submission.placement).pipe(
+				Option.map((found) => [submission.part.key, found] as const),
+				Option.toArray
 			)
 		)
 	)
@@ -280,16 +281,16 @@ export const place = Effect.fn("rdx25.bot.act.place")(function* (
 			}
 			const held = yield* store.claim(run, day, part.key)
 			const known = Arr.findFirst(record.answers, ([key]) => samePart(key, part.key))
-			const placement = Option.match(
-				Option.filter(known, () => !held),
-				{
+			const placement = known.pipe(
+				Option.filter(() => !held),
+				Option.match({
 					onSome: ([, answer]) => Effect.succeed<Placement>({ kind: "already", answer }),
 					onNone: () =>
-						Effect.map(
-							Effect.result(held ? broker.submit(market) : broker.resend(market)),
-							placementOf
+						(held ? broker.submit(market) : broker.resend(market)).pipe(
+							Effect.result,
+							Effect.map(placementOf)
 						)
-				}
+				})
 			)
 			return yield* Effect.map(placement, (found): Submission => ({
 				part,
@@ -320,10 +321,13 @@ const resolve = (broker: Broker, submissions: ReadonlyArray<Submission>) =>
 		submissions,
 		(submission) =>
 			submission.placement.kind === "unknown"
-				? Effect.map(Effect.result(broker.resend(submission.market)), (sent): Submission => ({
-						...submission,
-						placement: placementOf(sent)
-					}))
+				? broker.resend(submission.market).pipe(
+						Effect.result,
+						Effect.map((sent): Submission => ({
+							...submission,
+							placement: placementOf(sent)
+						}))
+					)
 				: Effect.succeed(submission),
 		{ concurrency: "unbounded" }
 	)

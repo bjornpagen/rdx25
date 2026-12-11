@@ -1,4 +1,4 @@
-import { Array as Arr, BigDecimal, Option, Order } from "effect"
+import { Array as Arr, BigDecimal, Number as Num, Option, Order } from "effect"
 
 /** Which way an order trades. */
 export const SIDES = ["buy", "sell"] as const
@@ -64,7 +64,7 @@ export const quality = (fills: ReadonlyArray<Filled>): Option.Option<Quality> =>
 		onNonEmpty: (some) => {
 			const slipped = Arr.map(some, (filled) => slippage(filled.side, filled.mid, filled.fill))
 			const weights = Arr.map(some, (filled) => BigDecimal.toNumberUnsafe(filled.dollars))
-			const dollars = Arr.reduce(weights, 0, (sum, weight) => sum + weight)
+			const dollars = Num.sumAll(weights)
 			const weighted = Arr.reduce(
 				Arr.zip(weights, slipped),
 				0,

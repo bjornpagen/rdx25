@@ -41,7 +41,6 @@
 		"@effect/tsgo": "catalog:",
 		"@types/node": "catalog:",
 		"fallow": "catalog:",
-		"lefthook": "catalog:",
 		"oxfmt": "catalog:",
 		"oxlint": "catalog:",
 		"tsrs": "catalog:",

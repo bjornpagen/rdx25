@@ -11,6 +11,7 @@
  * the latest by a day computed apart.
  */
 import { assert, assertVariant, nonEmpty } from "@bjornpagen/testing/assert"
+import { assertThat, setOf } from "@bjornpagen/testing/matcher"
 import { property } from "@bjornpagen/testing/property"
 import { issuerOfCik } from "@rdx25/core/model"
 import { persist, persistedFrom } from "@rdx25/core/rules"
@@ -267,22 +268,21 @@ export const decidedDaysReadBack = property.explore(daysGen, {
 			assert.deepEqual(through, [first.membership], "a read through a day sees no later one")
 			const since = sinceOf(drawn.since)
 			const series = yield* totals(since).pipe(Effect.provide(bot))
-			assert.deepEqual(
-				Arr.sort(
-					Arr.map(series, (total) => ({ ...total, total: BigDecimal.normalize(total.total) })),
-					Order.mapInput(Order.Number, (total: Readonly<{ day: number }>) => total.day)
-				),
-				Arr.flatMap(written, (decided) =>
-					decided.day >= since
-						? [
-								{
-									day: decided.day,
-									total: BigDecimal.normalize(decided.total),
-									solve: decided.solve,
-									verdict: decided.verdict
-								}
-							]
-						: []
+			assertThat(
+				Arr.map(series, (total) => ({ ...total, total: BigDecimal.normalize(total.total) })),
+				setOf(
+					Arr.flatMap(written, (decided) =>
+						decided.day >= since
+							? [
+									{
+										day: decided.day,
+										total: BigDecimal.normalize(decided.total),
+										solve: decided.solve,
+										verdict: decided.verdict
+									}
+								]
+							: []
+					)
 				),
 				"every decided day since a day reads back with its total, solve and verdict"
 			)
@@ -321,8 +321,8 @@ export const decidedDaysReadBack = property.explore(daysGen, {
 		},
 		{
 			file: "packages/ledger/src/ledger.ts",
-			original: "\t\t\t\t\t\t\t\t\t\tOption.fromUndefinedOr(decided.pairing.get(named.lot)),",
-			replacement: "\t\t\t\t\t\t\t\t\t\tOption.none(),",
+			original: "\t\t\t\t\t\t\t\tOption.fromUndefinedOr(decided.pairing.get(named.lot)).pipe(",
+			replacement: "\t\t\t\t\t\t\t\tOption.none().pipe(",
 			why: "A day's lots are stored unpaired, so its sales name no broker lot and go out under the broker's default."
 		}
 	]
@@ -627,18 +627,14 @@ export const runsReadBack = property.explore(runsGen, {
 			}
 			const since = runDayOf(drawn.since)
 			const read = yield* runs(since).pipe(Effect.provide(bot))
-			assert.deepEqual(
-				Arr.sort(
-					read,
-					Order.mapInput(Order.BigInt, (run: Readonly<{ at: bigint }>) => run.at)
-				),
-				Arr.sort(
+			assertThat(
+				read,
+				setOf(
 					Arr.flatMap(drawn.runs, ({ at: instant, run }) =>
 						runDayOf(run.dayOffset) >= since
 							? [{ at: BigInt(instant), day: runDayOf(run.dayOffset), outcome: run.outcome }]
 							: []
-					),
-					Order.mapInput(Order.BigInt, (run: Readonly<{ at: bigint }>) => run.at)
+					)
 				),
 				"every run since a day reads back with its day and what it came to"
 			)
@@ -691,20 +687,8 @@ export const editionsReadBack = property.explore(editionsGen, {
 			const headers = Arr.map(drawn.configurations, (configuration) => configuration.header)
 			const asOwner = yield* ownedEditions().pipe(Effect.provide(ledger.owner))
 			const asBot = yield* editions().pipe(Effect.provide(ledger.bot))
-			const byNumber = Order.mapInput(
-				Order.BigInt,
-				(header: Readonly<{ edition: bigint }>) => header.edition
-			)
-			assert.deepEqual(
-				Arr.sort(asOwner, byNumber),
-				headers,
-				"every edition's header reads back to the owner as made"
-			)
-			assert.deepEqual(
-				Arr.sort(asBot, byNumber),
-				headers,
-				"every edition's header reads back to the bot as made"
-			)
+			assertThat(asOwner, setOf(headers), "every edition's header reads back to the owner as made")
+			assertThat(asBot, setOf(headers), "every edition's header reads back to the bot as made")
 			for (const configuration of drawn.configurations) {
 				const owned = yield* ownedEdition(configuration.header).pipe(Effect.provide(ledger.owner))
 				const served = yield* edition(configuration.header).pipe(Effect.provide(ledger.bot))

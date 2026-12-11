@@ -14,11 +14,27 @@ import { solveThrough } from "#replay.ts"
  */
 const FEASIBILITY = BigDecimal.make(1n, 6)
 
+/**
+ * Provisional CPU budget for loading the Clarabel WASM solver once per worker.
+ *
+ * @limitKind provisional
+ * @owner @rdx25/backtest test fixtures (solver.fixtures.ts)
+ * @unit milliseconds of CPU
+ * @scope one worker's initial WASM module load
+ * @guards runaway solver startup time
+ * @measure tighten to 2x observed need open CPU from toolchain-test run
+ * @origin initial toolchain@main repin
+ * @recorded 2026-12-10
+ */
+const solverNeedBudget = 30_000
+
 /** The solver, loaded once a worker: a property that solves takes it as a need. */
 export const solverNeed: Need<Context.Service.Shape<typeof Solver>> = {
 	key: "rdx25-solver",
+	budget: solverNeedBudget,
+	runNeeds: [],
 	open: Layer.build(SolverLive).pipe(
-		Effect.map((context) => Effect.succeed(Context.get(context, Solver)))
+		Effect.map((context) => context.pipe(Context.get(Solver), Effect.succeed))
 	)
 }
 

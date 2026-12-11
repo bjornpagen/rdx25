@@ -154,7 +154,10 @@ const solve = Effect.fn("rdx25.bot.decision.solve")(function* (first: Step) {
 export const booksOf = (inputs: DecisionInputs): ReadonlyMap<Issuer, Quoted> =>
 	new Map(
 		Arr.flatMap(inputs.quotes, (quote) =>
-			Option.toArray(Option.map(quotedOf(quote), (quoted) => [quote.issuer, quoted] as const))
+			quotedOf(quote).pipe(
+				Option.map((quoted) => [quote.issuer, quoted] as const),
+				Option.toArray
+			)
 		)
 	)
 
@@ -188,11 +191,12 @@ export const membershipOn = (inputs: DecisionInputs) => {
 		)
 	)
 	const sized = Arr.flatMap(inputs.candidates, (candidate) =>
-		Option.toArray(
-			Option.map(Option.fromUndefinedOr(mids.get(issuerOfCik(candidate.cik))), (mid) => ({
+		Option.fromUndefinedOr(mids.get(issuerOfCik(candidate.cik))).pipe(
+			Option.map((mid) => ({
 				issuer: issuerOfCik(candidate.cik),
 				cap: BigDecimal.toNumberUnsafe(mid) * candidate.shares
-			}))
+			})),
+			Option.toArray
 		)
 	)
 	const raw = rawMembership(
@@ -289,9 +293,9 @@ export const decideDay = Effect.fn("rdx25.bot.decision")(function* (inputs: Deci
 				issuer: sale.issuer,
 				lots: sale.lots,
 				proceeds: BigDecimal.round(
-					BigDecimal.multiply(
-						BigDecimal.multiply(sharesOf(sale), midOrDie(sale.issuer)),
-						BigDecimal.fromNumberUnsafe(Math.exp(-decision.kappa))
+					sharesOf(sale).pipe(
+						BigDecimal.multiply(midOrDie(sale.issuer)),
+						BigDecimal.multiply(BigDecimal.fromNumberUnsafe(Math.exp(-decision.kappa)))
 					),
 					{ scale: DOLLAR_SCALE, mode: "half-even" }
 				)

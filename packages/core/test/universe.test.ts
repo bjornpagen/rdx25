@@ -142,7 +142,12 @@ export const sharesAreTheLatestCount = property.explore(countsGen, {
 					readingsOf(screenOf(drawn.hand), refreshOf(countRowsOf(drawn.cover, drawn.weighted))),
 					(reading) => Option.getOrNull(reading.shares)
 				),
-				[Option.getOrNull(Option.map(expected, (count) => count.shares))],
+				[
+					expected.pipe(
+						Option.map((count) => count.shares),
+						Option.getOrNull
+					)
+				],
 				"the most recent of the hand count, the cover lines' sum and the latest weighted average, in that order on a tie"
 			)
 		}),

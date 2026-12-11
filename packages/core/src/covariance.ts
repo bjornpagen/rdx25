@@ -1,4 +1,4 @@
-import { Array as Arr, Option } from "effect"
+import { Array as Arr, Number as Num, Option } from "effect"
 import { at, type Matrix } from "#linear.ts"
 
 /** Trading days in a year: daily covariance times this is annual. */
@@ -94,8 +94,7 @@ export const covariance = (closes: ReadonlyArray<ReadonlyArray<Option.Option<num
 	const filled = new Float64Array(returns.length * n)
 	for (const [row, today] of returns.entries()) {
 		const known = Arr.getSomes(today)
-		const mean =
-			known.length === 0 ? 0 : Arr.reduce(known, 0, (sum, value) => sum + value) / known.length
+		const mean = Num.divide(Num.sumAll(known), known.length).pipe(Option.getOrElse(() => 0))
 		for (const [column, value] of today.entries()) {
 			filled[row * n + column] = Option.getOrElse(value, () => mean)
 		}

@@ -15,10 +15,9 @@ const keptOf = Effect.fn("rdx25.grant.kept")(function* (server: Server, grant: G
 	const kept: Kept = {
 		issuer: grant.issuer,
 		client: grant.client.client_id,
-		secret: yield* Effect.transposeOption(
-			Option.map(Option.fromUndefinedOr(grant.client.client_secret), (secret) =>
-				seal(fieldOf(server, "secret"), secret)
-			)
+		secret: yield* Option.fromUndefinedOr(grant.client.client_secret).pipe(
+			Option.map((secret) => seal(fieldOf(server, "secret"), secret)),
+			Effect.transposeOption
 		),
 		refresh: yield* seal(fieldOf(server, "refresh"), grant.refresh),
 		scopes: grant.scope.kind === "named" ? Arr.fromIterable(grant.scope.scopes) : []
@@ -28,8 +27,9 @@ const keptOf = Effect.fn("rdx25.grant.kept")(function* (server: Server, grant: G
 
 /** A grant as the ledger holds it, opened: a grant naming no scope is one whose scope went unstated. */
 const grantOf = Effect.fn("rdx25.grant.opened")(function* (server: Server, kept: Kept) {
-	const secret = yield* Effect.transposeOption(
-		Option.map(kept.secret, (sealed) => open(fieldOf(server, "secret"), sealed))
+	const secret = yield* kept.secret.pipe(
+		Option.map((sealed) => open(fieldOf(server, "secret"), sealed)),
+		Effect.transposeOption
 	)
 	const grant: Grant = {
 		issuer: kept.issuer,
@@ -59,14 +59,15 @@ export const grantStoreLive = Layer.effect(
 				store.heldGrant.pipe(
 					Effect.mapError((failed) => GrantStoreFailed.make({ server, message: failed.message })),
 					Effect.flatMap((held) =>
-						Effect.transposeOption(
-							Option.map(held, (kept) =>
+						held.pipe(
+							Option.map((kept) =>
 								grantOf(server, kept).pipe(
 									Effect.mapError((failed) =>
 										GrantStoreFailed.make({ server, message: `${failed.field}: ${failed.message}` })
 									)
 								)
-							)
+							),
+							Effect.transposeOption
 						)
 					),
 					Effect.provideService(GrantKey, key)

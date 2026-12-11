@@ -91,8 +91,8 @@ export const postProcessingIsTheSpec = property.explore(answeredGen, {
 		},
 		{
 			file: "packages/core/src/decide.ts",
-			original: "\t\t\t\t\tMINIMUM_ORDER",
-			replacement: "\t\t\t\t\tBigDecimal.fromBigInt(0n)",
+			original: "\t\t\t\t\tBigDecimal.isGreaterThanOrEqualTo(MINIMUM_ORDER)",
+			replacement: "\t\t\t\t\tBigDecimal.isGreaterThanOrEqualTo(BigDecimal.fromBigInt(0n))",
 			why: "A sale of a few cents goes out, and the broker refuses it."
 		}
 	]

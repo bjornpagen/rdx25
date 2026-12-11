@@ -9,6 +9,7 @@
  * form, Robinhood's published tool schemas and the answers recorded from its server, and the MCP tool-result shape.
  */
 import { assert } from "@bjornpagen/testing/assert"
+import { finite } from "@bjornpagen/testing/gen"
 import { agree, exact } from "@bjornpagen/testing/oracle"
 import { property } from "@bjornpagen/testing/property"
 import { DOLLAR_SCALE, dayOf, ZERO } from "@rdx25/core/model"
@@ -333,7 +334,7 @@ export const listingsReadOverEveryPage = property.explore(pagesGen, {
 		},
 		{
 			file: "packages/adapters/src/robinhood.ts",
-			original: "\t\t\tOption.some(Option.filter(next, Str.isNonEmpty))",
+			original: "\t\t\tnext.pipe(Option.filter(Str.isNonEmpty), Option.some)",
 			replacement: "\t\t\tOption.some(next)",
 			why: "A last page that writes its cursor empty is read as naming another, so the listing asks past its end."
 		}
@@ -392,19 +393,22 @@ export const ordersReadAsStated = property.explore(filledGen, {
 				[
 					[
 						"the executions",
-						Option.map(Option.liftPredicate(shares, BigDecimal.isPositive), (filled) => ({
-							shares: filled,
-							average: BigDecimal.round(BigDecimal.divideUnsafe(spent, filled), {
-								scale: 6,
-								mode: "half-even"
-							}),
-							fees: drawn.fees,
-							executions: Arr.map(drawn.fills, (fill, at) => ({
-								shares: fill.shares,
-								price: fill.price,
-								fees: at === 0 ? drawn.fees : ZERO
+						shares.pipe(
+							Option.liftPredicate(BigDecimal.isPositive),
+							Option.map((filled) => ({
+								shares: filled,
+								average: BigDecimal.round(BigDecimal.divideUnsafe(spent, filled), {
+									scale: 6,
+									mode: "half-even"
+								}),
+								fees: drawn.fees,
+								executions: Arr.map(drawn.fills, (fill, at) => ({
+									shares: fill.shares,
+									price: fill.price,
+									fees: at === 0 ? drawn.fees : ZERO
+								}))
 							}))
-						}))
+						)
 					],
 					["the order read", Option.flatMap(Option.fromUndefinedOr(order), (one) => one.filled)]
 				],
@@ -444,7 +448,8 @@ export const ordersReadAsStated = property.explore(filledGen, {
 	]
 })
 
-export const answersReadInEveryForm = property.explore(formGen, {
+export const answersReadInEveryForm = property.exhaust(finite(formGen), {
+	box: "all 3 MCP tool-result forms (structured content, JSON text content, and tool error)",
 	needs: {},
 	situations: ["structured", "text", "error"],
 	check: (_resources, c) => (form) =>

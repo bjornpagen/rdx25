@@ -117,9 +117,12 @@ export default toolchain({
 		}
 	},
 	exceptions: [
-		{ rule: "ts-only-extensions", files: ["packages/ledger/migrations/"] },
-		{ rule: "effect-free-packages", files: ["packages/cli/tsconfig.json"] }
+		{
+			rule: "effect-free-packages",
+			files: ["packages/cli/tsconfig.json", "packages/cli/tsconfig.build.json"]
+		}
 	],
 	effectFree: [],
-	packs: { properties: true }
+	packs: { properties: true },
+	bannedPackages: []
 })

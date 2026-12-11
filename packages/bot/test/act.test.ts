@@ -198,8 +198,8 @@ export const eachPartSentOnce = property.explore(claimedGen, {
 	kills: [
 		{
 			file: "packages/bot/src/act.ts",
-			original: "\t\t\t\t\t\tEffect.result(held ? broker.submit(market) : broker.resend(market)),",
-			replacement: "\t\t\t\t\t\tEffect.result(broker.submit(market)),",
+			original: "\t\t\t\t\t\t(held ? broker.submit(market) : broker.resend(market)).pipe(",
+			replacement: "\t\t\t\t\t\tbroker.submit(market).pipe(",
 			why: "A part an earlier run sent and never heard back on is reviewed afresh against an account the first place already changed."
 		},
 		{

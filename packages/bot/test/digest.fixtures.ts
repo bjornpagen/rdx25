@@ -241,5 +241,8 @@ export const heldWeightsGen: Gen<
 /** The drawn orders that filled, each with its fill. */
 export const filledOf = (orders: ReadonlyArray<DrawnOrder>) =>
 	Arr.flatMap(orders, (order) =>
-		Option.toArray(Option.map(order.fill, (fill) => ({ order, fill })))
+		order.fill.pipe(
+			Option.map((fill) => ({ order, fill })),
+			Option.toArray
+		)
 	)

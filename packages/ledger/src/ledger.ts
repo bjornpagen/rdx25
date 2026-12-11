@@ -123,14 +123,15 @@ export const connectionOf = (
 
 /** The bot's database layer over the ledger: its login's served workload, in a pool of the sessions the bot holds. */
 export const botLayer = (connection: LedgerConnection, sessions: number) =>
-	Layer.unwrap(
-		Effect.map(connectionOf(connection), (reached) =>
+	connectionOf(connection).pipe(
+		Effect.map((reached) =>
 			gRuntime.DbLayer.make({
 				...reached,
 				login: Bot,
 				pool: { kind: "kept", max: sessions }
 			})
-		)
+		),
+		Layer.unwrap
 	)
 
 /**
@@ -522,17 +523,15 @@ export const decide = Effect.fn("rdx25.ledger.decide")(function* (
 					Paired: Arr.flatMap(decided.sales, (sale) =>
 						Arr.flatMap(sale.parts, (names, part) =>
 							Arr.flatMap(names, (named) =>
-								Option.toArray(
-									Option.map(
-										Option.fromUndefinedOr(decided.pairing.get(named.lot)),
-										(brokerLot) => ({
-											day,
-											cik: cikOf(sale.cik),
-											part: BigInt(part),
-											lot: named.lot,
-											brokerLot
-										})
-									)
+								Option.fromUndefinedOr(decided.pairing.get(named.lot)).pipe(
+									Option.map((brokerLot) => ({
+										day,
+										cik: cikOf(sale.cik),
+										part: BigInt(part),
+										lot: named.lot,
+										brokerLot
+									})),
+									Option.toArray
 								)
 							)
 						)
@@ -1054,7 +1053,10 @@ export const grant = Effect.fn("rdx25.ledger.grant")(function* (server: Server, 
 					Grant: [{ server, issuer: kept.issuer, client: kept.client, refresh: kept.refresh }]
 				},
 				insert: {
-					ClientSecret: Arr.map(Option.toArray(kept.secret), (secret) => ({ server, secret })),
+					ClientSecret: kept.secret.pipe(
+						Option.toArray,
+						Arr.map((secret) => ({ server, secret }))
+					),
 					GrantedScope: Arr.map(kept.scopes, (scope) => ({ server, scope }))
 				}
 			}

@@ -88,9 +88,9 @@ export const splitLotsOf = (
 		issuer: issuerOfCik(SPLIT_CIK),
 		id: `lot-${String(at)}`,
 		shares: BigDecimal.floor(
-			BigDecimal.divideUnsafe(
-				BigDecimal.multiply(millionths(lot.shares), BigDecimal.fromBigInt(issued)),
-				BigDecimal.fromBigInt(surrendered)
+			millionths(lot.shares).pipe(
+				BigDecimal.multiply(BigDecimal.fromBigInt(issued)),
+				BigDecimal.divideUnsafe(BigDecimal.fromBigInt(surrendered))
 			),
 			6
 		),

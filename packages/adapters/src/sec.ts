@@ -192,24 +192,20 @@ export const secLive = (settings: SecSettings) =>
 			const client = HttpClient.filterStatusOk(http)
 			const permits = yield* Semaphore.make(SEC_RATE_LIMIT)
 			const facts = (cik: Cik, concepts: ReadonlyArray<Concept>) =>
-				Stream.unwrap(
-					Effect.map(
-						permits.withPermits(1)(
-							Effect.all(
-								[
-									client.execute(
-										HttpClientRequest.get(
-											`https://data.sec.gov/api/xbrl/companyfacts/CIK${cik}.json`
-										).pipe(HttpClientRequest.setHeader("User-Agent", settings.userAgent))
-									),
-									Effect.sleep(SEC_RATE_WINDOW)
-								],
-								{ concurrency: "unbounded" }
-							)
+				Effect.all(
+					[
+						client.execute(
+							HttpClientRequest.get(
+								`https://data.sec.gov/api/xbrl/companyfacts/CIK${cik}.json`
+							).pipe(HttpClientRequest.setHeader("User-Agent", settings.userAgent))
 						),
-						([response]) => response.stream
-					)
+						Effect.sleep(SEC_RATE_WINDOW)
+					],
+					{ concurrency: "unbounded" }
 				).pipe(
+					permits.withPermits(1),
+					Effect.map(([response]) => response.stream),
+					Stream.unwrap,
 					Stream.decodeText,
 					select(selectorOf(concepts)),
 					Stream.mapEffect((selected) => Schema.decodeUnknownEffect(Row)(selected)),

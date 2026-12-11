@@ -3,9 +3,11 @@
 	"agentGuidance": false,
 	"concurrency": "100%",
 	"globalDependencies": ["**/*.tgz", "tsconfig.json", "oxlint.config.ts"],
-	"globalEnv": ["NODE_ENV"],
+	"globalEnv": ["NODE_ENV", "TOOLCHAIN_SUBMODULES"],
 	"globalPassThroughEnv": [
 		"NODE_OPTIONS",
+		"NODE_COMPILE_CACHE",
+		"pnpm_config_verify_deps_before_run",
 		"COREPACK_HOME",
 		"TMPDIR",
 		"HTTP_PROXY",

@@ -1,6 +1,6 @@
+import type * as gRuntime from "@bjornpagen/grizzle/runtime"
 import { array, bytes, type Gen } from "@bjornpagen/testing/gen"
 import { Option } from "effect"
-import type { WorkerSocket } from "#gate.ts"
 
 /** The binary frames the gate sends a run, in order: one to eight, each of up to 64 bytes, an empty one included. */
 export const framesGen: Gen<ReadonlyArray<Uint8Array>> = array(bytes({ min: 0, max: 64 }), {
@@ -20,7 +20,7 @@ export const runtimeOf = (frames: ReadonlyArray<Uint8Array>) => {
 			listener(event)
 		}
 	}
-	const socket: WorkerSocket = {
+	const socket: gRuntime.FetchUpgradedWebSocket = {
 		binaryType: "blob",
 		accept: () => {
 			const delivered = socket.binaryType
@@ -48,7 +48,14 @@ export const runtimeOf = (frames: ReadonlyArray<Uint8Array>) => {
 			webSocket: socket
 		}
 	)
-	return () => Promise.resolve(answer)
+	const stub: typeof globalThis.fetch = (_input, init) => {
+		const auth = new Headers(init?.headers).get("authorization")
+		if (auth === null || auth === "") {
+			return Promise.resolve(new Response(null, { status: 404 }))
+		}
+		return Promise.resolve(answer)
+	}
+	return stub
 }
 
 /** A message's data as the bytes of an ArrayBuffer, or none for anything else (a Blob, a text). */

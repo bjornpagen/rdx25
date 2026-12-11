@@ -2,18 +2,16 @@ import { localCluster } from "@bjornpagen/testing/pg"
 
 /**
  * What rdx25's local clusters share, which the testing library makes, starts and checks (`@bjornpagen/testing/pg`):
- * the PostgreSQL 19 whose `pg_config` is on PATH, owned by rdx25_owner, its template carrying no extension, its owner
- * granted the two parameters grizzle's installation sets. Its state is the testing library's
- * (`$HOME/.local/var/toolchain-pg/<port>/`), never a checkout's. Every client of rdx25's signs in over verify-full TLS
- * with SCRAM, as grizzle requires: the migrations and the doctor as the owner, the bot as its login.
+ * the PostgreSQL 19 whose `pg_config` is on PATH, owned by `rdx25_owner`, preloading `pg_plan_advice` for grizzle
+ * sessions, and granting the two parameters grizzle's installation sets. Every client of rdx25's signs in over
+ * verify-full TLS with SCRAM, as grizzle requires.
  */
 const shared = {
-	bin: { kind: "pg_config" },
 	owner: "rdx25_owner",
 	template: "rdx25_template",
 	extensions: [],
-	ownerParameters: ["deadlock_timeout", "session_replication_role"],
-	peerLogins: []
+	preload: ["pg_plan_advice"],
+	ownerParameters: ["deadlock_timeout", "session_replication_role"]
 } as const
 
 /**
@@ -24,47 +22,50 @@ const shared = {
 const developmentUsers = ["the bot", "a migration", "a doctor", "an operator's psql"] as const
 
 /**
- * The development cluster, on localhost:5434, holding the development ledger: kept, so the testing library never
- * resets or destroys it, and sized by its known users' sessions, since no run leases it.
+ * The development cluster, starting at localhost:5434, holding the development ledger: kept, so the testing library
+ * never resets or destroys it, and sized by its known users' sessions.
  */
 export const developmentCluster = localCluster({
 	...shared,
-	port: 5434,
+	unit: "rdx25-dev",
+	network: { kind: "tls", from: 5434 },
 	durability: "kept",
-	sizing: { kind: "sessions", sessions: developmentUsers.length }
+	sizing: { kind: "sessions", sessions: developmentUsers.length, locks: { kind: "default" } }
 })
 
 /**
- * The connections one worker of the runner holds at once on the test cluster: its owner session, held for its life,
- * and its case's clone session beside it.
+ * Proportional memory per busy test backend, sizing test cluster connection capacity.
  *
  * @limitKind provisional
  * @owner the ledger's test cluster (src/clusters.ts)
- * @unit connections
- * @scope the client backends one runner worker of `toolchain-test run` in packages/ledger holds on the member at once
- * @guards the test cluster's max_connections, which a run of the ledger's properties would otherwise exhaust
- * @measure count the member's client backends in pg_stat_activity every 0.1 s through a full `pnpm test` of the
- *   ledger, and set this to the most one worker held
- * @value 2, as the testing library's own measured: an owner session and one clone's
+ * @unit bytes
+ * @scope one client backend of the rdx25 ledger test suite
+ * @guards the test cluster's max_connections relative to machine memory
+ * @measure sample /proc/<pid>/smaps_rollup Pss during `pnpm test`
+ * @origin grizzle's measured 102,005,760-byte DDL backend peak (pg.config.ts)
+ * @recorded 2026-12-10
  */
-const connectionsPerWorker = 2
+const busyBackendBytes = 102_005_760
 
-/** The sessions on the member outside any worker, one each: the run's collection, a doctor's and an operator's psql. */
-const outsideSessions = ["the run's collection", "the doctor", "an operator's psql"] as const
+/** First port claimed by rdx25 throwaway test families (above wagie-test's 21,000, below ephemeral 32,768). */
+const testFirstPort = 22_000
 
 /**
- * The test cluster, on localhost:5446, whose template the ledger's properties clone a database from for each case:
+ * The test cluster family whose template the ledger's properties clone a database from for each case:
  * throwaway, one member, sized for a full run's workers.
  */
 export const testCluster = localCluster({
 	...shared,
-	port: 5446,
+	unit: "rdx25-test",
+	network: { kind: "tls", from: testFirstPort },
 	durability: "throwaway",
 	sizing: {
-		kind: "leased",
+		kind: "workers",
 		family: { kind: "one" },
-		connections: { perWorker: connectionsPerWorker, outside: outsideSessions.length },
+		connections: { kind: "capacity", backendBytes: busyBackendBytes },
 		replication: { kind: "default" },
-		sharedBuffers: { kind: "default" }
+		sharedBuffers: { kind: "default" },
+		locks: { kind: "default" },
+		predicateLocks: { kind: "perBackend" }
 	}
 })
