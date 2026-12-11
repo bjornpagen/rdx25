@@ -1,6 +1,6 @@
 import { element, type Gen } from "@bjornpagen/testing/gen"
 import { type Issuer, sharesOf, ZERO } from "@rdx25/core/model"
-import { type Scenario, scaled, scenarioGen } from "@rdx25/core/test/scenarios"
+import { type Scenario, scaled, scenarioGen, soldUnseen } from "@rdx25/core/test/scenarios"
 import { Array as Arr, BigDecimal } from "effect"
 import type { Solved } from "#replay.ts"
 
@@ -16,6 +16,7 @@ export const reversed = (scenario: Scenario): Scenario => {
 		blackout: Arr.reverse(scenario.blackout),
 		flip: Arr.reverse(scenario.flip),
 		unseen: Arr.reverse(scenario.unseen),
+		unseenSales: Arr.reverse(scenario.unseenSales),
 		lots: Arr.map(scenario.lots, (lot) => ({ ...lot, at: last - lot.at }))
 	}
 }
@@ -68,9 +69,12 @@ export const extremeGen: Gen<Readonly<{ extreme: Extreme; scenario: Scenario }>>
 	return { extreme, scenario }
 }
 
-/** The issuers a scenario holds in a blackout. */
+/** The issuers a scenario holds in a blackout (own loss sale or taxable sale elsewhere). */
 export const blackedOutOf = (scenario: Scenario) =>
-	Arr.filter(scenario.issuers, (_, at) => Arr.getUnsafe(scenario.blackout, at))
+	Arr.filter(
+		scenario.issuers,
+		(issuer, at) => Arr.getUnsafe(scenario.blackout, at) || soldUnseen(scenario, issuer)
+	)
 
 /**
  * How far the decision's trades may move under a transformation that leaves the QP the same: the solver stops within

@@ -22,12 +22,14 @@ import {
 	caseGen,
 	LAST_SETTLE_APPROVALS,
 	lastSettleReadFailsCaseGen,
+	optionAcquisitionElsewhereCaseGen,
 	ordersUnreadAfterPlacingCaseGen,
 	rerunAfterPlacingCaseGen,
 	SETTLE_READ,
 	scenarioOf,
 	sellingStretchCaseGen,
 	settleReadFailsCaseGen,
+	taxableSaleElsewhereCaseGen,
 	worldNeed
 } from "#test/sim.fixtures.ts"
 
@@ -37,7 +39,9 @@ export const brokerNeverWronged = property.explore(
 		"the settle's last read failed after the owner approved": lastSettleReadFailsCaseGen,
 		"no settle read came back after placing": ordersUnreadAfterPlacingCaseGen,
 		"a crashed tick run again after it placed": rerunAfterPlacingCaseGen,
-		"a sale naming its lots": sellingStretchCaseGen
+		"a sale naming its lots": sellingStretchCaseGen,
+		"a taxable sale elsewhere blocks a buy": taxableSaleElsewhereCaseGen,
+		"an option acquisition elsewhere blocks a harvest": optionAcquisitionElsewhereCaseGen
 	}),
 	{
 		needs: { world: worldNeed },
@@ -53,7 +57,9 @@ export const brokerNeverWronged = property.explore(
 			"a day closed early",
 			"orders approved by the owner",
 			"approvals never answered",
-			"a sale naming its lots"
+			"a sale naming its lots",
+			"a taxable sale elsewhere blocks a buy",
+			"an option acquisition elsewhere blocks a harvest"
 		],
 		check:
 			(resources, c) =>
@@ -130,6 +136,12 @@ export const brokerNeverWronged = property.explore(
 					}
 					if (Arr.some(placed, (order) => order.side === "sell")) {
 						c.note("a sale naming its lots")
+					}
+					if (drawn.marginSale && placed.length > 0) {
+						c.note("a taxable sale elsewhere blocks a buy")
+					}
+					if (drawn.iraOption && Arr.some(placed, (order) => order.side === "sell")) {
+						c.note("an option acquisition elsewhere blocks a harvest")
 					}
 					for (const day of simulated.days) {
 						if (day.ticks.length > 1 && Arr.some(placed, (order) => order.day === day.day)) {
@@ -303,6 +315,19 @@ export const brokerNeverWronged = property.explore(
 				original: "\t\tlot: Option.getOrThrow(Option.fromUndefinedOr(pairing.get(relief.lot))),",
 				replacement: '\t\tlot: "lot-1",',
 				why: "A sale names a lot other than the one the ledger relieves, and the broker refuses it or sells the wrong lot."
+			},
+			{
+				file: "packages/bot/src/observe.ts",
+				original:
+					'\t\tread._tag === "Success" && !isRetirementAccount(other)\n\t\t\t? taxableSalesOf(read.success.orders, world.day)\n\t\t\t: []',
+				replacement: "\t\t[]",
+				why: "A purchase goes out within 30 days of a taxable loss sale in another account and washes that loss."
+			},
+			{
+				file: "packages/bot/src/world.ts",
+				original: "\t\tif (!acquiresUnderlying(option)) {",
+				replacement: "\t\tif (true) {",
+				why: "An opening call option in the IRA is ignored, and a loss sale in the Agentic account permanently washes into it."
 			}
 		]
 	}

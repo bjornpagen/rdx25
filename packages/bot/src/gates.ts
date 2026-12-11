@@ -125,7 +125,7 @@ export const sharesApart = (
  *   most half a cent; one cent (`10^-CENT_SCALE`) covers both while rejecting lots two cents apart
  * @from core's CENT_SCALE and SHARE_SCALE
  */
-const BASIS_BOUND = BigDecimal.make(1n, CENT_SCALE)
+export const BASIS_BOUND = BigDecimal.make(1n, CENT_SCALE)
 
 /** A ledger lot as the reconcile pairs it: its name, the day bought, its shares and its whole cost. */
 type Ours = Readonly<{
@@ -245,7 +245,7 @@ export const lotsReconciled = (
 export const symbolsKnown = (symbols: ReadonlyArray<string>): ReadonlyArray<GateFailure> =>
 	Arr.map(symbols, (symbol) => ({ gate: "unknown-symbol", symbol }))
 
-/** Every other account of the login was read: an account whose purchases could not be read may hide a wash (§6.3). */
+/** Every other account of the login was read: an account whose activity could not be read may hide a wash (§6.3). */
 export const othersRead = (unread: DecisionInputs["foreignUnread"]): ReadonlyArray<GateFailure> =>
 	Arr.map(unread, (account) => ({
 		gate: "account-unread",
@@ -253,7 +253,21 @@ export const othersRead = (unread: DecisionInputs["foreignUnread"]): ReadonlyArr
 		why: account.why
 	}))
 
-/** The DRIP preflight passes (§6.4): no buy fill the bot did not place, in any account, of an issuer it holds. */
+/** The Agentic account is on limited margin (§5): sale proceeds settle into buying power immediately without borrowing. */
+export const limitedMarginEnabled = (
+	account: DecisionInputs["account"]
+): ReadonlyArray<GateFailure> =>
+	account.type === "limited_margin"
+		? []
+		: [
+				{
+					gate: "account-not-limited-margin",
+					account: accountName(account.number),
+					type: account.type
+				}
+			]
+
+/** The DRIP preflight passes (§6.4): no DRIP buy, no unowned buy in the Agentic account, and no buy washing a recent loss. */
 export const dripClean = (foreign: DecisionInputs["foreignBuys"]): ReadonlyArray<GateFailure> =>
 	Arr.map(foreign, (buy) => ({ gate: "foreign-buy", issuer: buy.issuer, order: buy.order }))
 
@@ -298,8 +312,8 @@ export type Sold = Readonly<{ issuer: Issuer; dollars: BigDecimal.BigDecimal; re
  * What the day sells (§8), exactly: in total at most the sold share of the account, unless membership changed today,
  * and each trim at most the sale share. A harvest sells every lot of a name the account holds, whose size its index
  * weight already bounds, so a name weighing more than the sale share is never held from being harvested; it still
- * counts toward the total. Purchases are not counted: they spend only settled cash, which the decision and the broker
- * both bound.
+ * counts toward the total. Purchases are not counted: they spend only unleveraged buying power (starting cash plus
+ * realized sale proceeds on limited margin), which the decision and the broker both bound.
  */
 export const soldWithin = (
 	ops: Operations,

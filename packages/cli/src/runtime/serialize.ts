@@ -17,12 +17,10 @@ import {
 	JsonNull,
 	JsonNumber,
 	isJsonNumberText,
-	absent,
-	given,
 	isJsonObject,
 	jsonText as writeJson
 } from "#runtime/input.ts"
-import type { Chosen, SentType, Supplied } from "#runtime/input.ts"
+import type { Chosen, FormInput, SentType } from "#runtime/input.ts"
 import * as Multipart from "#runtime/multipart.ts"
 import type { MediaDeclaration } from "#runtime/negotiate.ts"
 import type { ReadIssue, Reader } from "#runtime/read.ts"
@@ -33,22 +31,24 @@ import { isJsonFamily, mediaEssence } from "#runtime/sequential.ts"
  * A value with a text form, or none. Integers outside the safe range arrive as digit strings and
  * are sent as given; a `JsonNumber` is a number sent as its digit text, never through a JS number.
  * `JsonNull` is a JSON `null`, RFC 6570 undefined: a `null` value sends nothing and a `null` member
- * or item is refused. A value the caller left out is `Supplied`'s `Absent`, never a scalar.
+ * or item is refused. A parameter the caller left out is its location's left-out descriptor, never a scalar.
  */
 export type Scalar = string | number | boolean | JsonNull | JsonNumber
 
-export type { Supplied } from "#runtime/input.ts"
-
-export { absent, given } from "#runtime/input.ts"
-
 /**
- * The value an `Input` record holds under `key`: given, or absent when the record leaves the key out, as a generated
- * builder's optional parameter may.
+ * An optional parameter's descriptor, as a generated builder reads its `Input` key: `sent`'s over the value the record
+ * holds under `key`, or `leftOut`, the parameter's left-out descriptor, where the record leaves the key out. A
+ * required parameter's key is always held, so its builder passes the value itself.
  */
-export const supplied = <I, K extends keyof I>(input: I, key: K): Supplied<NonNullable<I[K]>> => {
+export const stated = <I, K extends keyof I, P>(
+	input: I,
+	key: K,
+	sent: (value: NonNullable<I[K]>) => P,
+	leftOut: P
+): P => {
 	const value = input[key]
 
-	return Predicate.isNotNullish(value) ? given(value) : absent
+	return Predicate.isNotNullish(value) ? sent(value) : leftOut
 }
 
 /**
@@ -415,17 +415,13 @@ const compose = (
  */
 const styled =
 	(style: PathStyle) =>
-	(name: string, value: Supplied<Nested>, options: PathOptions): PathParameter => ({
+	(name: string, value: Nested, options: PathOptions): PathParameter => ({
 		expand: Effect.gen(function* styleExpansion() {
 			if (style === "matrix" && loneSurrogate.test(name)) {
 				return yield* refuse("a matrix parameter has a name with no UTF-8 form")
 			}
 
-			if (value._tag === "Absent") {
-				return yield* refuse(`parameter ${name} is required and has no value`)
-			}
-
-			const flatValue = yield* flatOf(name, value.value)
+			const flatValue = yield* flatOf(name, value)
 			const text = yield* toText(name, flatValue, true)
 
 			if (text === undefined) {
@@ -786,10 +782,10 @@ const deepObjectTakes = (text: Text, scalars: boolean) =>
 	text.kind === "object" || (scalars && text.kind === "primitive")
 
 /**
- * A parameter that sends no value, a styled or a content-based one: an optional one sends nothing and a required one
- * is refused.
+ * A query parameter whose value is RFC 6570 undefined (`null`, an empty list or object): an optional one sends nothing
+ * and a required one is refused.
  */
-const absentValue = (
+const undefinedValue = (
 	name: string,
 	options: { readonly required: boolean }
 ): Effect.Effect<Expansion, UsageError> =>
@@ -797,24 +793,21 @@ const absentValue = (
 		? refuse(`parameter ${name} is required and has no value`)
 		: Effect.succeed(unsent)
 
+/** A query or query content parameter's name check: one with no UTF-8 form is refused. */
+const queryName = (name: string): Effect.Effect<void, UsageError> =>
+	loneSurrogate.test(name) ? refuse(`parameter ${name} has a name with no UTF-8 form`) : Effect.void
+
 const queryStyled =
 	(style: QueryStyle) =>
-	(name: string, supply: Supplied<Nested>, options: QueryOptions): QueryParameter => ({
+	(name: string, value: Nested, options: QueryOptions): QueryParameter => ({
 		expand: Effect.gen(function* queryExpansion() {
-			if (loneSurrogate.test(name)) {
-				return yield* refuse(`parameter ${name} has a name with no UTF-8 form`)
-			}
+			yield* queryName(name)
 
-			if (supply._tag === "Absent") {
-				return yield* absentValue(name, options)
-			}
-
-			const { value } = supply
 			if (bracketed(style, value, options.brackets, options.scalars)) {
 				const pairs = yield* bracketPairs(name, value, queryCodec(options.allowReserved))
 
 				return pairs === undefined
-					? yield* absentValue(name, options)
+					? yield* undefinedValue(name, options)
 					: sentText(Arr.join(pairs, "&"))
 			}
 
@@ -825,7 +818,7 @@ const queryStyled =
 			const text = yield* toText(name, value, false)
 
 			if (text === undefined) {
-				return yield* absentValue(name, options)
+				return yield* undefinedValue(name, options)
 			}
 
 			if (style === "deepObject" && !deepObjectTakes(text, options.scalars)) {
@@ -845,11 +838,17 @@ const queryStyled =
 		style
 	})
 
-type QueryExpansion = (
-	name: string,
-	value: Supplied<Nested>,
-	options: QueryOptions
-) => QueryParameter
+type QueryExpansion = (name: string, value: Nested, options: QueryOptions) => QueryParameter
+
+/**
+ * An optional query or query content parameter the caller left out: its name checked as its constructor checks it,
+ * then nothing sent.
+ */
+export const queryLeftOut = (name: string, style: QueryStyle | "content"): QueryParameter => ({
+	expand: Effect.as(queryName(name), unsent),
+	name,
+	style
+})
 
 /**
  * Query `form`: RFC 6570 `{?name}` and `{?name*}`.
@@ -934,24 +933,30 @@ const headerAmbiguity = (text: Text, explode: boolean): readonly string[] => {
 	return [...Arr.filter(parts(text), Str.includes(",")), ...Arr.filter(keys, Str.includes("="))]
 }
 
+/** A header parameter's name check: one that is not an RFC 9110 token is refused. */
+const headerName = (name: string): Effect.Effect<void, UsageError> =>
+	headerToken.test(name)
+		? Effect.void
+		: refuse("a header parameter has a name that is not an RFC 9110 token")
+
+/**
+ * An optional header or header content parameter the caller left out, or a part header the operator did not set: its
+ * name checked as its constructor checks it, then no header line.
+ */
+export const headerLeftOut = (name: string, style: HeaderParameter["style"]): HeaderParameter => ({
+	expand: Effect.as(headerName(name), unsent),
+	name,
+	style
+})
+
 /**
  * Header `simple` (RFC 6570 `{name}`, `{name*}`) with no percent-encoding in any line.
  */
-export const header = (
-	name: string,
-	value: Supplied<Nested>,
-	options: HeaderOptions
-): HeaderParameter => ({
+export const header = (name: string, value: Nested, options: HeaderOptions): HeaderParameter => ({
 	expand: Effect.gen(function* headerExpansion() {
-		if (!headerToken.test(name)) {
-			return yield* refuse("a header parameter has a name that is not an RFC 9110 token")
-		}
+		yield* headerName(name)
 
-		if (value._tag === "Absent") {
-			return yield* absentValue(name, options)
-		}
-
-		const flatValue = yield* flatOf(name, value.value)
+		const flatValue = yield* flatOf(name, value)
 		const text = yield* toText(name, flatValue, options.required)
 
 		if (text === undefined) {
@@ -1027,21 +1032,18 @@ const composeCookie = (name: string, text: Text, explode: boolean): string => {
 	return cookieAssignment(name, flat(text, ","))
 }
 
+/** A cookie or cookie content parameter's name check: one that is not an RFC 6265 token is refused. */
+const cookieName = (name: string): Effect.Effect<void, UsageError> =>
+	headerToken.test(name)
+		? Effect.void
+		: refuse("a cookie parameter has a name that is not an RFC 6265 token")
+
 /**
- * A cookie parameter. 3.0 and 3.1 `form` and 3.2 `form` encode as RFC 6570 does (only 3.2 honors
- * `allowReserved`), and any array or object is refused, exploded or not (PRM-34, "always
- * incorrect"). 3.2 `cookie` sends the text as given and refuses a value outside `cookie-octet`. 3.2
- * refuses `explode: false`, and `cookie` exists only on 3.2.
+ * A styled cookie parameter's checks before its value: its name, then its style and `explode` against its line.
  */
-export const cookie = (
-	name: string,
-	value: Supplied<Nested>,
-	options: CookieOptions
-): CookieParameter => ({
-	expand: Effect.gen(function* cookieExpansion() {
-		if (!headerToken.test(name)) {
-			return yield* refuse("a cookie parameter has a name that is not an RFC 6265 token")
-		}
+const cookieStyle = (name: string, options: CookieOptions): Effect.Effect<void, UsageError> =>
+	Effect.gen(function* cookieStyleCheck() {
+		yield* cookieName(name)
 
 		if (options.style === "cookie" && options.line !== "3.2") {
 			return yield* refuse(`parameter ${name} uses style cookie, which only 3.2 has`)
@@ -1050,12 +1052,29 @@ export const cookie = (
 		if (options.line === "3.2" && !options.explode) {
 			return yield* refuse(`parameter ${name} sets explode false, which 3.2 forbids for a cookie`)
 		}
+	})
 
-		if (value._tag === "Absent") {
-			return yield* absentValue(name, options)
-		}
+/**
+ * An optional styled cookie parameter the caller left out: its name, style and `explode` checked as `cookie` checks
+ * them, then no pair.
+ */
+export const cookieLeftOut = (name: string, options: CookieOptions): CookieParameter => ({
+	expand: Effect.as(cookieStyle(name, options), unsent),
+	name,
+	style: options.style
+})
 
-		const flatValue = yield* flatOf(name, value.value)
+/**
+ * A cookie parameter. 3.0 and 3.1 `form` and 3.2 `form` encode as RFC 6570 does (only 3.2 honors
+ * `allowReserved`), and any array or object is refused, exploded or not (PRM-34, "always
+ * incorrect"). 3.2 `cookie` sends the text as given and refuses a value outside `cookie-octet`. 3.2
+ * refuses `explode: false`, and `cookie` exists only on 3.2.
+ */
+export const cookie = (name: string, value: Nested, options: CookieOptions): CookieParameter => ({
+	expand: Effect.gen(function* cookieExpansion() {
+		yield* cookieStyle(name, options)
+
+		const flatValue = yield* flatOf(name, value)
 		const text = yield* toText(name, flatValue, options.required)
 
 		if (text === undefined) {
@@ -1213,7 +1232,9 @@ export const body = (mediaType: string, value: Body): RequestBody => ({
 	mediaType
 })
 
-export type { Chosen, SentType } from "#runtime/input.ts"
+export type { Chosen, FormInput, SentType } from "#runtime/input.ts"
+
+export { base64, identity, itemRule, noItem } from "#runtime/multipart.ts"
 
 /**
  * The encoders of a body with several media alternatives, one per declared key: each takes the
@@ -1317,31 +1338,82 @@ export interface NestedForm {
 }
 
 /**
+ * The type of a part nested by position's files past its positions: none, so no file may follow them, or the one
+ * `Content-Type` every later file takes.
+ */
+export type NestedItem =
+	| { readonly _tag: "NoItem" }
+	| { readonly _tag: "Item"; readonly contentType: string }
+
+/** A part nested by position with no type past its positions. */
+export const noNestedItem: NestedItem = { _tag: "NoItem" }
+
+/** A part nested by position whose later files take `contentType`. */
+export const nestedItem = (contentType: string): NestedItem => ({ _tag: "Item", contentType })
+
+/**
  * The one nested level of a part by position (design 6.3, HT:B16, ENC-08, ENC-09): one
  * `multipart/mixed` nested part from the part's files, in order, file `i` under `positions[i]`
- * and every later file under `item`. With no `item` a file beyond the positions has no rule, which
+ * and every later file under `item`. With no item a file beyond the positions has no rule, which
  * `assertFormData` refuses before any request, naming the part's flag; the builder names no flag.
  */
 export interface PositionalForm {
-	readonly item?: string
+	readonly item: NestedItem
 	readonly kind: "mixed"
 	readonly positions: readonly string[]
 }
 
 /**
- * One declared part: its name, its `Content-Type` and, when the part is sent base64 encoded, its
- * transfer encoding (design 6.3 Multipart transfer encoding). The writer then encodes the part's
- * bytes and writes the one `Content-Transfer-Encoding` header. A string is the one type the
- * Encoding `contentType` lists, and the part's values are the fields under its name. A `NestedForm`
- * sends the part as one nested part from the `FormNested` values under its name, and a
- * `PositionalForm` as one nested part from the files under its name. A `ChosenPart` brings its own
- * type, values and headers, and `undefined` is a keyed part not sent; the fields hold neither name.
+ * One declared part by its name (design 6.3). `Declared`: the one type its Encoding `contentType` lists, the part's
+ * values the fields under its name. `Keyed`: a `ChosenPart` that brings its own type, values and headers, `undefined`
+ * a keyed part not sent; the fields do not hold its name. Each sends its values under its transfer encoding (design
+ * 6.3 Multipart transfer encoding): base64 makes the writer encode the part's bytes and write the one
+ * `Content-Transfer-Encoding` header. `Nested`: one nested part from the `FormNested` values under its name.
+ * `Positional`: one nested part from the files under its name.
  */
-export type FormPartEntry = readonly [
+export type FormPartEntry =
+	| {
+			readonly _tag: "Declared"
+			readonly contentEncoding: Multipart.ContentEncoding
+			readonly contentType: string
+			readonly name: string
+	  }
+	| {
+			readonly _tag: "Keyed"
+			readonly contentEncoding: Multipart.ContentEncoding
+			readonly name: string
+			readonly part: ChosenPart | undefined
+	  }
+	| { readonly _tag: "Nested"; readonly name: string; readonly nesting: NestedForm }
+	| { readonly _tag: "Positional"; readonly name: string; readonly nesting: PositionalForm }
+
+/** A declared part's entry: its values the fields under `name`, sent as `contentType` under `contentEncoding`. */
+export const declaredEntry = (
 	name: string,
-	contentType: string | ChosenPart | NestedForm | PositionalForm | undefined,
-	contentEncoding?: "base64"
-]
+	contentType: string,
+	contentEncoding: Multipart.ContentEncoding
+): FormPartEntry => ({ _tag: "Declared", contentEncoding, contentType, name })
+
+/** A keyed part's entry: the chosen part the form holds under its key, sent under `contentEncoding`. */
+export const keyedEntry = (
+	name: string,
+	part: ChosenPart | undefined,
+	contentEncoding: Multipart.ContentEncoding
+): FormPartEntry => ({ _tag: "Keyed", contentEncoding, name, part })
+
+/** A part nested by name's entry. */
+export const nestedEntry = (name: string, nesting: NestedForm): FormPartEntry => ({
+	_tag: "Nested",
+	name,
+	nesting
+})
+
+/** A part nested by position's entry. */
+export const positionalEntry = (name: string, nesting: PositionalForm): FormPartEntry => ({
+	_tag: "Positional",
+	name,
+	nesting
+})
 
 /**
  * A by-name nested part's values as its part's values: one `FormNested`, or none when no nested
@@ -1367,12 +1439,6 @@ const isFormJson = (value: FormValue): value is FormJson =>
 const isFormNested = (value: FormValue): value is FormNested =>
 	Predicate.isObject(value) && "nested" in value
 
-const isNestedForm = (sent: FormPartEntry[1]): sent is NestedForm =>
-	Predicate.isObject(sent) && "parts" in sent
-
-const isPositionalForm = (sent: FormPartEntry[1]): sent is PositionalForm =>
-	Predicate.isObject(sent) && "positions" in sent
-
 const formText = (value: Exclude<LeafValue, FormFile>) => {
 	if (isFormJson(value)) {
 		return jsonText("a multipart part", value.json)
@@ -1394,17 +1460,16 @@ const formText = (value: Exclude<LeafValue, FormFile>) => {
 }
 
 /**
- * What one part entry sends: a declared type with the fields' values under the part's name, a
+ * What one leaf entry sends: a declared type with the fields' values under the part's name, a
  * chosen part as given, or nothing for a chosen part not sent.
  */
 const sentPart = (
 	fields: FormFields,
-	name: string,
-	sent: Exclude<FormPartEntry[1], NestedForm | PositionalForm>
+	entry: Extract<FormPartEntry, { readonly _tag: "Declared" | "Keyed" }>
 ): ChosenPart | undefined =>
-	Predicate.isString(sent) ? { contentType: sent, values: fieldValues(fields, name) } : sent
-
-type HeaderLine = readonly [name: string, value: string]
+	entry._tag === "Declared"
+		? { contentType: entry.contentType, values: fieldValues(fields, entry.name) }
+		: entry.part
 
 /**
  * The header lines of a sent part: each header parameter's expansion, in order, left out when it
@@ -1412,7 +1477,7 @@ type HeaderLine = readonly [name: string, value: string]
  */
 const headerLines = (headers: readonly HeaderParameter[] | undefined) =>
 	Effect.gen(function* lines() {
-		const written: HeaderLine[] = []
+		const written: [name: string, value: string][] = []
 		for (const parameter of headers ?? []) {
 			const expansion = yield* parameter.expand
 			if (expansion._tag === "Sent") {
@@ -1424,25 +1489,21 @@ const headerLines = (headers: readonly HeaderParameter[] | undefined) =>
 	})
 
 /**
- * One value's part. A part entry's `contentEncoding` reaches the writer, which encodes the bytes,
- * and the part's header lines reach the writer's part head.
+ * One value's part under `name`: its encoding (the part entry's transfer encoding, which the writer applies to the
+ * bytes, its type and its header lines) and its value's bytes, a file's under its filename.
  */
-const formPart = (
-	[name, , contentEncoding]: FormPartEntry,
-	contentType: string,
-	headers: readonly HeaderLine[],
-	value: LeafValue
-) => {
-	const encoded = (part: Multipart.LeafPart): Multipart.LeafPart => {
-		const withHeaders = headers.length === 0 ? part : { ...part, headers }
-
-		return contentEncoding === undefined ? withHeaders : { ...withHeaders, contentEncoding }
-	}
-
-	return isFormFile(value)
-		? Effect.succeed(encoded({ body: value.stream, contentType, filename: value.filename, name }))
-		: Effect.map(formText(value), (text) => encoded({ body: utf8.encode(text), contentType, name }))
-}
+const formPart = (name: string, encoding: Multipart.PartEncoding, value: LeafValue) =>
+	isFormFile(value)
+		? Effect.succeed<Multipart.LeafPart>({
+				...encoding,
+				body: value.stream,
+				disposition: Multipart.fileNamed(name, value.filename)
+			})
+		: Effect.map(formText(value), (text): Multipart.LeafPart => ({
+				...encoding,
+				body: utf8.encode(text),
+				disposition: Multipart.named(name)
+			}))
 
 /**
  * A by-name nested part (design 6.3, HT:B16): each nested part's values in nested property order,
@@ -1456,19 +1517,27 @@ const nestedPart = (name: string, nesting: NestedForm, fields: FormFields) =>
 		}
 
 		const leaves: Multipart.LeafPart[] = []
-		for (const entry of nesting.parts) {
-			const [member, contentType] = entry
+		for (const [member, contentType] of nesting.parts) {
 			for (const value of fieldValues(fields, member)) {
 				if (isFormNested(value)) {
 					return yield* Effect.die(new Error("formData: a nested part nests again"))
 				}
 
-				const leaf = yield* formPart(entry, contentType, [], value)
+				const leaf = yield* formPart(
+					member,
+					{ contentEncoding: Multipart.identity, contentType, headers: [] },
+					value
+				)
 				leaves.push(leaf)
 			}
 		}
 
-		return { kind: nesting.kind, name, parts: leaves } satisfies Multipart.NestedPart
+		return {
+			disposition: Multipart.named(name),
+			headers: [],
+			kind: nesting.kind,
+			parts: leaves
+		} satisfies Multipart.NestedPart
 	})
 
 /**
@@ -1486,31 +1555,48 @@ const positionalParts = (fields: FormFields, name: string, nesting: PositionalFo
 
 		const leaves: Multipart.LeafPart[] = []
 		for (const [index, value] of values.entries()) {
-			const contentType = nesting.positions[index] ?? nesting.item
-			if (!isFormFile(value) || contentType === undefined) {
+			const contentType = Arr.get(nesting.positions, index).pipe(
+				Option.orElse(() =>
+					nesting.item._tag === "Item" ? Option.some(nesting.item.contentType) : Option.none()
+				)
+			)
+			if (!isFormFile(value) || Option.isNone(contentType)) {
 				return yield* Effect.die(
 					new Error("formData: a positional nested part holds a non-file or a file with no rule")
 				)
 			}
 
-			leaves.push({ body: value.stream, contentType })
+			leaves.push({
+				body: value.stream,
+				contentEncoding: Multipart.identity,
+				contentType: contentType.value,
+				disposition: Multipart.unnamed,
+				headers: []
+			})
 		}
 
-		return [{ kind: nesting.kind, name, parts: leaves } satisfies Multipart.NestedPart]
+		return [
+			{
+				disposition: Multipart.named(name),
+				headers: [],
+				kind: nesting.kind,
+				parts: leaves
+			} satisfies Multipart.NestedPart
+		]
 	})
 
 const formDataOf = (fields: FormFields, options: FormDataOptions) =>
 	Effect.gen(function* formDataEvaluation() {
-		const declared = new Set(Arr.map(options.parts, ([name]) => name))
+		const declared = new Set(Arr.map(options.parts, ({ name }) => name))
 		if (Arr.some(Rec.keys(fields), (name) => !declared.has(name))) {
 			return yield* Effect.die(new Error("formData: a field has no declared part"))
 		}
 
 		const sent: Multipart.Part[] = []
 		for (const entry of options.parts) {
-			const [name, rule] = entry
-			if (isPositionalForm(rule)) {
-				const positional = yield* positionalParts(fields, name, rule)
+			const { name } = entry
+			if (entry._tag === "Positional") {
+				const positional = yield* positionalParts(fields, name, entry.nesting)
 				for (const part of positional) {
 					sent.push(part)
 				}
@@ -1518,14 +1604,14 @@ const formDataOf = (fields: FormFields, options: FormDataOptions) =>
 				continue
 			}
 
-			if (isNestedForm(rule)) {
+			if (entry._tag === "Nested") {
 				const values = fieldValues(fields, name)
 				for (const value of values) {
 					if (!isFormNested(value)) {
 						return yield* Effect.die(new Error("formData: a nested part has a plain value"))
 					}
 
-					const nested = yield* nestedPart(name, rule, value.nested)
+					const nested = yield* nestedPart(name, entry.nesting, value.nested)
 					if (nested.parts.length > 0) {
 						sent.push(nested)
 					}
@@ -1534,11 +1620,11 @@ const formDataOf = (fields: FormFields, options: FormDataOptions) =>
 				continue
 			}
 
-			if (!Predicate.isString(rule) && Rec.has(fields, name)) {
+			if (entry._tag === "Keyed" && Rec.has(fields, name)) {
 				return yield* Effect.die(new Error("formData: a chosen part is also a field"))
 			}
 
-			const part = sentPart(fields, name, rule)
+			const part = sentPart(fields, entry)
 			if (part === undefined || part.values.length === 0) {
 				continue
 			}
@@ -1556,7 +1642,11 @@ const formDataOf = (fields: FormFields, options: FormDataOptions) =>
 					return yield* Effect.die(new Error("formData: a nested value under a plain part"))
 				}
 
-				const leaf = yield* formPart(entry, contentType.value, headers, value)
+				const leaf = yield* formPart(
+					name,
+					{ contentEncoding: entry.contentEncoding, contentType: contentType.value, headers },
+					value
+				)
 				sent.push(leaf)
 			}
 		}
@@ -1879,13 +1969,27 @@ export const formData = (fields: FormFields, options: FormDataOptions): RequestB
 export type MixedParts = readonly Multipart.LeafPart["body"][]
 
 /**
+ * The most parts a positional body's schema admits: no limit, or `maxItems` parts.
+ */
+export type PartLimit =
+	| { readonly _tag: "NoLimit" }
+	| { readonly _tag: "AtMost"; readonly parts: number }
+
+/** A positional body whose schema states no `maxItems`. */
+export const noPartLimit: PartLimit = { _tag: "NoLimit" }
+
+/** A positional body of at most `count` parts. */
+export const partsAtMost = (count: number): PartLimit => ({ _tag: "AtMost", parts: count })
+
+/**
  * The rules of a positional body (design 6.3, HT:B15): part `i` takes `prefixEncoding[i]` and every
- * later part `itemEncoding`. `maxParts` and `minParts` are the schema's bounds on the part count.
+ * later part the item rule. `maxParts` is the schema's limit on the part count, `minParts` its `minItems` (0 where
+ * it states none, which every count meets).
  */
 export interface MixedOptions {
-	readonly itemEncoding?: Multipart.PartEncoding
-	readonly maxParts?: number
-	readonly minParts?: number
+	readonly item: Multipart.ItemEncoding
+	readonly maxParts: PartLimit
+	readonly minParts: number
 	readonly prefixEncoding: readonly Multipart.PartEncoding[]
 	readonly required: boolean
 }
@@ -1914,18 +2018,22 @@ const mixedOf = (bodies: MixedParts, options: MixedOptions) =>
 		}
 
 		const ruled =
-			options.itemEncoding === undefined ? options.prefixEncoding.length : Number.POSITIVE_INFINITY
-		const most = Math.min(ruled, options.maxParts ?? Number.POSITIVE_INFINITY)
+			options.item._tag === "NoItem" ? options.prefixEncoding.length : Number.POSITIVE_INFINITY
+		const most = Math.min(
+			ruled,
+			options.maxParts._tag === "AtMost" ? options.maxParts.parts : Number.POSITIVE_INFINITY
+		)
 		if (bodies.length > most) {
 			return yield* partCountError(`at most ${partCount(most)}`)
 		}
 
-		const least = options.minParts ?? 0
-		if (bodies.length < least) {
-			return yield* partCountError(`at least ${partCount(least)}`)
+		if (bodies.length < options.minParts) {
+			return yield* partCountError(`at least ${partCount(options.minParts)}`)
 		}
 
-		return yield* Multipart.mixed(Multipart.positionalParts(bodies, options))
+		const written = yield* Multipart.positionalParts(bodies, options)
+
+		return yield* Multipart.mixed(written)
 	})
 
 /**
@@ -2255,54 +2363,41 @@ const guardedText = (value: JsonObject, mediaType: string, options: UrlEncodedBo
 		return text
 	})
 
-const urlEncodedOf = (mediaType: string, supply: Supplied<Json>, options: UrlEncodedBodyOptions) =>
+const urlEncodedOf = (mediaType: string, input: FormInput, options: UrlEncodedBodyOptions) =>
 	Effect.gen(function* urlEncodedEvaluation() {
 		if (mediaType === "" || unsafeHeaderText(mediaType)) {
 			return yield* refuse("the request media type is not a valid header value")
 		}
 
-		if (supply._tag === "Absent") {
+		if (input._tag === "NoInput") {
 			return options.required ? HttpBody.text("", mediaType) : HttpBody.empty
 		}
 
-		if (!isJsonObject(supply.value)) {
+		if (!isJsonObject(input.value)) {
 			return yield* refuse("a form-urlencoded body must be an object")
 		}
 
-		const text = yield* guardedText(supply.value, mediaType, options)
+		const text = yield* guardedText(input.value, mediaType, options)
 
 		return HttpBody.text(text, mediaType)
 	})
 
 /**
  * A form-urlencoded body for `mediaType`, encoded by `urlEncode` (design 4.5 body presence).
- * `value` is absent when the caller has no body input at all: then a required body is empty text
- * under `mediaType` and an optional one is no body. Given input is always sent under `mediaType`,
- * even when it yields no pair (`--body '{}'` sends empty text, as the JSON path sends `{}`). An
- * emitter (m2-em7) passes absent input as `absent`, never `{}`.
+ * `input` is `NoInput` when the caller gave no body source and no field: then a required body is
+ * empty text under `mediaType` and an optional one is no body. Merged input is always sent under
+ * `mediaType`, even when it yields no pair (`--body '{}'` sends empty text, as the JSON path sends
+ * `{}`). An emitter (m2-em7) passes no input as `NoInput`, never `{}`.
  */
 export const urlEncoded = (
 	mediaType: string,
-	value: Supplied<Json>,
+	input: FormInput,
 	options: UrlEncodedBodyOptions
 ): RequestBody => ({
 	_tag: "Declared",
-	expand: urlEncodedOf(mediaType, value, options),
+	expand: urlEncodedOf(mediaType, input, options),
 	mediaType
 })
-
-/**
- * A content-based parameter's options (design 6.1, `content` rows).
- */
-export interface ContentOptions {
-	readonly required: boolean
-}
-
-/**
- * A `querystring` parameter's content: `required`, and for form-urlencoded content the declared
- * properties as for a body (none declared means every key takes the default rules).
- */
-export interface QuerystringOptions extends ContentOptions, Partial<UrlEncodedOptions> {}
 
 const isFormMedia = (mediaType: string) =>
 	mediaEssence(mediaType) === "application/x-www-form-urlencoded"
@@ -2330,28 +2425,21 @@ const contentText = (name: string, mediaType: string, value: Json) =>
  * A `querystring` parameter (3.2): its value is the whole query string after `?`, so `request`
  * appends it as the only query part. `application/x-www-form-urlencoded` content goes through
  * `urlEncode` and is not encoded again; any other media type is serialized by its codec and then
- * percent-encoded once. `supply` is absent when the caller gave none: an optional parameter
- * then sends nothing and a required one is refused. Present input that yields no text adds no `?`.
+ * percent-encoded once. Input that yields no text adds no `?`.
  */
 export const querystring = (
 	name: string,
 	mediaType: string,
-	supply: Supplied<Json>,
-	options: QuerystringOptions
+	value: Json,
+	options: UrlEncodedOptions
 ): QueryParameter => ({
 	expand: Effect.gen(function* querystringExpansion() {
-		if (supply._tag === "Absent") {
-			return yield* absentValue(name, options)
-		}
-
-		const { value } = supply
-
 		if (isFormMedia(mediaType)) {
 			if (!isJsonObject(value)) {
 				return yield* refuse(`parameter ${name} must be an object under form-urlencoded content`)
 			}
 
-			const pairs = yield* urlEncode(value, { properties: options.properties ?? [] })
+			const pairs = yield* urlEncode(value, options)
 
 			return sentText(pairs)
 		}
@@ -2364,26 +2452,21 @@ export const querystring = (
 	style: "querystring"
 })
 
+/** An optional `querystring` parameter the caller left out: no query string. */
+export const querystringLeftOut = (name: string): QueryParameter => ({
+	expand: Effect.succeed(unsent),
+	name,
+	style: "querystring"
+})
+
 /**
  * Query `content` (PRM-23): `name=` and the codec's text, both percent-encoded outside unreserved.
- * `supply` is absent when the caller gave none, as for `querystring`.
  */
-export const queryContent = (
-	name: string,
-	mediaType: string,
-	supply: Supplied<Json>,
-	options: ContentOptions
-): QueryParameter => ({
+export const queryContent = (name: string, mediaType: string, value: Json): QueryParameter => ({
 	expand: Effect.gen(function* queryContentExpansion() {
-		if (loneSurrogate.test(name)) {
-			return yield* refuse(`parameter ${name} has a name with no UTF-8 form`)
-		}
+		yield* queryName(name)
 
-		if (supply._tag === "Absent") {
-			return yield* absentValue(name, options)
-		}
-
-		const text = yield* contentText(name, mediaType, supply.value)
+		const text = yield* contentText(name, mediaType, value)
 
 		return sentText(`${encodeUnreserved(name)}=${encodeUnreserved(text)}`)
 	}),
@@ -2393,24 +2476,13 @@ export const queryContent = (
 
 /**
  * Header `content` (PRM-24): the codec's text sent as is, one opaque value, so it has no delimiter
- * to check; text no header line can carry unchanged is refused. `supply` is as for `queryContent`.
+ * to check; text no header line can carry unchanged is refused.
  */
-export const headerContent = (
-	name: string,
-	mediaType: string,
-	supply: Supplied<Json>,
-	options: ContentOptions
-): HeaderParameter => ({
+export const headerContent = (name: string, mediaType: string, value: Json): HeaderParameter => ({
 	expand: Effect.gen(function* headerContentExpansion() {
-		if (!headerToken.test(name)) {
-			return yield* refuse("a header parameter has a name that is not an RFC 9110 token")
-		}
+		yield* headerName(name)
 
-		if (supply._tag === "Absent") {
-			return yield* absentValue(name, options)
-		}
-
-		const text = yield* contentText(name, mediaType, supply.value)
+		const text = yield* contentText(name, mediaType, value)
 
 		return unsafeHeaderText(text)
 			? yield* refuse(`header ${name} holds a value no header line can carry unchanged`)
@@ -2423,29 +2495,25 @@ export const headerContent = (
 /**
  * Cookie `content` (PRM-24): `name=` and the codec's text sent as is. Text outside RFC 6265
  * `cookie-octet` is refused, so JSON content, with its quotes and commas, is refused: quoting and
- * escaping are the caller's (OAS Appendix D). `supply` is as for `queryContent`.
+ * escaping are the caller's (OAS Appendix D).
  */
-export const cookieContent = (
-	name: string,
-	mediaType: string,
-	supply: Supplied<Json>,
-	options: ContentOptions
-): CookieParameter => ({
+export const cookieContent = (name: string, mediaType: string, value: Json): CookieParameter => ({
 	expand: Effect.gen(function* cookieContentExpansion() {
-		if (!headerToken.test(name)) {
-			return yield* refuse("a cookie parameter has a name that is not an RFC 6265 token")
-		}
+		yield* cookieName(name)
 
-		if (supply._tag === "Absent") {
-			return yield* absentValue(name, options)
-		}
-
-		const text = yield* contentText(name, mediaType, supply.value)
+		const text = yield* contentText(name, mediaType, value)
 
 		return cookieOctets.test(text)
 			? sentText(cookieAssignment(name, text))
 			: yield* refuse(`parameter ${name} holds a character outside RFC 6265 cookie-octet`)
 	}),
+	name,
+	style: "content"
+})
+
+/** An optional cookie content parameter the caller left out: its name checked as `cookieContent` checks it, no pair. */
+export const cookieContentLeftOut = (name: string): CookieParameter => ({
+	expand: Effect.as(cookieName(name), unsent),
 	name,
 	style: "content"
 })

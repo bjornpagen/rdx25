@@ -3,17 +3,21 @@ import { marketDayOf } from "@rdx25/adapters/time"
 import {
 	type Book,
 	type Cik,
+	type Day,
+	DOLLAR_SCALE,
 	EMPTY_BOOK,
+	type Issuer,
 	type LedgerEvent,
 	type LotId,
 	lotOfEvent,
 	type Relief,
 	type Sold,
+	sharesOf,
 	type Ticker,
 	ZERO
 } from "@rdx25/core/model"
 import type { TaxLaw } from "@rdx25/core/policy"
-import { applyEvent, sellLots } from "@rdx25/core/tax"
+import { applyEvent, sellLots, WASH_WINDOW } from "@rdx25/core/tax"
 import { eventOf, type Recorded } from "@rdx25/ledger/ledger"
 import { Array as Arr, BigDecimal, DateTime, Option, Order, Result, Schema } from "effect"
 import { cikOfSymbol } from "#world.ts"
@@ -185,4 +189,60 @@ export const realizedBySale = (
 		book = applyEvent(book, law, viewOf(event))
 	}
 	return realized
+}
+
+/**
+ * Sales of this account in the wash window whose ledger gain on any relieved lot was at most `basisBound`: because
+ * Robinhood books fractional-buy `tax_cost_basis` to the cent (up to `BASIS_BOUND` above exact execution notional), a
+ * razor-thin ledger gain on a lot can book as a loss on the broker's 1099-B and wash against a buy within 30 days.
+ */
+export const nearLossSales = (
+	law: TaxLaw,
+	recorded: ReadonlyArray<Recorded>,
+	viewOf: (recorded: Recorded) => LedgerEvent,
+	today: Day,
+	basisBound: BigDecimal.BigDecimal
+): ReadonlyArray<readonly [Issuer, Day]> => {
+	const flagged: Array<readonly [Issuer, Day]> = []
+	let book = EMPTY_BOOK
+	for (const event of recorded) {
+		const viewed = viewOf(event)
+		if (viewed.kind !== "sold") {
+			book = applyEvent(book, law, viewed)
+			continue
+		}
+		if (viewed.day > today || today - viewed.day > WASH_WINDOW) {
+			book = sellLots(book, law, viewed).book
+			continue
+		}
+		let shares = sharesOf(viewed)
+		let proceeds = viewed.proceeds
+		let nearLoss = false
+		for (const relief of viewed.lots) {
+			const rest = BigDecimal.subtract(shares, relief.shares)
+			const kept = BigDecimal.isZero(rest)
+				? ZERO
+				: BigDecimal.round(
+						proceeds.pipe(BigDecimal.multiply(rest), BigDecimal.divideUnsafe(shares)),
+						{ scale: DOLLAR_SCALE, mode: "half-even" }
+					)
+			const part = sellLots(book, law, {
+				kind: "sold",
+				day: viewed.day,
+				issuer: viewed.issuer,
+				lots: [relief],
+				proceeds: BigDecimal.subtract(proceeds, kept)
+			})
+			if (BigDecimal.isLessThanOrEqualTo(part.realized, basisBound)) {
+				nearLoss = true
+			}
+			book = part.book
+			shares = rest
+			proceeds = kept
+		}
+		if (nearLoss) {
+			flagged.push([viewed.issuer, viewed.day])
+		}
+	}
+	return flagged
 }

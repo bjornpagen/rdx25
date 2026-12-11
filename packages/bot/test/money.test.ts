@@ -9,13 +9,22 @@
 import { assert } from "@bjornpagen/testing/assert"
 import { property } from "@bjornpagen/testing/property"
 import { orderPhaseOf } from "@rdx25/adapters/robinhood"
-import { dayOf, EMPTY_BOOK, lotOfEvent, type LotId, sharesOf, ZERO } from "@rdx25/core/model"
+import {
+	addDays,
+	dayOf,
+	DOLLAR_SCALE,
+	EMPTY_BOOK,
+	lotOfEvent,
+	type LotId,
+	sharesOf,
+	ZERO
+} from "@rdx25/core/model"
 import { applyEvent } from "@rdx25/core/tax"
 import { eventOf } from "@rdx25/ledger/ledger"
 import { Array as Arr, BigDecimal, Effect, Option, Result } from "effect"
-import { lotsReconciled } from "#gates.ts"
+import { BASIS_BOUND, lotsReconciled } from "#gates.ts"
 import type { BrokerLot } from "#inputs.ts"
-import { type Known, realizedBySale, recordFills } from "#record.ts"
+import { type Known, nearLossSales, realizedBySale, recordFills } from "#record.ts"
 import { bookOf, brokerLotOf, CIKS, cents, exact, ISSUERS } from "#test/bot.fixtures.ts"
 import {
 	adoptedOf,
@@ -27,6 +36,7 @@ import {
 	lotsGen,
 	multiExecGen,
 	multiFilledOf,
+	nearLossGen,
 	NOTHING_KNOWN,
 	orderings,
 	ordersGen,
@@ -114,21 +124,39 @@ export const ordersFitTheAccount = property.explore(inputsGen, {
 					[],
 					"a lot's shares are to the millionth and a purchase's dollars to the cent, as the broker takes them"
 				)
+				const soldProceeds = BigDecimal.sumAll(
+					Arr.flatMap(orders, (order) =>
+						order.kind === "sell"
+							? [
+									BigDecimal.round(
+										sharesOf(order).pipe(
+											BigDecimal.multiply(order.mid),
+											BigDecimal.multiply(
+												BigDecimal.fromNumberUnsafe(Math.exp(-inputs.policy.decision.kappa))
+											)
+										),
+										{ scale: DOLLAR_SCALE, mode: "half-even" }
+									)
+								]
+							: []
+					)
+				)
 				const spendable =
-					inputs.settled.kind === "cash"
-						? inputs.settled.dollars.pipe(
+					inputs.buyingPower.kind === "available"
+						? inputs.buyingPower.dollars.pipe(
+								BigDecimal.sum(soldProceeds),
 								BigDecimal.subtract(inputs.reserved),
 								BigDecimal.max(ZERO)
 							)
 						: ZERO
 				assert.ok(
 					BigDecimal.isLessThanOrEqualTo(BigDecimal.sumAll(bought), spendable),
-					`purchases of ${BigDecimal.format(BigDecimal.sumAll(bought))} stay within the ${BigDecimal.format(spendable)} settled cash not reserved`
+					`purchases of ${BigDecimal.format(BigDecimal.sumAll(bought))} stay within ${BigDecimal.format(spendable)} available buying power plus sale proceeds less the IPO reserve`
 				)
 			}),
 	oracle: {
 		kind: "specification",
-		name: "§5: buy with settled cash less the IPO reserve, at the broker's precision"
+		name: "§5: buy with unleveraged buying power plus limited-margin sale proceeds less the IPO reserve, at the broker's precision"
 	},
 	kept: [],
 	kills: [
@@ -144,7 +172,7 @@ export const ordersFitTheAccount = property.explore(inputsGen, {
 
 export const deficitHoldsTheDay = property.explore(inputsGen, {
 	needs: { solver: solverNeed },
-	situations: ["a deficit", "settled cash"],
+	situations: ["a deficit", "available buying power"],
 	check:
 		(resources, c) =>
 		({ inputs }) =>
@@ -154,23 +182,23 @@ export const deficitHoldsTheDay = property.explore(inputsGen, {
 				if (decision.kind === "closed") {
 					return
 				}
-				c.note(inputs.settled.kind === "deficit" ? "a deficit" : "settled cash")
+				c.note(inputs.buyingPower.kind === "deficit" ? "a deficit" : "available buying power")
 				const owed = Arr.flatMap(
 					decision.verdict.kind === "held" ? decision.verdict.gates : [],
 					(failure) => (failure.gate === CASH_DEFICIT ? [exact(failure.owed)] : [])
 				)
 				assert.deepEqual(
 					owed,
-					inputs.settled.kind === "deficit" ? [exact(inputs.settled.owed)] : [],
-					"a day that owes settled cash is held on the deficit, naming what it owes exactly, and only such a day"
+					inputs.buyingPower.kind === "deficit" ? [exact(inputs.buyingPower.owed)] : [],
+					"a day that owes buying power is held on the deficit, naming what it owes exactly, and only such a day"
 				)
-				if (inputs.settled.kind === "deficit") {
-					assert.deepEqual(decision.orders, [], "a day that owes settled cash decides no order")
+				if (inputs.buyingPower.kind === "deficit") {
+					assert.deepEqual(decision.orders, [], "a day that owes buying power decides no order")
 				}
 			}),
 	oracle: {
 		kind: "specification",
-		name: "§5.1: a deficit is never spendable cash; the day holds on it, plainly, until it is settled"
+		name: "§5.1: a deficit is never spendable buying power; the day holds on it, plainly, until it is cleared"
 	},
 	kept: [],
 	kills: [
@@ -690,6 +718,72 @@ export const multiExecutionFillsKeepExactNotional = property.explore(multiExecGe
 			replacement:
 				'\t\t\tcik,\n\t\t\tprice: filled.average,\n\t\t\tnotional: BigDecimal.round(BigDecimal.multiply(filled.shares, filled.average), { scale: 6, mode: "half-even" }),',
 			why: "A multi-execution sale computes shares * rounded average_price instead of summing executions, drifting realized gain past a cent."
+		}
+	]
+})
+
+export const nearLossSalesFlagged = property.explore(nearLossGen, {
+	needs: {},
+	situations: [
+		"loss inside wash window",
+		"razor-thin gain inside basis bound",
+		"clear gain past basis bound",
+		"stale sale past wash window"
+	],
+	check: (_resources, c) => (drawn) =>
+		Effect.sync(() => {
+			const recent = drawn.ageDays <= 30
+			const withinBound = drawn.gainMillis <= 10
+			c.note(
+				!recent
+					? "stale sale past wash window"
+					: drawn.gainMillis < 0
+						? "loss inside wash window"
+						: withinBound
+							? "razor-thin gain inside basis bound"
+							: "clear gain past basis bound"
+			)
+			const today = Option.getOrThrow(dayOf("2026-06-01"))
+			const saleDay = addDays(today, -drawn.ageDays)
+			const buyDay = addDays(saleDay, -40)
+			const issuer = Arr.getUnsafe(ISSUERS, 0)
+			const cik = Arr.getUnsafe(CIKS, 0)
+			const lot = lotOfEvent("near-loss-lot")
+			const cost = BigDecimal.fromBigInt(100n)
+			const proceeds = BigDecimal.sum(cost, BigDecimal.make(BigInt(drawn.gainMillis), 3))
+			const recorded = [
+				...adoptedOf([
+					{ id: lot, issuer, bought: buyDay, shares: BigDecimal.fromBigInt(1n), cost }
+				]),
+				{
+					kind: "Sold" as const,
+					order: "near-loss-sale",
+					day: saleDay,
+					cik,
+					price: proceeds,
+					notional: proceeds,
+					fees: ZERO,
+					lots: [{ lot, shares: BigDecimal.fromBigInt(1n) }] as const
+				}
+			]
+			const flagged = nearLossSales(POLICY.tax, recorded, eventOf, today, BASIS_BOUND)
+			assert.deepEqual(
+				flagged,
+				recent && withinBound ? [[issuer, saleDay]] : [],
+				"a recent sale whose per-lot gain is within BASIS_BOUND of a loss is flagged so buys stay blocked for 30 days"
+			)
+		}),
+	oracle: {
+		kind: "specification",
+		name: "§6.1 and §6.3: a recent sale within BASIS_BOUND of zero gain can book as a broker 1099-B loss and blocks buys for 30 days"
+	},
+	kept: [],
+	kills: [
+		{
+			file: "packages/bot/src/record.ts",
+			original: "\t\t\tif (BigDecimal.isLessThanOrEqualTo(part.realized, basisBound)) {",
+			replacement: "\t\t\tif (BigDecimal.isNegative(part.realized)) {",
+			why: "A razor-thin sub-cent ledger gain that books as a broker cent-rounded loss is not flagged, and a buy within 30 days triggers a 1099-B wash."
 		}
 	]
 })

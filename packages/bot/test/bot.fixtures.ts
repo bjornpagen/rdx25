@@ -209,6 +209,8 @@ export const tenths = (count: number) => BigDecimal.make(BigInt(count), 1)
 export const TOTAL_SOLD: Gate = "total-sold"
 /** The gate one trim too large fails. */
 export const SINGLE_SALE: Gate = "single-sale"
+/** The gate an Agentic account without limited margin fails. */
+export const ACCOUNT_NOT_LIMITED_MARGIN: Gate = "account-not-limited-margin"
 
 /**
  * A trading day decided as the ledger holds it, with these purchases and sales, their lots sold as the broker lots

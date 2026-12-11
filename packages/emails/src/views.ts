@@ -86,6 +86,8 @@ export const gateLine = (failure: GateFailure): string => {
 			return `ledger reconciles: ${failure.issuer}: the ledger's ${counted(failure.ledger, "lot", "lots")} differ from the broker's ${counted(failure.broker, "lot", "lots")}`
 		case "account-unread":
 			return `other accounts read: ${failure.account}: ${failure.why}`
+		case "account-not-limited-margin":
+			return `limited margin: ${failure.account} is ${failure.type}, not limited_margin`
 		case "foreign-buy":
 			return `DRIP preflight: ${failure.issuer}: order ${failure.order} bought shares the bot did not order`
 		case "membership-churn":
@@ -93,7 +95,7 @@ export const gateLine = (failure: GateFailure): string => {
 		case "weights-invalid":
 			return `weights valid: ${counted(failure.count, "weight", "weights")} summing to ${estimate(failure.sum)}, ${String(failure.invalid)} not positive and finite`
 		case "cash-deficit":
-			return `settled cash: the account owes ${dollars(failure.owed)}; nothing is bought or sold until it is settled`
+			return `buying power: the account owes ${dollars(failure.owed)}; nothing is bought or sold until it is cleared`
 		case "solver-status":
 			return `solver status: ${failure.status}`
 		case "total-sold":

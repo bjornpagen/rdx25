@@ -887,12 +887,12 @@ export const ComponentsSchemasEditorStateOutcomePropertiesDataContentSchema = Re
 	false
 )
 
-export type ComponentsSchemasShared4hdcaeryh7zozhakacn7ifllhevqmwma5rhght43ojspj6hrtnqaPropertiesDataContentSchema =
+export type ComponentsSchemasSharedHfunqocxhfq4dhsmz4fs237ybf3sdywls2obaykjpzpxesisfy4aPropertiesDataContentSchema =
 	Read.TypeOf<
-		typeof ComponentsSchemasShared4hdcaeryh7zozhakacn7ifllhevqmwma5rhght43ojspj6hrtnqaPropertiesDataContentSchema
+		typeof ComponentsSchemasSharedHfunqocxhfq4dhsmz4fs237ybf3sdywls2obaykjpzpxesisfy4aPropertiesDataContentSchema
 	>
 
-export const ComponentsSchemasShared4hdcaeryh7zozhakacn7ifllhevqmwma5rhght43ojspj6hrtnqaPropertiesDataContentSchema =
+export const ComponentsSchemasSharedHfunqocxhfq4dhsmz4fs237ybf3sdywls2obaykjpzpxesisfy4aPropertiesDataContentSchema =
 	Read.object(
 		(object) => ({
 			error: Read.member(
@@ -900,7 +900,7 @@ export const ComponentsSchemasShared4hdcaeryh7zozhakacn7ifllhevqmwma5rhght43ojsp
 				"error",
 				Read.oneOf([
 					SharedWycryyddna4jnnk4yxvszpbksrtngz6a63qtbgegzmp5nxlr4xwq,
-					Shared3vbgp2ecgumgkxqom2eaqhhu4jk432kspknxie3fiptc33pfpcmq,
+					SharedNvhfceecsnygawyf3d7mgtzgfjxglqnwhvrwwnrar54itktotr4a,
 					SharedE2cuntds4jfuy77l4mmtehwqfy5jlqltohdf5bcugmspxzzs6xua,
 					Shared2zojiosd2klukdmc2773p4bqpt5sfrtc2md6wgbdvcy5op6tzgva,
 					Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq,
@@ -915,12 +915,28 @@ export const ComponentsSchemasShared4hdcaeryh7zozhakacn7ifllhevqmwma5rhght43ojsp
 		false
 	)
 
-export type ComponentsSchemasSharedE6iwgi7gafvlpgn7fhryddbr4k23shk54cwxdnhcrrkg4hfrs5fqPropertiesDataContentSchema =
+export type ComponentsSchemasSharedLcdnarzeqg2poog2z3jbj4xj4gzvbf2izagqqiq6pothdfzz2asaContentSchema =
 	Read.TypeOf<
-		typeof ComponentsSchemasSharedE6iwgi7gafvlpgn7fhryddbr4k23shk54cwxdnhcrrkg4hfrs5fqPropertiesDataContentSchema
+		typeof ComponentsSchemasSharedLcdnarzeqg2poog2z3jbj4xj4gzvbf2izagqqiq6pothdfzz2asaContentSchema
 	>
 
-export const ComponentsSchemasSharedE6iwgi7gafvlpgn7fhryddbr4k23shk54cwxdnhcrrkg4hfrs5fqPropertiesDataContentSchema =
+export const ComponentsSchemasSharedLcdnarzeqg2poog2z3jbj4xj4gzvbf2izagqqiq6pothdfzz2asaContentSchema =
+	Read.object(() => ({}), false)
+
+export type ComponentsSchemasSharedS6omudvelxrlwu7ri3zae6cyikrbd6c45wbo6z53idisv6icrbtaPropertiesDataContentSchema =
+	Read.TypeOf<
+		typeof ComponentsSchemasSharedS6omudvelxrlwu7ri3zae6cyikrbd6c45wbo6z53idisv6icrbtaPropertiesDataContentSchema
+	>
+
+export const ComponentsSchemasSharedS6omudvelxrlwu7ri3zae6cyikrbd6c45wbo6z53idisv6icrbtaPropertiesDataContentSchema =
+	Read.object((object) => ({ key: Read.member(object, "key", Read.anything) }), false)
+
+export type ComponentsSchemasSharedTgoyxzyxjhf3z6yq6n22tcfces7ohfl65fo75z5lpzim5i5fsunqPropertiesDataContentSchema =
+	Read.TypeOf<
+		typeof ComponentsSchemasSharedTgoyxzyxjhf3z6yq6n22tcfces7ohfl65fo75z5lpzim5i5fsunqPropertiesDataContentSchema
+	>
+
+export const ComponentsSchemasSharedTgoyxzyxjhf3z6yq6n22tcfces7ohfl65fo75z5lpzim5i5fsunqPropertiesDataContentSchema =
 	Read.object(
 		(object) => ({
 			error: Read.member(
@@ -928,7 +944,7 @@ export const ComponentsSchemasSharedE6iwgi7gafvlpgn7fhryddbr4k23shk54cwxdnhcrrkg
 				"error",
 				Read.oneOf([
 					SharedWycryyddna4jnnk4yxvszpbksrtngz6a63qtbgegzmp5nxlr4xwq,
-					Shared3vbgp2ecgumgkxqom2eaqhhu4jk432kspknxie3fiptc33pfpcmq,
+					SharedNvhfceecsnygawyf3d7mgtzgfjxglqnwhvrwwnrar54itktotr4a,
 					SharedE2cuntds4jfuy77l4mmtehwqfy5jlqltohdf5bcugmspxzzs6xua,
 					Shared2zojiosd2klukdmc2773p4bqpt5sfrtc2md6wgbdvcy5op6tzgva,
 					Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq,
@@ -951,6 +967,12 @@ export const ComponentsSchemasSharedE6iwgi7gafvlpgn7fhryddbr4k23shk54cwxdnhcrrkg
 								Read.oneOf([
 									Read.object(
 										(object) => ({ _tag: Read.member(object, "_tag", Read.literal("Deadlock")) }),
+										false
+									),
+									Read.object(
+										(object) => ({
+											_tag: Read.member(object, "_tag", Read.literal("LockTableFull"))
+										}),
 										false
 									),
 									Read.object(
@@ -999,22 +1021,6 @@ export const ComponentsSchemasSharedE6iwgi7gafvlpgn7fhryddbr4k23shk54cwxdnhcrrkg
 		}),
 		false
 	)
-
-export type ComponentsSchemasSharedLcdnarzeqg2poog2z3jbj4xj4gzvbf2izagqqiq6pothdfzz2asaContentSchema =
-	Read.TypeOf<
-		typeof ComponentsSchemasSharedLcdnarzeqg2poog2z3jbj4xj4gzvbf2izagqqiq6pothdfzz2asaContentSchema
-	>
-
-export const ComponentsSchemasSharedLcdnarzeqg2poog2z3jbj4xj4gzvbf2izagqqiq6pothdfzz2asaContentSchema =
-	Read.object(() => ({}), false)
-
-export type ComponentsSchemasSharedS6omudvelxrlwu7ri3zae6cyikrbd6c45wbo6z53idisv6icrbtaPropertiesDataContentSchema =
-	Read.TypeOf<
-		typeof ComponentsSchemasSharedS6omudvelxrlwu7ri3zae6cyikrbd6c45wbo6z53idisv6icrbtaPropertiesDataContentSchema
-	>
-
-export const ComponentsSchemasSharedS6omudvelxrlwu7ri3zae6cyikrbd6c45wbo6z53idisv6icrbtaPropertiesDataContentSchema =
-	Read.object((object) => ({ key: Read.member(object, "key", Read.anything) }), false)
 
 export type Paths1owner1editor1editPostParameters0Schema = Read.TypeOf<
 	typeof Paths1owner1editor1editPostParameters0Schema
@@ -1924,244 +1930,6 @@ export const Shared2zojiosd2klukdmc2773p4bqpt5sfrtc2md6wgbdvcy5op6tzgva = Read.o
 	(object) => ({
 		_tag: Read.member(object, "_tag", Read.literal("tokenRefused")),
 		message: Read.member(object, "message", Read.string),
-		retry: Read.member(object, "retry", Read.literal("never"))
-	}),
-	false
-)
-
-export type Shared3vbgp2ecgumgkxqom2eaqhhu4jk432kspknxie3fiptc33pfpcmq = Read.TypeOf<
-	typeof Shared3vbgp2ecgumgkxqom2eaqhhu4jk432kspknxie3fiptc33pfpcmq
->
-
-export const Shared3vbgp2ecgumgkxqom2eaqhhu4jk432kspknxie3fiptc33pfpcmq = Read.object(
-	(object) => ({
-		_tag: Read.member(object, "_tag", Read.literal("input")),
-		message: Read.member(object, "message", Read.string),
-		reason: Read.member(
-			object,
-			"reason",
-			Read.oneOf([
-				Read.object(
-					(object) => ({
-						_tag: Read.member(
-							object,
-							"_tag",
-							Read.enumeration(["wireAbsent", "bodyUnreadable", "bodyNoJson"])
-						)
-					}),
-					false
-				),
-				Read.object(
-					(object) => ({
-						_tag: Read.member(object, "_tag", Read.literal("unparsed")),
-						at: Read.member(object, "at", Read.array(Read.oneOf([Read.string, Read.integer]))),
-						kind: Read.member(
-							object,
-							"kind",
-							Read.enumeration([
-								"binary32",
-								"dimensions",
-								"handle",
-								"json",
-								"members",
-								"network",
-								"range",
-								"repeated",
-								"scale",
-								"rangeOrder",
-								"rangeWidth",
-								"spelling",
-								"text",
-								"vectorNorm"
-							])
-						)
-					}),
-					false
-				),
-				Read.object(
-					(object) => ({
-						_tag: Read.member(object, "_tag", Read.literal("encoding")),
-						fault: Read.member(
-							object,
-							"fault",
-							Read.enumeration([
-								"decimalNumber",
-								"decimalType",
-								"decimalSyntax",
-								"decimalRange",
-								"numericTypmod",
-								"numericScale",
-								"numericOverflow",
-								"numericInfinity",
-								"numericNaN",
-								"numericBound",
-								"moneyType",
-								"moneyRange",
-								"moneySpecial",
-								"integerType",
-								"integerRange",
-								"instantRange",
-								"floatType",
-								"float4Inexact",
-								"float4Overflow",
-								"float4Underflow",
-								"boolType",
-								"uuidSyntax",
-								"dateSyntax",
-								"inetSyntax",
-								"cidrSyntax",
-								"cidrHostBits",
-								"textType",
-								"textNul",
-								"textSurrogate",
-								"textNotNfc",
-								"byteaType",
-								"byteaLength",
-								"byteaCollision",
-								"byteaChanged",
-								"byteaLiteral",
-								"sha256Value",
-								"sha256Syntax",
-								"codeHandle",
-								"codeSubset",
-								"bitType",
-								"bitMember",
-								"rangeType",
-								"rangeEndpoint",
-								"rangeOrder",
-								"rangeWidth",
-								"vectorType",
-								"vectorDimensions",
-								"vectorNonFinite",
-								"vectorNorm",
-								"searchLiteral",
-								"untypedLiteral",
-								"variantType",
-								"variantTag",
-								"factShape",
-								"nullValue"
-							])
-						),
-						place: Read.member(
-							object,
-							"place",
-							Read.oneOf([
-								Read.object(
-									(object) => ({
-										_tag: Read.member(object, "_tag", Read.literal("Slot")),
-										name: Read.member(object, "name", Read.string)
-									}),
-									false
-								),
-								Read.object(
-									(object) => ({ _tag: Read.member(object, "_tag", Read.literal("Fact")) }),
-									false
-								)
-							])
-						)
-					}),
-					false
-				),
-				Read.object(
-					(object) => ({
-						_tag: Read.member(object, "_tag", Read.literal("tooLarge")),
-						bound: Read.member(
-							object,
-							"bound",
-							Read.oneOf([
-								Read.object(
-									(object) => ({
-										bytes: Read.member(
-											object,
-											"bytes",
-											Read.allOf(Read.integer, [Read.minimum(0)])
-										),
-										kind: Read.member(object, "kind", Read.literal("message")),
-										limit: Read.member(
-											object,
-											"limit",
-											Read.allOf(Read.integer, [Read.minimum(0)])
-										),
-										statement: Read.member(
-											object,
-											"statement",
-											Read.allOf(Read.integer, [Read.minimum(0)])
-										)
-									}),
-									false
-								),
-								Read.object(
-									(object) => ({
-										column: Read.member(object, "column", Read.string),
-										form: Read.member(object, "form", Read.enumeration(["text", "binary"])),
-										input: Read.member(object, "input", Read.string),
-										kind: Read.member(object, "kind", Read.literal("literal")),
-										limit: Read.member(object, "limit", Read.allOf(Read.integer, [Read.minimum(0)]))
-									}),
-									false
-								),
-								Read.object(
-									(object) => ({
-										bytes: Read.member(
-											object,
-											"bytes",
-											Read.allOf(Read.integer, [Read.minimum(0)])
-										),
-										kind: Read.member(object, "kind", Read.literal("flight")),
-										limit: Read.member(object, "limit", Read.allOf(Read.integer, [Read.minimum(0)]))
-									}),
-									false
-								),
-								Read.object(
-									(object) => ({
-										bytes: Read.member(
-											object,
-											"bytes",
-											Read.allOf(Read.integer, [Read.minimum(0)])
-										),
-										input: Read.member(object, "input", Read.string),
-										kind: Read.member(object, "kind", Read.literal("input")),
-										limit: Read.member(object, "limit", Read.allOf(Read.integer, [Read.minimum(0)]))
-									}),
-									false
-								)
-							])
-						)
-					}),
-					false
-				),
-				Read.object(
-					(object) => ({
-						_tag: Read.member(object, "_tag", Read.literal("refused")),
-						fault: Read.member(
-							object,
-							"fault",
-							Read.oneOf([
-								Read.object(
-									(object) => ({
-										kind: Read.member(
-											object,
-											"kind",
-											Read.enumeration(["envelope", "params", "facts", "window", "size", "anchor"])
-										)
-									}),
-									false
-								),
-								Read.object(
-									(object) => ({
-										kind: Read.member(object, "kind", Read.literal("undeclared")),
-										parameter: Read.member(object, "parameter", Read.string),
-										program: Read.member(object, "program", Read.string)
-									}),
-									false
-								)
-							])
-						)
-					}),
-					false
-				)
-			])
-		),
 		retry: Read.member(object, "retry", Read.literal("never"))
 	}),
 	false
@@ -4198,6 +3966,291 @@ export const SharedNobbqbx4akjnrmgfrgshari6kt6otj7ki26h3l52vruat6i5vuhq = Read.o
 			"reads",
 			Read.object(() => ({}), false)
 		)
+	}),
+	false
+)
+
+export type SharedNvhfceecsnygawyf3d7mgtzgfjxglqnwhvrwwnrar54itktotr4a = Read.TypeOf<
+	typeof SharedNvhfceecsnygawyf3d7mgtzgfjxglqnwhvrwwnrar54itktotr4a
+>
+
+export const SharedNvhfceecsnygawyf3d7mgtzgfjxglqnwhvrwwnrar54itktotr4a = Read.object(
+	(object) => ({
+		_tag: Read.member(object, "_tag", Read.literal("input")),
+		message: Read.member(object, "message", Read.string),
+		reason: Read.member(
+			object,
+			"reason",
+			Read.oneOf([
+				Read.object(
+					(object) => ({
+						_tag: Read.member(
+							object,
+							"_tag",
+							Read.enumeration(["wireAbsent", "bodyUnreadable", "bodyNoJson"])
+						)
+					}),
+					false
+				),
+				Read.object(
+					(object) => ({
+						_tag: Read.member(object, "_tag", Read.literal("unparsed")),
+						at: Read.member(object, "at", Read.array(Read.oneOf([Read.string, Read.integer]))),
+						kind: Read.member(
+							object,
+							"kind",
+							Read.enumeration([
+								"binary32",
+								"dimensions",
+								"handle",
+								"json",
+								"members",
+								"network",
+								"range",
+								"repeated",
+								"scale",
+								"rangeOrder",
+								"rangeWidth",
+								"spelling",
+								"text",
+								"vectorNorm"
+							])
+						)
+					}),
+					false
+				),
+				Read.object(
+					(object) => ({
+						_tag: Read.member(object, "_tag", Read.literal("encoding")),
+						fault: Read.member(
+							object,
+							"fault",
+							Read.enumeration([
+								"decimalNumber",
+								"decimalType",
+								"decimalSyntax",
+								"decimalRange",
+								"numericTypmod",
+								"numericScale",
+								"numericOverflow",
+								"numericInfinity",
+								"numericNaN",
+								"numericBound",
+								"moneyType",
+								"moneyRange",
+								"moneySpecial",
+								"integerType",
+								"integerRange",
+								"instantRange",
+								"floatType",
+								"float4Inexact",
+								"float4Overflow",
+								"float4Underflow",
+								"boolType",
+								"uuidSyntax",
+								"dateSyntax",
+								"inetSyntax",
+								"cidrSyntax",
+								"cidrHostBits",
+								"textType",
+								"textNul",
+								"textSurrogate",
+								"textNotNfc",
+								"byteaType",
+								"byteaLength",
+								"byteaCollision",
+								"byteaChanged",
+								"byteaLiteral",
+								"sha256Value",
+								"sha256Syntax",
+								"codeHandle",
+								"codeSubset",
+								"bitType",
+								"bitMember",
+								"rangeType",
+								"rangeEndpoint",
+								"rangeOrder",
+								"rangeWidth",
+								"vectorType",
+								"vectorDimensions",
+								"vectorNonFinite",
+								"vectorNorm",
+								"searchLiteral",
+								"untypedLiteral",
+								"variantType",
+								"variantTag",
+								"factShape",
+								"nullValue"
+							])
+						),
+						place: Read.member(
+							object,
+							"place",
+							Read.oneOf([
+								Read.object(
+									(object) => ({
+										_tag: Read.member(object, "_tag", Read.literal("Slot")),
+										name: Read.member(object, "name", Read.string)
+									}),
+									false
+								),
+								Read.object(
+									(object) => ({ _tag: Read.member(object, "_tag", Read.literal("Fact")) }),
+									false
+								),
+								Read.object(
+									(object) => ({
+										_tag: Read.member(object, "_tag", Read.literal("Field")),
+										field: Read.member(object, "field", Read.string),
+										relation: Read.member(object, "relation", Read.string)
+									}),
+									false
+								)
+							])
+						)
+					}),
+					false
+				),
+				Read.object(
+					(object) => ({
+						_tag: Read.member(object, "_tag", Read.literal("tooLarge")),
+						bound: Read.member(
+							object,
+							"bound",
+							Read.oneOf([
+								Read.object(
+									(object) => ({
+										bytes: Read.member(
+											object,
+											"bytes",
+											Read.allOf(Read.integer, [Read.minimum(0)])
+										),
+										kind: Read.member(object, "kind", Read.literal("message")),
+										limit: Read.member(
+											object,
+											"limit",
+											Read.allOf(Read.integer, [Read.minimum(0)])
+										),
+										statement: Read.member(
+											object,
+											"statement",
+											Read.allOf(Read.integer, [Read.minimum(0)])
+										)
+									}),
+									false
+								),
+								Read.object(
+									(object) => ({
+										column: Read.member(object, "column", Read.string),
+										input: Read.member(object, "input", Read.string),
+										kind: Read.member(object, "kind", Read.literal("literal")),
+										limit: Read.member(object, "limit", Read.allOf(Read.integer, [Read.minimum(0)]))
+									}),
+									false
+								),
+								Read.object(
+									(object) => ({
+										column: Read.member(object, "column", Read.string),
+										count: Read.member(
+											object,
+											"count",
+											Read.allOf(Read.integer, [Read.minimum(0)])
+										),
+										input: Read.member(object, "input", Read.string),
+										kind: Read.member(object, "kind", Read.literal("elements")),
+										limit: Read.member(object, "limit", Read.allOf(Read.integer, [Read.minimum(0)]))
+									}),
+									false
+								),
+								Read.object(
+									(object) => ({
+										bytes: Read.member(
+											object,
+											"bytes",
+											Read.allOf(Read.integer, [Read.minimum(0)])
+										),
+										column: Read.member(object, "column", Read.string),
+										input: Read.member(object, "input", Read.string),
+										kind: Read.member(object, "kind", Read.literal("memory")),
+										limit: Read.member(object, "limit", Read.allOf(Read.integer, [Read.minimum(0)]))
+									}),
+									false
+								),
+								Read.object(
+									(object) => ({
+										count: Read.member(
+											object,
+											"count",
+											Read.allOf(Read.integer, [Read.minimum(0)])
+										),
+										kind: Read.member(object, "kind", Read.literal("facts")),
+										limit: Read.member(object, "limit", Read.allOf(Read.integer, [Read.minimum(0)]))
+									}),
+									false
+								),
+								Read.object(
+									(object) => ({
+										bytes: Read.member(
+											object,
+											"bytes",
+											Read.allOf(Read.integer, [Read.minimum(0)])
+										),
+										kind: Read.member(object, "kind", Read.literal("flight")),
+										limit: Read.member(object, "limit", Read.allOf(Read.integer, [Read.minimum(0)]))
+									}),
+									false
+								),
+								Read.object(
+									(object) => ({
+										bytes: Read.member(
+											object,
+											"bytes",
+											Read.allOf(Read.integer, [Read.minimum(0)])
+										),
+										input: Read.member(object, "input", Read.string),
+										kind: Read.member(object, "kind", Read.literal("input")),
+										limit: Read.member(object, "limit", Read.allOf(Read.integer, [Read.minimum(0)]))
+									}),
+									false
+								)
+							])
+						)
+					}),
+					false
+				),
+				Read.object(
+					(object) => ({
+						_tag: Read.member(object, "_tag", Read.literal("refused")),
+						fault: Read.member(
+							object,
+							"fault",
+							Read.oneOf([
+								Read.object(
+									(object) => ({
+										kind: Read.member(
+											object,
+											"kind",
+											Read.enumeration(["envelope", "params", "facts", "window", "size", "anchor"])
+										)
+									}),
+									false
+								),
+								Read.object(
+									(object) => ({
+										kind: Read.member(object, "kind", Read.literal("undeclared")),
+										parameter: Read.member(object, "parameter", Read.string),
+										program: Read.member(object, "program", Read.string)
+									}),
+									false
+								)
+							])
+						)
+					}),
+					false
+				)
+			])
+		),
+		retry: Read.member(object, "retry", Read.literal("never"))
 	}),
 	false
 )

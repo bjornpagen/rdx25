@@ -60,8 +60,9 @@ type DrawnLot = Readonly<{
 
 /**
  * A day's decision as plain data, every amount exact: the issuers, each one's price, cap (none for a non-member),
- * daily volatility, buy blackout, IPO flipping lock and purchase in another account of the login (how many days ago,
- * or none), a common correlation, the lots held, the settled cash and the return's tax year before the day's sales.
+ * daily volatility, buy blackout, IPO flipping lock, purchase in another account of the login (how many days ago, or
+ * none), sale in another taxable account of the login (how many days ago, or none), a common correlation, the lots
+ * held, the starting buying power and the return's tax year before the day's sales.
  */
 export type Scenario = Readonly<{
 	issuers: ReadonlyArray<Issuer>
@@ -71,6 +72,7 @@ export type Scenario = Readonly<{
 	blackout: ReadonlyArray<boolean>
 	flip: ReadonlyArray<boolean>
 	unseen: ReadonlyArray<Option.Option<number>>
+	unseenSales: ReadonlyArray<Option.Option<number>>
 	correlation: number
 	lots: ReadonlyArray<DrawnLot>
 	cash: BigDecimal.BigDecimal
@@ -126,6 +128,9 @@ export const scenarioGen: Gen<Scenario> = (source) => {
 		flip: each((inner) => inner.draw(int(0, 9)) === 0),
 		unseen: each((inner) =>
 			inner.draw(int(0, 3)) === 0 ? Option.some(inner.draw(int(0, 45))) : Option.none()
+		),
+		unseenSales: each((inner) =>
+			inner.draw(int(0, 4)) === 0 ? Option.some(inner.draw(int(0, 45))) : Option.none()
 		),
 		correlation: source.draw(int(0, 8)) / 10,
 		lots,
@@ -247,6 +252,12 @@ export const marketOf = (scenario: Scenario): Market => {
 				)
 			)
 		],
+		sales: Arr.flatMap(scenario.issuers, (issuer, at) =>
+			Arr.getUnsafe(scenario.unseenSales, at).pipe(
+				Option.map((ago) => [issuer, addDays(TODAY, -ago)] as const),
+				Option.toArray
+			)
+		),
 		year: scenario.year
 	}
 }
@@ -321,6 +332,10 @@ export const lockedLots = (scenario: Scenario, issuer: Issuer): ReadonlyArray<Lo
 /** An issuer's price in a scenario. */
 export const priceIn = (scenario: Scenario, issuer: Issuer): BigDecimal.BigDecimal =>
 	Arr.getUnsafe(scenario.prices, placeOf(scenario, issuer))
+
+/** Whether an issuer of a scenario was sold in the last 30 days in another taxable account. */
+export const soldUnseen = (scenario: Scenario, issuer: Issuer): boolean =>
+	Option.exists(Arr.getUnsafe(scenario.unseenSales, placeOf(scenario, issuer)), (ago) => ago <= 30)
 
 /** Whether an issuer of a scenario was bought in the last 30 days in a purchase the book does not show. */
 export const boughtUnseen = (scenario: Scenario, issuer: Issuer): boolean =>

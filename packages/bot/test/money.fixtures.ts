@@ -98,8 +98,8 @@ const quotedAt = (traded: Traded): DateTime.Utc => {
 /** The day `offset` days before the drawn day. */
 const before = (offset: number): Day => addDays(TODAY, -offset)
 
-/** What the broker's settled figure was: cash, or a deficit. */
-type Funding = "cash" | "deficit"
+/** What the broker's unleveraged buying power was: available dollars, or a deficit. */
+type Funding = "available" | "deficit"
 
 /**
  * One day's decision inputs, coherent: two to six members with filings that pass the screen, two-sided quotes a cent
@@ -116,7 +116,7 @@ export const inputsGen: Gen<
 	const issuers = Arr.take(ISSUERS, count)
 	const traded: Traded =
 		source.draw(int(0, 5)) === 0 ? source.draw(element(["holiday", "early"] as const)) : "open"
-	const funding: Funding = source.draw(int(0, 4)) === 0 ? "deficit" : "cash"
+	const funding: Funding = source.draw(int(0, 4)) === 0 ? "deficit" : "available"
 	const mids = Arr.map(issuers, () => source.draw(int(2000, 40000)))
 	const lots = Arr.map(
 		Arr.flatMap(issuers, (issuer, at) =>
@@ -142,15 +142,16 @@ export const inputsGen: Gen<
 		day: TODAY,
 		now: TICK,
 		live: false,
+		account: { number: "500000000", type: "limited_margin" },
 		policy: POLICY,
 		ops: OPS,
 		book: bookOf(lots, cash),
 		carriedIn: NONE,
 		realizedOutside: NONE,
-		settled:
+		buyingPower:
 			funding === "deficit"
 				? { kind: "deficit", owed: cents(source.draw(int(100_000, 1_000_000))) }
-				: { kind: "cash", dollars: cash },
+				: { kind: "available", dollars: cash },
 		total: cash,
 		brokerLots: Arr.map(lots, (lot) => brokerLotOf(lot, lot.cost)),
 		unknownSymbols: [],
@@ -188,6 +189,7 @@ export const inputsGen: Gen<
 		reserved: source.draw(boolean) ? cents(0) : cents(source.draw(int(0, 10_000_000))),
 		flipLocked: [],
 		purchases: Arr.map(lots, (lot) => [lot.issuer, lot.bought] as const),
+		sales: [],
 		foreignBuys: [],
 		foreignUnread: []
 	}
@@ -527,3 +529,9 @@ export const multiFilledOf = (
 		}))
 	}
 }
+
+/** A sale with per-lot gain in millidollars around breakeven (-5¢ to +5¢) and age in days (0 to 45). */
+export const nearLossGen: Gen<Readonly<{ gainMillis: number; ageDays: number }>> = (source) => ({
+	gainMillis: source.draw(int(-50, 50)),
+	ageDays: source.draw(int(0, 45))
+})

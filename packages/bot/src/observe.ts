@@ -1,4 +1,10 @@
-import type { Order, Robinhood, TaxLot } from "@rdx25/adapters/robinhood"
+import {
+	isRetirementAccount,
+	type Order,
+	type Robinhood,
+	type RobinhoodAccount,
+	type TaxLot
+} from "@rdx25/adapters/robinhood"
 import {
 	addDays,
 	type Cik,
@@ -7,7 +13,7 @@ import {
 	type Ticker,
 	Ticker as TickerSchema
 } from "@rdx25/core/model"
-import { fold, holdings } from "@rdx25/core/tax"
+import { blocked, fold, holdings } from "@rdx25/core/tax"
 import { carriedOf, eventOf, type Recorded } from "@rdx25/ledger/ledger"
 import {
 	Array as Arr,
@@ -19,12 +25,20 @@ import {
 	Schema
 } from "effect"
 import { membershipOn } from "#decision.ts"
+import { BASIS_BOUND } from "#gates.ts"
 import { cikAs, recordedAs } from "#identity.ts"
-import { type BrokerLot, type DecisionInputs, settledOf } from "#inputs.ts"
-import { type Known, knownOf, type Named, type RecordedFill, recordFills } from "#record.ts"
+import { type BrokerLot, buyingPowerOf, type DecisionInputs } from "#inputs.ts"
+import {
+	type Known,
+	knownOf,
+	type Named,
+	nearLossSales,
+	type RecordedFill,
+	recordFills
+} from "#record.ts"
 import type { Settings } from "#settings.ts"
 import { LedgerStore, refusalOf } from "#store.ts"
-import { brokerPurchases, cikOfSymbol, purchasesOf, type World } from "#world.ts"
+import { acquisitionsOf, brokerActivity, cikOfSymbol, taxableSalesOf, type World } from "#world.ts"
 
 /** The days after an IPO during which none of the issuer's lots is sold (§4.1, §5.1). */
 const FLIP_LOCK = 30
@@ -108,7 +122,7 @@ export const accountLots = Effect.fn("rdx25.bot.observe.lots")(function* (
 	return Arr.flatten(lots)
 })
 
-/** The login's accounts by number: the one the bot trades, which the broker lets an agent trade, and every other. */
+/** The login's active accounts: the Agentic one, and every other non-permanently-deactivated account. */
 const loginAccounts = Effect.fn("rdx25.bot.observe.accounts")(function* (
 	broker: Context.Service.Shape<typeof Robinhood>
 ) {
@@ -117,8 +131,11 @@ const loginAccounts = Effect.fn("rdx25.bot.observe.accounts")(function* (
 		Arr.findFirst(accounts, (found) => found.agentic_allowed)
 	).pipe(Effect.mapError(() => AgenticMissing.make({ accounts: accounts.length })))
 	return {
-		agentic: agentic.account_number,
-		others: Arr.flatMap(accounts, (found) => (found.agentic_allowed ? [] : [found.account_number]))
+		agentic,
+		others: Arr.filter(
+			accounts,
+			(found): found is RobinhoodAccount => !found.agentic_allowed && !found.permanently_deactivated
+		)
 	}
 })
 
@@ -127,7 +144,7 @@ export const agenticAccount = Effect.fn("rdx25.bot.observe.account")(function* (
 	broker: Context.Service.Shape<typeof Robinhood>
 ) {
 	const accounts = yield* loginAccounts(broker)
-	return accounts.agentic
+	return accounts.agentic.account_number
 })
 
 /**
@@ -174,36 +191,44 @@ export const namedLots = Effect.fn("rdx25.bot.observe.named")(function* (
 })
 
 /**
- * The day as the bot sees it (§1.3): the Agentic account's lots, settled cash, total value, orders and approvals
- * waiting on the owner; the purchases of every other account of the login; the ledger, first brought up to the broker
- * by the bot's own fills it lacks (a crash between placing and recording leaves them out); the quotes of every candidate
- * and holding; the membership carried from the last decided day before today, as the ledger holds it; and the closes of
- * the issuers the decision prices. Normalized once into the day's DecisionInputs. What needs nothing else read is read
- * at once; the catch-up waits for the orders and the log, the quotes for the holdings it leaves, and the closes for the
- * membership the quotes decide.
+ * The day as the bot sees it (§1.3): the Agentic account's lots, unleveraged buying power, total value, recent and
+ * open equity and option orders; the recent and open equity and option orders of every other active account of the
+ * login; the ledger, first brought up to the broker by the bot's own fills it lacks (a crash between placing and
+ * recording leaves them out); the quotes of every candidate and holding; the membership carried from the last decided
+ * day before today, as the ledger holds it; and the closes of the issuers the decision prices. Normalized once into
+ * the day's DecisionInputs. What needs nothing else read is read at once; the catch-up waits for the orders and the
+ * log, the quotes for the holdings it leaves, and the closes for the membership the quotes decide.
  */
 export const observe = Effect.fn("rdx25.bot.observe")(function* (settings: Settings, world: World) {
 	const store = yield* LedgerStore
 	const broker = world.robinhood
 	const law = settings.policy.tax
 	const login = yield* loginAccounts(broker)
-	const account = login.agentic
+	const account = login.agentic.account_number
 	const since = addDays(world.day, -LOOKBACK)
 	const issuerOf = (symbol: string): Option.Option<Issuer> =>
 		Option.map(cikOfSymbol(world.ciks, symbol), issuerOfCik)
 	const tickers = new Map(
 		Arr.map(Arr.fromIterable(world.ciks), ([ticker, cik]) => [issuerOfCik(cik), ticker] as const)
 	)
-	const { lots, portfolio, orders, others, before, decided } = yield* Effect.all(
+	const { lots, portfolio, ownActivity, others, before, decided } = yield* Effect.all(
 		{
 			lots: accountLots(broker, account),
 			portfolio: broker.portfolio(account),
-			orders: broker.orders(account, since),
+			ownActivity: Effect.all(
+				{
+					recent: broker.orders(account, since),
+					open: broker.openOrders(account),
+					recentOptions: broker.optionOrders(account, since),
+					openOptions: broker.openOptionOrders(account)
+				},
+				{ concurrency: "unbounded" }
+			),
 			others: Effect.forEach(
 				login.others,
-				(number) =>
-					Effect.result(brokerPurchases(broker)(number, since)).pipe(
-						Effect.map((read) => [number, read] as const)
+				(other) =>
+					Effect.result(brokerActivity(broker)(other.account_number, since)).pipe(
+						Effect.map((read) => [other, read] as const)
 					),
 				{ concurrency: "unbounded" }
 			),
@@ -211,6 +236,25 @@ export const observe = Effect.fn("rdx25.bot.observe")(function* (settings: Setti
 			decided: store.memberships(world.day, WEEK + 1)
 		},
 		{ concurrency: "unbounded" }
+	)
+	const ownSeen = new Set<string>()
+	const orders = Arr.filter([...ownActivity.recent, ...ownActivity.open], (order) => {
+		if (ownSeen.has(order.id)) {
+			return false
+		}
+		ownSeen.add(order.id)
+		return true
+	})
+	const ownOptSeen = new Set<string>()
+	const ownOptions = Arr.filter(
+		[...ownActivity.recentOptions, ...ownActivity.openOptions],
+		(opt) => {
+			if (ownOptSeen.has(opt.id)) {
+				return false
+			}
+			ownOptSeen.add(opt.id)
+			return true
+		}
 	)
 	const foldOf = (events: ReadonlyArray<Recorded>) =>
 		fold(
@@ -249,9 +293,16 @@ export const observe = Effect.fn("rdx25.bot.observe")(function* (settings: Setti
 		WEEK
 	)
 	const purchases = [
-		...purchasesOf(orders),
-		...Arr.flatMap(others, ([, read]) => (read._tag === "Success" ? read.success : []))
+		...acquisitionsOf({ orders, options: ownOptions }, world.day),
+		...Arr.flatMap(others, ([, read]) =>
+			read._tag === "Success" ? acquisitionsOf(read.success, world.day) : []
+		)
 	]
+	const sales = Arr.flatMap(others, ([other, read]) =>
+		read._tag === "Success" && !isRetirementAccount(other)
+			? taxableSalesOf(read.success.orders, world.day)
+			: []
+	)
 	const heldIssuerOf = (symbol: string) =>
 		Option.filter(issuerOf(symbol), (issuer) => Arr.contains(held, issuer))
 	const foreignBuys = [
@@ -267,19 +318,24 @@ export const observe = Effect.fn("rdx25.bot.observe")(function* (settings: Setti
 					)
 				: []
 		),
-		...Arr.flatMap(others, ([number, read]) =>
+		...Arr.flatMap(others, ([other, read]) =>
 			read._tag === "Success"
-				? Arr.flatMap(read.success, (purchase) =>
-						purchase.bot
-							? []
-							: heldIssuerOf(purchase.symbol).pipe(
+				? Arr.flatMap(acquisitionsOf(read.success, world.day), (acquisition) =>
+						acquisition.filled && acquisition.origin.kind !== "agent"
+							? issuerOf(acquisition.symbol).pipe(
+									Option.filter(
+										(issuer) =>
+											(acquisition.origin.kind === "drip" && Arr.contains(held, issuer)) ||
+											blocked(book, issuer, world.day)
+									),
 									Option.map((issuer) => ({
 										issuer,
-										account: number,
-										order: purchase.order
+										account: other.account_number,
+										order: acquisition.order
 									})),
 									Option.toArray
 								)
+							: []
 					)
 				: []
 		)
@@ -288,12 +344,13 @@ export const observe = Effect.fn("rdx25.bot.observe")(function* (settings: Setti
 		day: world.day,
 		now: world.now,
 		live: settings.live,
+		account: { number: account, type: login.agentic.type },
 		policy: settings.policy,
 		ops: settings.ops,
 		book,
 		carriedIn: settings.tax.carriedIn,
 		realizedOutside: settings.tax.realizedOutside,
-		settled: settledOf(portfolio.settled),
+		buyingPower: buyingPowerOf(portfolio.buyingPower),
 		total: portfolio.total,
 		brokerLots,
 		unknownSymbols,
@@ -334,9 +391,24 @@ export const observe = Effect.fn("rdx25.bot.observe")(function* (settings: Setti
 				Option.toArray
 			)
 		),
+		sales: [
+			...Arr.flatMap(sales, (sale) =>
+				issuerOf(sale.symbol).pipe(
+					Option.map((issuer) => [issuer, sale.day] as const),
+					Option.toArray
+				)
+			),
+			...nearLossSales(
+				law,
+				recorded,
+				(entry) => eventOf(recordedAs(settings.identities)(entry)),
+				world.day,
+				BASIS_BOUND
+			)
+		],
 		foreignBuys,
-		foreignUnread: Arr.flatMap(others, ([number, read]) =>
-			read._tag === "Failure" ? [{ account: number, why: read.failure }] : []
+		foreignUnread: Arr.flatMap(others, ([other, read]) =>
+			read._tag === "Failure" ? [{ account: other.account_number, why: read.failure }] : []
 		)
 	}
 	const { persisted } = membershipOn(preliminary)

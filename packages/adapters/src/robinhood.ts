@@ -155,26 +155,46 @@ const Next = Schema.optionalKey(Schema.String).pipe(
 	})
 )
 
-/** An account of the login: its number, and whether it is the one an agent may trade (the Agentic account). */
+/** Every trading-permission type Robinhood reports for a brokerage account. */
+export const ACCOUNT_TYPES = ["cash", "margin", "limited_margin"] as const
+
+/** One trading-permission type of a brokerage account. */
+export type AccountType = (typeof ACCOUNT_TYPES)[number]
+
+/**
+ * An account of the login: its number, its trading-permission type, its brokerage account type, whether an agent may
+ * trade it, and whether it is permanently closed.
+ */
 export const RobinhoodAccount = Schema.Struct({
 	account_number: Schema.NonEmptyString,
-	agentic_allowed: Schema.Boolean
+	type: Schema.Literals(ACCOUNT_TYPES),
+	brokerage_account_type: Schema.NonEmptyString,
+	agentic_allowed: Schema.Boolean,
+	permanently_deactivated: Schema.Boolean
 })
 
 export type RobinhoodAccount = typeof RobinhoodAccount.Type
+
+/** Whether an account is a tax-advantaged retirement or ISA account whose sales realize no §1091 deductible loss. */
+export const isRetirementAccount = (account: RobinhoodAccount): boolean =>
+	Str.startsWith("ira_")(account.brokerage_account_type) ||
+	Str.startsWith("isa_")(account.brokerage_account_type)
 
 const AccountsAnswer = Schema.Struct({
 	data: Schema.Struct({ accounts: listOf(RobinhoodAccount) })
 })
 
 /**
- * What the account is worth and holds in cash. `total` is its whole value, holdings at their last trade and cash, to the
- * micro-dollar every dollar of the bot and the ledger keeps: the broker sums fractional shares times prices and writes
- * the sum at every place its products leave, past the sixth once the account holds a fraction. `settled` is the
- * unleveraged buying power, the broker's own order-gating figure without margin: what an order may spend now, which on
- * an account with instant settlement counts a deposit still in flight. Negative when the account is in deficit.
+ * What the account is worth and what it may spend now. `total` is its whole value, holdings at their last trade and
+ * cash, to the micro-dollar every dollar of the bot and the ledger keeps: the broker sums fractional shares times
+ * prices and writes the sum at every place its products leave, past the sixth once the account holds a fraction.
+ * `buyingPower` is the unleveraged buying power, the broker's own order-gating figure without margin borrowing: on a
+ * limited-margin account it includes unsettled sale proceeds immediately. Negative when the account is in deficit.
  */
-export type Portfolio = Readonly<{ total: BigDecimal.BigDecimal; settled: BigDecimal.BigDecimal }>
+export type Portfolio = Readonly<{
+	total: BigDecimal.BigDecimal
+	buyingPower: BigDecimal.BigDecimal
+}>
 
 const PortfolioAnswer = Schema.Struct({
 	data: Schema.Struct({
@@ -608,7 +628,7 @@ const OrdersAnswer = Schema.Struct({
 	data: Schema.Struct({ orders: listOf(OrderWire), next: Next })
 })
 
-const originOf = (wire: typeof OrderWire.Type): Origin => {
+const originOf = (wire: Readonly<{ agent_initiated: boolean; placed_agent: string }>): Origin => {
 	if (wire.agent_initiated) {
 		return { kind: "agent" }
 	}
@@ -655,6 +675,118 @@ export const placedOn =
 
 /** The phase of an order: open while the broker may still fill it, done once it never will again. */
 export const orderPhaseOf = (order: Order): OrderPhase => PHASES[order.state]
+
+/** Every state an option order reports, as get_option_orders' published schema lists them. */
+export const OPTION_ORDER_STATES = [
+	"queued",
+	"unconfirmed",
+	"confirmed",
+	"partially_filled",
+	"pending_cancelled",
+	"filled",
+	"cancelled",
+	"rejected",
+	"failed",
+	"voided"
+] as const
+
+/** One state of an option order. */
+export type OptionOrderState = (typeof OPTION_ORDER_STATES)[number]
+
+/** The two contract types of an option leg. */
+export const OPTION_TYPES = ["call", "put"] as const
+
+/** One contract type of an option leg. */
+export type OptionType = (typeof OPTION_TYPES)[number]
+
+/** Whether an option leg opens a new position or closes an existing one. */
+export const POSITION_EFFECTS = ["open", "close"] as const
+
+/** One position effect of an option leg. */
+export type PositionEffect = (typeof POSITION_EFFECTS)[number]
+
+/** One leg of an option order, as wash-sale detection reads it. */
+export type OptionLeg = Readonly<{
+	side: OrderSide
+	effect: PositionEffect
+	optionType: OptionType
+}>
+
+/** An option order on an equity underlying, as cross-account wash-sale detection reads it (§6.3). */
+export type OptionOrder = Readonly<{
+	id: string
+	symbol: string
+	state: OptionOrderState
+	filled: BigDecimal.BigDecimal
+	origin: Origin
+	created: DateTime.Utc
+	legs: ReadonlyArray<OptionLeg>
+}>
+
+const OPTION_PHASES: Readonly<Record<OptionOrderState, OrderPhase>> = {
+	queued: { kind: "open" },
+	unconfirmed: { kind: "open" },
+	confirmed: { kind: "open" },
+	partially_filled: { kind: "open" },
+	pending_cancelled: { kind: "open" },
+	filled: { kind: "done", reason: "filled" },
+	cancelled: { kind: "done", reason: "cancelled" },
+	rejected: { kind: "done", reason: "rejected" },
+	failed: { kind: "done", reason: "failed" },
+	voided: { kind: "done", reason: "voided" }
+}
+
+const OptionLegWire = Schema.Struct({
+	side: Schema.Literals(ORDER_SIDES),
+	position_effect: Schema.Literals(POSITION_EFFECTS),
+	option_type: Schema.Literals(OPTION_TYPES)
+})
+
+const OptionOrderWire = Schema.Struct({
+	id: Schema.NonEmptyString,
+	chain_symbol: Schema.NonEmptyString,
+	state: Schema.Literals(OPTION_ORDER_STATES),
+	processed_quantity: NonNegative,
+	placed_agent: Schema.String,
+	agent_initiated: Schema.Boolean,
+	created_at: Instant,
+	legs: listOf(OptionLegWire)
+})
+
+const OptionOrdersAnswer = Schema.Struct({
+	data: Schema.Struct({ orders: listOf(OptionOrderWire), next: Next })
+})
+
+const optionOrderOf = (wire: typeof OptionOrderWire.Type): OptionOrder => ({
+	id: wire.id,
+	symbol: wire.chain_symbol,
+	state: wire.state,
+	filled: wire.processed_quantity,
+	origin: originOf(wire),
+	created: wire.created_at,
+	legs: Arr.map(wire.legs, (leg) => ({
+		side: leg.side,
+		effect: leg.position_effect,
+		optionType: leg.option_type
+	}))
+})
+
+/** The phase of an option order: open while it may still fill, done once it never will again. */
+export const optionOrderPhaseOf = (order: OptionOrder): OrderPhase => OPTION_PHASES[order.state]
+
+/**
+ * Whether an option order opens a contract or option to acquire the underlying stock under IRS §1091(a) and Rev. Rul.
+ * 85-87: a filled or still-working order containing an opening long call or opening short put leg.
+ */
+export const acquiresUnderlying = (order: OptionOrder): boolean =>
+	(BigDecimal.isPositive(order.filled) || optionOrderPhaseOf(order).kind === "open") &&
+	Arr.some(
+		order.legs,
+		(leg) =>
+			leg.effect === "open" &&
+			((leg.optionType === "call" && leg.side === "buy") ||
+				(leg.optionType === "put" && leg.side === "sell"))
+	)
 
 /**
  * Every state a trade approval reports: waiting on the owner, approved, declined, expired, or auto-approved (the
@@ -867,6 +999,14 @@ export class Robinhood extends Context.Service<
 			since: Day
 		) => Effect.Effect<ReadonlyArray<Historical>, RobinhoodFailure>
 		orders: (account: string, since: Day) => Effect.Effect<ReadonlyArray<Order>, RobinhoodFailure>
+		openOrders: (account: string) => Effect.Effect<ReadonlyArray<Order>, RobinhoodFailure>
+		optionOrders: (
+			account: string,
+			since: Day
+		) => Effect.Effect<ReadonlyArray<OptionOrder>, RobinhoodFailure>
+		openOptionOrders: (
+			account: string
+		) => Effect.Effect<ReadonlyArray<OptionOrder>, RobinhoodFailure>
 		pending: (account: string) => Effect.Effect<ReadonlyArray<Approval>, RobinhoodFailure>
 		approvals: (
 			account: string,
@@ -977,7 +1117,7 @@ export const robinhoodOf = (port: McpPort): Context.Service.Shape<typeof Robinho
 					scale: DOLLAR_SCALE,
 					mode: "half-even"
 				}),
-				settled: answer.data.buying_power.unleveraged_buying_power
+				buyingPower: answer.data.buying_power.unleveraged_buying_power
 			}))
 		),
 	positions: (account) =>
@@ -1067,6 +1207,54 @@ export const robinhoodOf = (port: McpPort): Context.Service.Shape<typeof Robinho
 			).pipe(
 				Effect.map((answer) => ({
 					items: Arr.map(answer.data.orders, orderOf),
+					next: answer.data.next
+				}))
+			)
+		),
+	openOrders: (account) =>
+		paged((cursor) =>
+			call(
+				port,
+				"get_equity_orders",
+				withCursor({ account_number: account, state_group: "open" }, cursor),
+				OrdersAnswer
+			).pipe(
+				Effect.map((answer) => ({
+					items: Arr.map(answer.data.orders, orderOf),
+					next: answer.data.next
+				}))
+			)
+		),
+	optionOrders: (account, since) =>
+		paged((cursor) =>
+			call(
+				port,
+				"get_option_orders",
+				withCursor(
+					{ account_number: account, created_at_gte: isoOf(since), underlying_type: "equity" },
+					cursor
+				),
+				OptionOrdersAnswer
+			).pipe(
+				Effect.map((answer) => ({
+					items: Arr.map(answer.data.orders, optionOrderOf),
+					next: answer.data.next
+				}))
+			)
+		),
+	openOptionOrders: (account) =>
+		paged((cursor) =>
+			call(
+				port,
+				"get_option_orders",
+				withCursor(
+					{ account_number: account, state_group: "open", underlying_type: "equity" },
+					cursor
+				),
+				OptionOrdersAnswer
+			).pipe(
+				Effect.map((answer) => ({
+					items: Arr.map(answer.data.orders, optionOrderOf),
 					next: answer.data.next
 				}))
 			)

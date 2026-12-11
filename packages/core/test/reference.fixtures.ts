@@ -20,6 +20,7 @@ import {
 	marketOf,
 	type Scenario,
 	scenarioGen,
+	soldUnseen,
 	TODAY
 } from "#test/scenarios.fixtures.ts"
 
@@ -51,8 +52,9 @@ const MILLIONTH = BigDecimal.make(1n, 6)
  * another account of the login, or by a gain 335 to 365 days old, in that precedence; a purchase is forbidden in a
  * blackout, which bounds the problem and not the orders. Each answer's purchases, shares of the account, are clipped at
  * zero and its fractions to [0, 1], each read as the decimal its double is. The side lock (§4.4.1): an issuer both
- * bought and sold, each above a millionth of the account, keeps the larger side, its lots locked or its purchase
- * forbidden, and the problem is solved again under the new locks, whose answer is read. Then each holding's sold dollars,
+ * bought and sold, each above a millionth of the account, compares the net purchase (`bought − sold`) against `sold`,
+ * keeping the larger side by locking its lots or forbidding its purchase, and the problem is solved again under the new
+ * locks, whose answer is read. Then each holding's sold dollars,
  * when above a millionth of the account, go to its open lots cheapest tax per dollar first (the year's price times the
  * lot's gain over its value), whole while they last and the last in part, rounded half-even to the millionth, and every
  * open losing lot whole once any losing lot is sold (§4.4.2–3); the sale, its part-sold lot first, keeps its parts of
@@ -132,6 +134,10 @@ export const referenceOrders = (
 	)
 	const noise = BigDecimal.multiply(MILLIONTH, account)
 	let lotLocks = Arr.map(lots, (lot) => lot.lock)
+	const buyBlocked = Arr.map(issuers, (issuer) => {
+		const at = placeOf(issuer)
+		return Arr.getUnsafe(scenario.blackout, at) || soldUnseen(scenario, issuer)
+	})
 	let clash = false
 	for (const [k, issuer] of issuers.entries()) {
 		const held = Arr.filter(
@@ -148,9 +154,11 @@ export const referenceOrders = (
 			BigDecimal.isGreaterThan(bought, noise)
 		) {
 			clash = true
-			if (!BigDecimal.isLessThan(bought, sold)) {
+			if (!bought.pipe(BigDecimal.subtract(sold), BigDecimal.isLessThan(sold))) {
 				const relocked = new Set(Arr.map(held, ([, j]) => j))
 				lotLocks = Arr.map(lotLocks, (lock, j) => (relocked.has(j) ? "side" : lock))
+			} else {
+				buyBlocked[k] = true
 			}
 		}
 	}
@@ -222,6 +230,9 @@ export const referenceOrders = (
 		})
 	})
 	const buys = Arr.flatMap(issuers, (issuer, k) => {
+		if (Arr.getUnsafe(buyBlocked, k)) {
+			return []
+		}
 		const dollars = BigDecimal.floor(BigDecimal.multiply(Arr.getUnsafe(solved.buys, k), account), 2)
 		return BigDecimal.isLessThan(dollars, MINIMUM_ORDER) ? [] : [{ issuer, dollars }]
 	})
@@ -316,27 +327,29 @@ export const purchasesGen: Gen<
 }
 
 /**
- * The purchases placed, from §5: when they want more than the settled cash, every wanted purchase scaled by the settled
- * cash over what they want together, each rounded down to the cent; then any under the broker's $1 minimum or of an
- * issuer in a blackout dropped.
+ * The purchases placed, from §5: when they want more than the buying power, every wanted purchase scaled by the buying
+ * power over what they want together, each rounded down to the cent; then any under the broker's $1 minimum, in a
+ * blackout, or sold recently in another taxable account dropped.
  */
 export const referencePlaced = (
 	scenario: Scenario,
 	buys: ReadonlyArray<Buy>,
-	settled: BigDecimal.BigDecimal
+	buyingPower: BigDecimal.BigDecimal
 ): ReadonlyArray<string> => {
 	const wanted = Arr.reduce(buys, ZERO, (sum, purchase) => BigDecimal.sum(sum, purchase.dollars))
 	return Arr.flatMap(buys, (purchase) => {
-		const dollars = BigDecimal.isGreaterThan(wanted, settled)
+		const dollars = BigDecimal.isGreaterThan(wanted, buyingPower)
 			? BigDecimal.floor(
-					purchase.dollars.pipe(BigDecimal.multiply(settled), BigDecimal.divideUnsafe(wanted)),
+					purchase.dollars.pipe(BigDecimal.multiply(buyingPower), BigDecimal.divideUnsafe(wanted)),
 					2
 				)
 			: purchase.dollars
 		const at = Option.getOrThrow(
 			Arr.findFirstIndex(scenario.issuers, (issuer) => issuer === purchase.issuer)
 		)
-		return !BigDecimal.isLessThan(dollars, MINIMUM_ORDER) && !Arr.getUnsafe(scenario.blackout, at)
+		return !BigDecimal.isLessThan(dollars, MINIMUM_ORDER) &&
+			!Arr.getUnsafe(scenario.blackout, at) &&
+			!soldUnseen(scenario, purchase.issuer)
 			? [`${purchase.issuer} ${BigDecimal.format(dollars)}`]
 			: []
 	})
@@ -346,9 +359,9 @@ export const referencePlaced = (
 export const placed = (
 	scenario: Scenario,
 	buys: ReadonlyArray<Buy>,
-	settled: BigDecimal.BigDecimal
+	buyingPower: BigDecimal.BigDecimal
 ): ReadonlyArray<string> =>
 	Arr.map(
-		purchasable(buys, settled, bookOf(scenario), TODAY),
+		purchasable(buys, buyingPower, bookOf(scenario), TODAY, marketOf(scenario).sales),
 		(purchase) => `${purchase.issuer} ${BigDecimal.format(purchase.dollars)}`
 	)

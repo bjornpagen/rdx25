@@ -8,6 +8,7 @@ import {
 	answerOf,
 	approvalWire,
 	type Fill,
+	optionOrderWire,
 	orderWire,
 	type Placed,
 	positionWire
@@ -15,8 +16,14 @@ import {
 import {
 	type BotTag,
 	type MarketOrder,
+	OPTION_ORDER_STATES,
+	OPTION_TYPES,
 	ORDER_SIDES,
+	type OptionOrderState,
+	type OptionType,
 	type OrderSide,
+	POSITION_EFFECTS,
+	type PositionEffect,
 	type Submitted
 } from "#robinhood.ts"
 import ACCOUNTS from "#test/robinhood-answers/get_accounts.json" with { type: "json" }
@@ -295,8 +302,13 @@ export const filledWire = (drawn: typeof filledGen extends Gen<infer A> ? A : ne
 		created: CREATED
 	})
 
-/** The listings that page: positions, orders and pending approvals. */
-const PAGED = ["get_equity_positions", "get_equity_orders", "get_trade_approvals"] as const
+/** The listings that page: positions, equity orders, option orders and pending approvals. */
+const PAGED = [
+	"get_equity_positions",
+	"get_equity_orders",
+	"get_option_orders",
+	"get_trade_approvals"
+] as const
 
 /** How a listing's last page says it is the last: by leaving `next` out, or by writing it empty. */
 const LAST_PAGES = ["absent", "empty"] as const
@@ -355,6 +367,30 @@ export const pageOf = (
 						fees: ZERO,
 						placed: "agent",
 						created: CREATED
+					})
+				),
+				...cursor
+			})
+		case "get_option_orders":
+			return answerOf({
+				orders: Arr.map(names, (name) =>
+					optionOrderWire({
+						id: name,
+						symbol: "AAPL",
+						state: "filled",
+						quantity: BigDecimal.fromBigInt(1n),
+						processed: BigDecimal.fromBigInt(1n),
+						placed: "owner",
+						created: CREATED,
+						legs: [
+							{
+								side: "buy",
+								effect: "open",
+								optionType: "call",
+								expiration: Option.getOrThrow(dayOf("2026-12-18")),
+								strike: BigDecimal.fromBigInt(200n)
+							}
+						]
 					})
 				),
 				...cursor
@@ -427,6 +463,46 @@ export const closeGen: Gen<
 					interpolated: source.draw(boolean)
 				})
 })
+
+/** One drawn option order for wash-sale acquisition classification. */
+export const optionAcquisitionGen: Gen<
+	Readonly<{
+		state: OptionOrderState
+		filled: boolean
+		side: OrderSide
+		effect: PositionEffect
+		optionType: OptionType
+	}>
+> = (source) => ({
+	state: source.draw(element(OPTION_ORDER_STATES)),
+	filled: source.draw(boolean),
+	side: source.draw(element(ORDER_SIDES)),
+	effect: source.draw(element(POSITION_EFFECTS)),
+	optionType: source.draw(element(OPTION_TYPES))
+})
+
+/** The drawn option order as get_option_orders writes it. */
+export const optionAcquisitionWire = (
+	drawn: typeof optionAcquisitionGen extends Gen<infer A> ? A : never
+): Json =>
+	optionOrderWire({
+		id: "opt-1",
+		symbol: "AAPL",
+		state: drawn.state,
+		quantity: BigDecimal.fromBigInt(1n),
+		processed: drawn.filled ? BigDecimal.fromBigInt(1n) : ZERO,
+		placed: "owner",
+		created: CREATED,
+		legs: [
+			{
+				side: drawn.side,
+				effect: drawn.effect,
+				optionType: drawn.optionType,
+				expiration: Option.getOrThrow(dayOf("2026-12-18")),
+				strike: BigDecimal.fromBigInt(200n)
+			}
+		]
+	})
 
 /** The recorded quotes answer, its first quote alone, paired with the close drawn. */
 export const closeAnswerOf = (drawn: typeof closeGen extends Gen<infer A> ? A : never): Json =>

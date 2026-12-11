@@ -3,10 +3,13 @@
  * amount compared exactly. Oracle: §8 and §6.1 as written, each rule restated over the drawn case.
  */
 import { assert } from "@bjornpagen/testing/assert"
+import { element, finite } from "@bjornpagen/testing/gen"
 import { property } from "@bjornpagen/testing/property"
+import { ACCOUNT_TYPES } from "@rdx25/adapters/robinhood"
 import { holdings, quantity } from "@rdx25/core/tax"
 import { Array as Arr, BigDecimal, DateTime, Duration, Effect } from "effect"
 import {
+	limitedMarginEnabled,
 	membershipSteady,
 	quotesFresh,
 	sharesApart,
@@ -16,6 +19,7 @@ import {
 } from "#gates.ts"
 import { membershipChanges } from "#plan.ts"
 import {
+	ACCOUNT_NOT_LIMITED_MARGIN,
 	bookOf,
 	CIKS,
 	cents,
@@ -273,3 +277,35 @@ export const sharesReconcileExactly = property.explore(sharesGen, {
 		}
 	]
 })
+
+export const limitedMarginRequired = property.exhaust(
+	finite((source) => source.draw(element(ACCOUNT_TYPES))),
+	{
+		box: "all 3 Robinhood account trading-permission types (cash, margin, limited_margin)",
+		needs: {},
+		situations: ["limited_margin", "cash", "margin"],
+		check: (_resources, c) => (type) =>
+			Effect.sync(() => {
+				c.note(type)
+				const failures = limitedMarginEnabled({ number: "500000000", type })
+				assert.deepEqual(
+					Arr.map(failures, (failure) => failure.gate),
+					type === "limited_margin" ? [] : [ACCOUNT_NOT_LIMITED_MARGIN],
+					"only a limited_margin account passes the limited-margin gate"
+				)
+			}),
+		oracle: {
+			kind: "specification",
+			name: "§5: the Agentic account must be limited_margin so sale proceeds settle into buying power immediately"
+		},
+		kept: [],
+		kills: [
+			{
+				file: "packages/bot/src/gates.ts",
+				original: '\taccount.type === "limited_margin"',
+				replacement: "\ttrue",
+				why: "A cash account passes the gate, and buys sized against same-day sale proceeds fail at the broker."
+			}
+		]
+	}
+)

@@ -5717,5 +5717,324 @@
 			"required": ["data", "guide"],
 			"additionalProperties": false
 		}
+	},
+	"get_option_orders": {
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"account_number": {
+					"type": "string",
+					"description": "Brokerage account number. Must come from the user or be clearly implied — never default from get_accounts."
+				},
+				"order_id": {
+					"type": "string",
+					"description": "Filter to a single order by UUID. The response shape is unchanged (orders[] with at most one entry); empty when the order does not belong to account_number."
+				},
+				"state": {
+					"type": "string",
+					"description": "Filter by single state: queued, unconfirmed, confirmed, partially_filled, filled, rejected, cancelled, failed, voided. An order with a cancel request pending keeps its open state here and shows as pending_cancelled only in results."
+				},
+				"state_group": {
+					"type": "string",
+					"description": "Filter by state group: 'open' or 'closed'. 'open' covers orders that can still fill, including ones with a cancel request pending; 'closed' covers filled, cancelled, rejected, failed, and voided orders."
+				},
+				"created_at_gte": {
+					"type": "string",
+					"description": "Lower bound (inclusive). ISO 8601 UTC or YYYY-MM-DD; naive values are interpreted as UTC."
+				},
+				"updated_at_gte": {
+					"type": "string",
+					"description": "Lower bound (inclusive) on when the order last changed, such as a fill, cancel, or state change. ISO 8601 UTC or YYYY-MM-DD; naive values are interpreted as UTC."
+				},
+				"chain_ids": {
+					"type": "string",
+					"description": "Comma-separated chain UUIDs (from get_option_chains) to filter by underlying."
+				},
+				"underlying_type": {
+					"type": "string",
+					"description": "'equity' or 'index'."
+				},
+				"placed_agent": {
+					"type": "string",
+					"description": "Filter by the source that finally submitted or approved the order: 'user', 'agentic' (MCP), 'recurring', 'drip', etc. To find agent-initiated orders, use agent_initiated instead: an approved order is submitted by the customer and reads 'user' here."
+				},
+				"agent_initiated": {
+					"type": ["null", "boolean"],
+					"description": "true returns only agent-initiated orders (any agent, not just this one), whether an agent submitted them directly or the customer approved them in the Robinhood app; false returns only orders the customer created with no agent involved. Omit for all orders."
+				},
+				"cursor": {
+					"type": "string",
+					"description": "Pagination cursor. Omit for the first page; for the next page, pass the prior response's next value back verbatim."
+				}
+			},
+			"required": ["account_number"],
+			"additionalProperties": false
+		},
+		"outputSchema": {
+			"type": "object",
+			"properties": {
+				"data": {
+					"type": "object",
+					"properties": {
+						"orders": {
+							"type": ["null", "array"],
+							"items": {
+								"type": ["null", "object"],
+								"properties": {
+									"id": {
+										"type": "string",
+										"description": "Order UUID; needed by cancel_option_order."
+									},
+									"ref_id": {
+										"type": "string",
+										"description": "Idempotency key the order is stored under, unique per account. Usually the ref_id passed to place_option_order; an order placed through a trade approval carries that approval's id instead. Omitted when the order has none."
+									},
+									"chain_id": {
+										"type": "string",
+										"description": "Option chain UUID."
+									},
+									"chain_symbol": {
+										"type": "string",
+										"description": "Underlying ticker (e.g. 'AAPL', 'SPX')."
+									},
+									"state": {
+										"type": "string",
+										"description": "Lifecycle state: queued, unconfirmed, confirmed, partially_filled, filled, rejected, cancelled, failed, voided, pending_cancelled."
+									},
+									"type": {
+										"type": "string",
+										"description": "Order type: 'limit' or 'market'. Combine with trigger to recover user-facing type: limit+immediate=limit, market+immediate=market, limit+stop=stop_limit, market+stop=stop_market."
+									},
+									"trigger": {
+										"type": "string",
+										"description": "'immediate' or 'stop'."
+									},
+									"direction": {
+										"type": "string",
+										"description": "'debit' (you pay) or 'credit' (you receive) on the overall order."
+									},
+									"quantity": {
+										"type": "string",
+										"description": "Contracts originally requested."
+									},
+									"processed_quantity": {
+										"type": "string",
+										"description": "Contracts filled so far."
+									},
+									"pending_quantity": {
+										"type": "string",
+										"description": "Contracts still working."
+									},
+									"canceled_quantity": {
+										"type": "string",
+										"description": "Contracts cancelled."
+									},
+									"price": {
+										"type": "string",
+										"description": "Limit price per contract."
+									},
+									"stop_price": {
+										"type": ["null", "string"],
+										"description": "Stop trigger; null for non-stop orders."
+									},
+									"premium": {
+										"type": "string",
+										"description": "Total order premium (price × quantity × multiplier)."
+									},
+									"processed_premium": {
+										"type": "string",
+										"description": "Premium realized on fills so far."
+									},
+									"trade_value_multiplier": {
+										"type": "string",
+										"description": "Contract multiplier; typically '100'."
+									},
+									"time_in_force": {
+										"type": "string",
+										"description": "'gfd' or 'gtc'."
+									},
+									"market_hours": {
+										"type": "string",
+										"description": "'regular_hours', 'regular_curb_hours', or 'regular_curb_overnight_hours'."
+									},
+									"opening_strategy": {
+										"type": ["null", "string"],
+										"description": "Recognized opening strategy (e.g. 'long_call', 'iron_condor'); null when not derivable."
+									},
+									"closing_strategy": {
+										"type": ["null", "string"],
+										"description": "Recognized closing strategy; null when not derivable."
+									},
+									"placed_agent": {
+										"type": "string",
+										"description": "Source that finally submitted or approved the order: 'user' (app), 'agentic' (MCP), 'recurring', 'drip', etc. An agent-proposed order the customer approved in the app reads 'user' here; use agent_initiated to recognize it as agent-initiated."
+									},
+									"agent_initiated": {
+										"type": "boolean",
+										"description": "True when the order originated from an agent's request, regardless of who submitted it: either an agent submitted it directly (Trade Approvals off), or the customer reviewed an agent's proposal and approved it in the Robinhood app (Trade Approvals on). Identifies agent-initiated orders in general, not orders initiated by this agent specifically. False when the customer created the order in the app with no agent involved."
+									},
+									"created_at": {
+										"type": "string",
+										"description": "ISO 8601 creation time."
+									},
+									"updated_at": {
+										"type": "string",
+										"description": "ISO 8601 last update time."
+									},
+									"last_transaction_at": {
+										"type": ["null", "string"],
+										"description": "ISO 8601 time of the most recent fill/cancel/reject; null on a brand-new unfilled order."
+									},
+									"reject_reason": {
+										"type": "string",
+										"description": "Free-text reason when state is 'rejected'."
+									},
+									"is_replaceable": {
+										"type": "boolean",
+										"description": "True when this order is eligible for replace_option_order — cancelable, not already pending-cancel, and not in an in-flight replacement chain."
+									},
+									"legs": {
+										"type": ["null", "array"],
+										"items": {
+											"type": "object",
+											"properties": {
+												"id": {
+													"type": "string",
+													"description": "Leg UUID."
+												},
+												"option_id": {
+													"type": "string",
+													"description": "Option instrument UUID. May be omitted on legacy orders that only carry the option URL."
+												},
+												"side": {
+													"type": "string",
+													"description": "'buy' or 'sell' for this leg."
+												},
+												"position_effect": {
+													"type": "string",
+													"description": "'open' or 'close'."
+												},
+												"ratio_quantity": {
+													"type": "integer",
+													"description": "Contracts for this leg per unit of the order's quantity."
+												},
+												"expiration_date": {
+													"type": "string",
+													"description": "YYYY-MM-DD contract expiration."
+												},
+												"strike_price": {
+													"type": "string",
+													"description": "Contract strike."
+												},
+												"option_type": {
+													"type": "string",
+													"description": "'call' or 'put'."
+												},
+												"executions": {
+													"type": ["null", "array"],
+													"items": {
+														"type": "object",
+														"properties": {
+															"id": {
+																"type": "string",
+																"description": "Execution UUID."
+															},
+															"price": {
+																"type": "string",
+																"description": "Fill price per contract."
+															},
+															"quantity": {
+																"type": "string",
+																"description": "Contracts filled in this execution."
+															},
+															"settlement_date": {
+																"type": "string",
+																"description": "YYYY-MM-DD settlement date."
+															},
+															"trade_date": {
+																"type": "string",
+																"description": "YYYY-MM-DD trade date."
+															},
+															"timestamp": {
+																"type": "string",
+																"description": "ISO 8601 fill time."
+															}
+														},
+														"required": [
+															"id",
+															"price",
+															"quantity",
+															"settlement_date",
+															"trade_date",
+															"timestamp"
+														],
+														"additionalProperties": false
+													},
+													"description": "Per-fill detail for this leg."
+												}
+											},
+											"required": [
+												"id",
+												"side",
+												"position_effect",
+												"ratio_quantity",
+												"expiration_date",
+												"strike_price",
+												"option_type"
+											],
+											"additionalProperties": false
+										},
+										"description": "Per-leg detail; single-leg orders are standard."
+									}
+								},
+								"required": [
+									"id",
+									"chain_id",
+									"chain_symbol",
+									"state",
+									"type",
+									"trigger",
+									"direction",
+									"quantity",
+									"processed_quantity",
+									"pending_quantity",
+									"canceled_quantity",
+									"price",
+									"stop_price",
+									"premium",
+									"processed_premium",
+									"trade_value_multiplier",
+									"time_in_force",
+									"market_hours",
+									"opening_strategy",
+									"closing_strategy",
+									"placed_agent",
+									"agent_initiated",
+									"created_at",
+									"last_transaction_at",
+									"is_replaceable",
+									"legs"
+								],
+								"additionalProperties": false
+							},
+							"description": "Option orders on this page, newest first. Empty when the cursor has no rows."
+						},
+						"next": {
+							"type": "string",
+							"description": "Opaque cursor for the next page — NOT a URL. When non-empty more pages exist: call this tool again with cursor set to this value verbatim, leaving the other arguments unchanged. Empty on the last page."
+						}
+					},
+					"description": "Tool-specific result payload; see the inner properties for fields.",
+					"required": ["orders"],
+					"additionalProperties": false
+				},
+				"guide": {
+					"type": "string",
+					"description": "Describe orders by chain_symbol, opening_strategy or closing_strategy, state, quantity (with processed_quantity when partially filled), and premium; show id when cancellation may follow. Source chain_symbol from the response directly — never infer. Describe agent_initiated=true orders as agent-initiated even when placed_agent is 'user' (the customer approved them in the app), without claiming this agent placed them; mention placed_agent when not 'user'. Recover the user-facing order type from type+trigger (limit+immediate=limit, market+immediate=market, limit+stop=stop_limit, market+stop=stop_market) and surface price for limit/stop_limit, stop_price for stop_limit/stop_market. is_replaceable=true marks orders eligible for replace_option_order (cancel-and-replace on the same contract). When next is non-empty more pages exist — call this tool again with cursor set to that value verbatim."
+				}
+			},
+			"required": ["data", "guide"],
+			"additionalProperties": false
+		}
 	}
 }

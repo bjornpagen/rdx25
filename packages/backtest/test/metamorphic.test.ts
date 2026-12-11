@@ -20,7 +20,7 @@ import {
 } from "@rdx25/core/test/scenarios"
 import { Array as Arr, BigDecimal, Effect } from "effect"
 import { ACCURACY, apart, blackedOutOf, extremeGen, reversed } from "#test/metamorphic.fixtures.ts"
-import { decideWith, solverNeed, spentBy, withinCash } from "#test/solver.fixtures.ts"
+import { decideWith, solverNeed, spentBy, withinBudget } from "#test/solver.fixtures.ts"
 
 export const orderOfIssuersIrrelevant = property.explore(scenarioGen, {
 	needs: { solver: solverNeed },
@@ -90,7 +90,7 @@ export const extremesEndCleanly = property.explore(extremeGen, {
 					assert.equal(step.kind, "decided", "an empty account is decided without a solve")
 					return
 				}
-				const { outcome } = yield* decideWith(solver, DECISION, scenario)
+				const { outcome, primal } = yield* decideWith(solver, DECISION, scenario)
 				if (outcome.kind === "halted") {
 					return
 				}
@@ -114,9 +114,9 @@ export const extremesEndCleanly = property.explore(extremeGen, {
 								? [`${sale.issuer} sold a locked lot`]
 								: []
 						),
-						...(withinCash(scenario, account, spent)
+						...(withinBudget(scenario, primal, account, spent)
 							? []
-							: [`spent ${BigDecimal.format(spent)} of ${BigDecimal.format(scenario.cash)}`])
+							: [`spent ${BigDecimal.format(spent)} past limited-margin budget`])
 					],
 					[],
 					"the orders keep §4.4's rules"

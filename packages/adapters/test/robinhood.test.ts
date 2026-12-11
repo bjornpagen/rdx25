@@ -17,7 +17,7 @@ import { decimalText } from "@rdx25/json"
 import { Array as Arr, BigDecimal, Effect, Exit, Option, Schema } from "effect"
 import { answerOf } from "#oauth.ts"
 import { answerOf as written, conformance, portfolioWire } from "#robinhood-wire.ts"
-import { botTagOfRef, OrderTag, robinhoodOf, tagOf } from "#robinhood.ts"
+import { acquiresUnderlying, botTagOfRef, OrderTag, robinhoodOf, tagOf } from "#robinhood.ts"
 import { SINCE } from "#test/boundary.fixtures.ts"
 import {
 	type Call,
@@ -29,6 +29,8 @@ import {
 	filledGen,
 	filledWire,
 	formGen,
+	optionAcquisitionGen,
+	optionAcquisitionWire,
 	pageOf,
 	pagesGen,
 	placeAnswerOf,
@@ -303,10 +305,15 @@ export const listingsReadOverEveryPage = property.explore(pagesGen, {
 							broker.orders("500000000", SINCE),
 							Arr.map((order) => order.id)
 						)
-					: Effect.map(
-							broker.pending("500000000"),
-							Arr.map((approval) => approval.id)
-						)
+					: drawn.tool === "get_option_orders"
+						? Effect.map(
+								broker.optionOrders("500000000", SINCE),
+								Arr.map((order) => order.id)
+							)
+						: Effect.map(
+								broker.pending("500000000"),
+								Arr.map((approval) => approval.id)
+							)
 			assert.deepEqual(read, Arr.flatten(drawn.pages), "every item of every page is read, in order")
 			assert.deepEqual(
 				Arr.map(calls, (call) => call.args["cursor"] ?? null),
@@ -585,7 +592,7 @@ export const totalReadToTheMicroDollar = property.explore(portfolioGen, {
 			)
 			const portfolio = yield* robinhoodOf(
 				scriptedPort(
-					[written(portfolioWire({ equity, cash: drawn.cash, settled: drawn.cash }))],
+					[written(portfolioWire({ equity, cash: drawn.cash, buyingPower: drawn.cash }))],
 					[]
 				)
 			).portfolio("500000000")
@@ -615,6 +622,69 @@ export const totalReadToTheMicroDollar = property.explore(portfolioGen, {
 				'\t\t\t\ttotal: BigDecimal.round(answer.data.total_value, {\n\t\t\t\t\tscale: DOLLAR_SCALE,\n\t\t\t\t\tmode: "half-even"\n\t\t\t\t}),',
 			replacement: "\t\t\t\ttotal: answer.data.total_value,",
 			why: "An account holding fractional shares is valued past the micro-dollar, the ledger refuses the day's decision, and the tick sends no order."
+		}
+	]
+})
+
+export const optionAcquisitionsDetected = property.exhaust(finite(optionAcquisitionGen), {
+	box: "all 160 combinations of option order state (10), fill status (2), leg side (2), option type (2), and position effect (2)",
+	needs: {},
+	situations: [
+		"an opening long call",
+		"an opening short put",
+		"a closing leg",
+		"a cancelled unfilled order"
+	],
+	check: (_resources, c) => (drawn) =>
+		Effect.gen(function* () {
+			const open =
+				drawn.state === "queued" ||
+				drawn.state === "unconfirmed" ||
+				drawn.state === "confirmed" ||
+				drawn.state === "partially_filled" ||
+				drawn.state === "pending_cancelled"
+			const rightToAcquire =
+				drawn.effect === "open" &&
+				((drawn.optionType === "call" && drawn.side === "buy") ||
+					(drawn.optionType === "put" && drawn.side === "sell"))
+			if (drawn.effect === "close") {
+				c.note("a closing leg")
+			} else if (drawn.optionType === "call" && drawn.side === "buy") {
+				c.note("an opening long call")
+			} else if (drawn.optionType === "put" && drawn.side === "sell") {
+				c.note("an opening short put")
+			}
+			if (!open && !drawn.filled) {
+				c.note("a cancelled unfilled order")
+			}
+			const [order] = yield* robinhoodOf(
+				scriptedPort([written({ orders: [optionAcquisitionWire(drawn)] })], [])
+			).optionOrders("500000000", SINCE)
+			assert.equal(
+				order !== undefined && acquiresUnderlying(order),
+				(drawn.filled || open) && rightToAcquire,
+				"an option order acquires the underlying exactly when filled or working with an opening long call or short put"
+			)
+		}),
+	oracle: {
+		kind: "specification",
+		name: "IRS §1091(a) and Rev. Rul. 85-87: opening long calls and short puts are contracts/options to acquire the underlying"
+	},
+	kept: [],
+	kills: [
+		{
+			file: "packages/adapters/src/robinhood.ts",
+			original:
+				'\t\t\t((leg.optionType === "call" && leg.side === "buy") ||\n\t\t\t\t(leg.optionType === "put" && leg.side === "sell"))',
+			replacement: '\t\t\t(leg.optionType === "call" && leg.side === "buy")',
+			why: "An opening short put is not treated as an acquisition contract, letting a loss sale wash against it."
+		},
+		{
+			file: "packages/adapters/src/robinhood.ts",
+			original:
+				'\t(BigDecimal.isPositive(order.filled) || optionOrderPhaseOf(order).kind === "open") &&',
+			replacement: "\tBigDecimal.isPositive(order.filled) &&",
+			why: "An open working call order is ignored until filled, so a harvest today washes when the option fills."
 		}
 	]
 })

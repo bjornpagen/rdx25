@@ -104,8 +104,7 @@ export const tinyDecisionIsOptimal = property.explore(tinyGen, {
 				[
 					...Arr.filter(
 						Arr.zip(raw.buys, decided.buys),
-						([solved, kept]) =>
-							Math.abs(solved - kept) > 1e-6 * BigDecimal.toNumberUnsafe(scenario.cash)
+						([solved, kept]) => Math.abs(solved - kept) > 1e-6 * reference.account
 					),
 					...Arr.filter(
 						Arr.zip(raw.sold, decided.sold),

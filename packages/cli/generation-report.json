@@ -44,7 +44,7 @@
 	"inputs": [
 		{
 			"document": "owner.json",
-			"sha256": "f96c7c19c75691734415c7764ac2e1e8c448fd2f30eeca47f4459b65611ddd5c"
+			"sha256": "0f84148034b26d6bb9bb5fbe4e04a90ce8794a86bc8b6b1d73963a341c67e0be"
 		},
 		{
 			"document": "../../../scripts/cli-owner.config.json",
@@ -108,18 +108,6 @@
 			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
 			"openapi": "3.2.0",
 			"pointer": "/components/schemas/editor.state.outcome/properties/data/contentSchema",
-			"row": "SCH-57",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-57/not-asserted",
-			"document": "owner.json",
-			"element": "Schema contentSchema",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.4hdcaeryh7zozhakacn7ifllhevqmwma5rhght43ojspj6hrtnqa/properties/data/contentSchema",
 			"row": "SCH-57",
 			"scope": "element",
 			"severity": "notice",
@@ -203,7 +191,7 @@
 			"element": "Schema contentSchema",
 			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
 			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.e6iwgi7gafvlpgn7fhryddbr4k23shk54cwxdnhcrrkg4hfrs5fq/properties/data/contentSchema",
+			"pointer": "/components/schemas/shared.hfunqocxhfq4dhsmz4fs237ybf3sdywls2obaykjpzpxesisfy4a/properties/data/contentSchema",
 			"row": "SCH-57",
 			"scope": "element",
 			"severity": "notice",
@@ -325,6 +313,18 @@
 			"openapi": "3.2.0",
 			"pointer": "/components/schemas/shared.s6omudvelxrlwu7ri3zae6cyikrbd6c45wbo6z53idisv6icrbta/properties/data/contentSchema/properties/key/const",
 			"row": "SCH-28",
+			"scope": "element",
+			"severity": "notice",
+			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+		},
+		{
+			"code": "SCH-57/not-asserted",
+			"document": "owner.json",
+			"element": "Schema contentSchema",
+			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+			"openapi": "3.2.0",
+			"pointer": "/components/schemas/shared.tgoyxzyxjhf3z6yq6n22tcfces7ohfl65fo75z5lpzim5i5fsunq/properties/data/contentSchema",
+			"row": "SCH-57",
 			"scope": "element",
 			"severity": "notice",
 			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"

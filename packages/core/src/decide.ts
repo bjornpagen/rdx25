@@ -82,11 +82,13 @@ export type Locked = Readonly<{ issuer: Issuer; lot: Lot; reason: LockReason }>
 
 /**
  * What the decision reads of the day besides the book: the day, each issuer's exact price at the tick, the target
- * weights, the annualized covariance of any list of issuers, the settled cash a purchase may spend (the book's cash less
- * any open IPO reserve), the issuers under the IPO flipping lock, every purchase of an issuer in every declared
- * account, this one included, by day (§6.3): a loss sale washes against any of them in the 30 days before it, whether
- * or not its shares are still held; and the tax year of the whole return before today's sales (§4.2), every account's
- * gains and the loss carried in, which prices each lot's gain.
+ * weights, the annualized covariance of any list of issuers, the buying power a purchase may spend before today's sales
+ * (the account's unleveraged buying power less any open IPO reserve), the issuers under the IPO flipping lock, every
+ * purchase or option acquisition of an issuer in every account of the login, this one included, by day (§6.3: a loss
+ * sale washes against any of them in the 30 days before it, whether or not its shares are still held), every equity
+ * sale in another taxable account of the login by day (§6.3: a purchase within 30 days after it may wash a loss there),
+ * and the tax year of the whole return before today's sales (§4.2), every account's gains and the loss carried in,
+ * which prices each lot's gain.
  */
 export type Market = Readonly<{
 	today: Day
@@ -96,6 +98,7 @@ export type Market = Readonly<{
 	spendable: BigDecimal.BigDecimal
 	flipLocked: ReadonlyArray<Issuer>
 	purchases: ReadonlyArray<readonly [Issuer, Day]>
+	sales: ReadonlyArray<readonly [Issuer, Day]>
 	year: TaxYear
 }>
 
@@ -186,10 +189,11 @@ const buyableShare = (lock: BuyLock): number => (lock.kind === "open" ? 1 : 0)
  * The day's QP (§4.3) in Clarabel's standard form over z = [u, x, t]: purchases u per issuer as shares of the account
  * (b = uV dollars), the sold fraction x of each lot, and t = Lᵀd, the tracking gap through Σ's Cholesky factor, so
  * γ‖t‖² is γ dᵀΣd. The tax and trading-cost terms are linear in u and x. Constraints: t = Lᵀd; u ≥ 0; u ≤ 1 for buyable
- * issuers and 0 otherwise; Σu ≤ spendable cash over V; 0 ≤ x ≤ its lock. Which lots a sale takes is the solver's own
- * choice, each lot at its own price, since every sale names its lots (§5). Purchases are shares of V, not dollars, so every coefficient is of order one whatever the account's
- * size: in dollars the trading cost's κ/V falls below the solver's tolerances on an account of a few hundred thousand
- * dollars, and the solver stops seeing it.
+ * issuers and 0 otherwise; Σu − e⁻ᵏ Σ vⱼ xⱼ ≤ spendable buying power over V (limited margin: today's expected sale
+ * proceeds are immediately spendable without borrowing); 0 ≤ x ≤ its lock. Which lots a sale takes is the solver's own
+ * choice, each lot at its own price, since every sale names its lots (§5). Purchases are shares of V, not dollars, so
+ * every coefficient is of order one whatever the account's size: in dollars the trading cost's κ/V falls below the
+ * solver's tolerances on an account of a few hundred thousand dollars, and the solver stops seeing it.
  */
 const problemOf = (decision: Decision, frame: Frame, locks: Locks): Problem => {
 	const n = frame.issuers.length
@@ -229,8 +233,12 @@ const problemOf = (decision: Decision, frame: Frame, locks: Locks): Problem => {
 		b.push(buyableShare(Arr.getUnsafe(locks.buys, k)))
 		row++
 	}
+	const proceedsFactor = Math.exp(-decision.kappa)
 	for (let k = 0; k < n; k++) {
 		triplets.push([row, bAt(k), 1])
+	}
+	for (const [j, seen] of frame.lots.entries()) {
+		triplets.push([row, xAt(j), -proceedsFactor * seen.valueShare])
 	}
 	b.push(frame.spendable)
 	row++
@@ -290,9 +298,10 @@ const soldDollars = (frame: Frame, solved: Solved, lots: ReadonlyArray<number>) 
 	)
 
 /**
- * The same-day side lock (§4.4.1): an issuer both bought and sold keeps the larger side, its lots locked or its purchase
- * forbidden, since any sale may fill at a loss once κ moves its price, and the purchase beside it would wash that loss.
- * None when no issuer clashes.
+ * The same-day side lock (§4.4.1): an issuer both bought and sold keeps whichever side is more dollars once the
+ * wash-sale roundtrip is stripped out — comparing the net purchase (`bought − sold`) against `sold`, locking its lots
+ * when the net purchase is at least as large as the sale and forbidding its purchase otherwise, since any sale may fill
+ * at a loss once κ moves its price and a purchase beside it would wash that loss. None when no issuer clashes.
  */
 const sideLocked = (frame: Frame, locks: Locks, solved: Solved): Option.Option<Locks> => {
 	const lots = [...locks.lots]
@@ -304,7 +313,7 @@ const sideLocked = (frame: Frame, locks: Locks, solved: Solved): Option.Option<L
 		const sold = soldDollars(frame, solved, group.lots)
 		if (BigDecimal.isGreaterThan(sold, noise) && BigDecimal.isGreaterThan(bought, noise)) {
 			clash = true
-			if (BigDecimal.isGreaterThanOrEqualTo(bought, sold)) {
+			if (bought.pipe(BigDecimal.subtract(sold), BigDecimal.isGreaterThanOrEqualTo(sold))) {
 				for (const j of group.lots) {
 					lots[j] = { kind: "locked", reason: "side" }
 				}
@@ -421,6 +430,9 @@ const ordersOf = (market: Market, frame: Frame, locks: Locks, solved: Solved): O
 		})
 	})
 	const buys: ReadonlyArray<Buy> = Arr.flatMap(frame.issuers, (issuer, k) => {
+		if (Arr.getUnsafe(locks.buys, k).kind !== "open") {
+			return []
+		}
 		const dollars = BigDecimal.floor(
 			BigDecimal.multiply(Arr.getUnsafe(solved.buys, k), frame.account),
 			CENT_SCALE
@@ -436,6 +448,14 @@ const ordersOf = (market: Market, frame: Frame, locks: Locks, solved: Solved): O
  */
 const shareOfAccount = (dollars: BigDecimal.BigDecimal, account: BigDecimal.BigDecimal): number =>
 	dollars.pipe(BigDecimal.divideUnsafe(account), BigDecimal.toNumberUnsafe)
+
+/** Whether an issuer was sold in another taxable account within the wash window: buying it now may wash a loss there. */
+export const soldLately = (
+	sales: ReadonlyArray<readonly [Issuer, Day]>,
+	issuer: Issuer,
+	today: Day
+): boolean =>
+	Arr.some(sales, ([sold, day]) => sold === issuer && day <= today && today - day <= WASH_WINDOW)
 
 /**
  * The day's decision (§4): the locks of §4.1, the QP of §4.3 with each lot's gain priced by the year's tax (§4.2),
@@ -501,7 +521,9 @@ export const decide = (decision: Decision, law: TaxLaw, book: Book, market: Mark
 		groups.push({ issuer, k, lots: places })
 	}
 	const buyLocks = Arr.map(issuers, (issuer): BuyLock =>
-		blocked(book, issuer, today) ? { kind: "blocked", reason: "blackout" } : OPEN
+		blocked(book, issuer, today) || soldLately(market.sales, issuer, today)
+			? { kind: "blocked", reason: "blackout" }
+			: OPEN
 	)
 	const sigma = market.covariance(issuers)
 	const jittered = sigma.values.map((value, index) =>
@@ -547,28 +569,30 @@ export const decide = (decision: Decision, law: TaxLaw, book: Book, market: Mark
 }
 
 /**
- * The day's purchases as they are placed, after the day's sales (§5): scaled down together to the settled cash the
- * day began with, each rounded down to the cent so together they never spend more, any under the broker's minimum
- * dropped, and none of an issuer that is in a blackout once the sales are in, so a purchase never washes a loss sold the
- * same day, even when the solver sold a sliver of a losing lot too small for the side lock to see and the whole-name
- * harvest sold the rest.
+ * The day's purchases as they are placed, after the day's sales (§5): scaled down together to the buying power
+ * available after the sales settle (limited margin), each rounded down to the cent so together they never spend more,
+ * any under the broker's minimum dropped, and none of an issuer that is in a blackout once the sales are in or sold
+ * recently in another taxable account, so a purchase never washes a loss sold here or elsewhere.
  */
 export const purchasable = (
 	buys: ReadonlyArray<Buy>,
-	settled: BigDecimal.BigDecimal,
+	buyingPower: BigDecimal.BigDecimal,
 	book: Book,
-	today: Day
+	today: Day,
+	sales: ReadonlyArray<readonly [Issuer, Day]>
 ): ReadonlyArray<Buy> => {
 	const wanted = BigDecimal.sumAll(Arr.map(buys, (purchase) => purchase.dollars))
-	const affordable = BigDecimal.isLessThanOrEqualTo(wanted, settled)
+	const affordable = BigDecimal.isLessThanOrEqualTo(wanted, buyingPower)
 	return Arr.flatMap(buys, (purchase) => {
 		const dollars = affordable
 			? purchase.dollars
 			: BigDecimal.floor(
-					purchase.dollars.pipe(BigDecimal.multiply(settled), BigDecimal.divideUnsafe(wanted)),
+					purchase.dollars.pipe(BigDecimal.multiply(buyingPower), BigDecimal.divideUnsafe(wanted)),
 					CENT_SCALE
 				)
-		return BigDecimal.isLessThan(dollars, MINIMUM_ORDER) || blocked(book, purchase.issuer, today)
+		return BigDecimal.isLessThan(dollars, MINIMUM_ORDER) ||
+			blocked(book, purchase.issuer, today) ||
+			soldLately(sales, purchase.issuer, today)
 			? []
 			: [{ issuer: purchase.issuer, dollars }]
 	})

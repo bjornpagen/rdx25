@@ -7,15 +7,17 @@ export type Side = (typeof SIDES)[number]
 
 /**
  * The §8 gates a decided day can be held by: an account the reconcile cannot match (a symbol it does not know, shares or
- * lots apart from the ledger, an account it could not read, a purchase not the bot's), a decision it cannot trust (too
- * many membership changes in a week, invalid weights, a cash deficit, a solver status), orders too large (the total sold
- * or one sale past its share of the account), and quotes it cannot trade on (none, or stale).
+ * lots apart from the ledger, an account it could not read, the Agentic account not on limited margin, a purchase not
+ * the bot's), a decision it cannot trust (too many membership changes in a week, invalid weights, a cash deficit, a
+ * solver status), orders too large (the total sold or one sale past its share of the account), and quotes it cannot
+ * trade on (none, or stale).
  */
 export const GATES = [
 	"unknown-symbol",
 	"shares-apart",
 	"lots-apart",
 	"account-unread",
+	"account-not-limited-margin",
 	"foreign-buy",
 	"membership-churn",
 	"weights-invalid",

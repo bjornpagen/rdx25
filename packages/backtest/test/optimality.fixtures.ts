@@ -6,8 +6,8 @@ import { Array as Arr, BigDecimal, Number as Num, Option } from "effect"
 
 /**
  * A tiny scenario the brute-force reference can search: two issuers, up to three lots, and no lock of §4.1 (no lot in
- * its first 30 days or 335 to 365 days old, no blackout, no IPO lock, no purchase elsewhere), in a year with nothing
- * realized or carried, so the feasible set is the QP's own: b ≥ 0, Σb ≤ cash, 0 ≤ x ≤ 1.
+ * its first 30 days or 335 to 365 days old, no blackout, no IPO lock, no purchase or sale elsewhere), in a year with
+ * nothing realized or carried, so the feasible set is the QP's own: b ≥ 0, Σb ≤ cash + e⁻ᵏ Σ xℓ qℓ P, 0 ≤ x ≤ 1.
  */
 export const tinyGen: Gen<Scenario> = (source) => {
 	const issuers = Arr.map(["AAA", "BBB"], (name) => issuerOfTicker(Ticker.make(name)))
@@ -21,6 +21,7 @@ export const tinyGen: Gen<Scenario> = (source) => {
 		blackout: [false, false],
 		flip: [false, false],
 		unseen: [Option.none(), Option.none()],
+		unseenSales: [Option.none(), Option.none()],
 		correlation: source.draw(int(0, 8)) / 10,
 		lots: source.draw(
 			array(
@@ -56,8 +57,8 @@ type Reference = Readonly<{
  * The reference of a tiny scenario: γ dᵀΣd + (1/V) Σ τℓ xℓ (P − Bℓ) qℓ + (κ/V)(Σb + Σ xℓ qℓ P), with dᵢ the post-trade
  * weight gap, Σ the one-factor covariance plus the decision's 1e-10 diagonal, τℓ the year's tax price of the lot's
  * character and the sign of its gain (§4.2), the lots of each issuer in the order drawn, and every point made feasible
- * by clipping and by scaling purchases into the cash. The objective is an estimate, so it is made in floating point from
- * the scenario's exact amounts.
+ * by clipping and by scaling purchases into the limited-margin budget (cash plus expected sale proceeds e⁻ᵏ Σ xℓ qℓ P).
+ * The objective is an estimate, so it is made in floating point from the scenario's exact amounts.
  */
 export const referenceOf = (scenario: Scenario): Reference => {
 	const issuers = scenario.issuers.length
@@ -124,12 +125,19 @@ export const referenceOf = (scenario: Scenario): Reference => {
 		return DECISION.gamma * tracking + tax / account + (DECISION.kappa * traded) / account
 	}
 	const feasible = (point: Point): Point => {
+		const sold = Arr.map(point.sold, (fraction) => Num.clamp(fraction, { minimum: 0, maximum: 1 }))
+		const proceeds = Arr.reduce(
+			lots,
+			0,
+			(sum, lot, j) => sum + Arr.getUnsafe(sold, j) * lot.shares * priceOf(lot.at)
+		)
+		const budget = cash + Math.exp(-DECISION.kappa) * proceeds
 		const buys = Arr.map(point.buys, (dollars) => Math.max(dollars, 0))
 		const spent = Num.sumAll(buys)
-		const scale = spent > cash ? cash / Math.max(spent, Number.MIN_VALUE) : 1
+		const scale = spent > budget ? budget / Math.max(spent, Number.MIN_VALUE) : 1
 		return {
 			buys: Arr.map(buys, (dollars) => dollars * scale),
-			sold: Arr.map(point.sold, (fraction) => Num.clamp(fraction, { minimum: 0, maximum: 1 }))
+			sold
 		}
 	}
 	return {
@@ -212,10 +220,13 @@ export const neighboursOf = (
 		}
 	}
 	const none = Arr.map(around.buys, () => 0)
+	const allSold = Arr.map(around.sold, () => 1)
 	moved.push({ buys: none, sold: Arr.map(around.sold, () => 0) })
-	moved.push({ buys: none, sold: Arr.map(around.sold, () => 1) })
+	moved.push({ buys: none, sold: allSold })
 	for (let k = 0; k < reference.issuers; k++) {
-		moved.push({ buys: Arr.map(none, (_, at) => (at === k ? account : 0)), sold: around.sold })
+		const allBuy = Arr.map(none, (_, at) => (at === k ? account : 0))
+		moved.push({ buys: allBuy, sold: around.sold })
+		moved.push({ buys: allBuy, sold: allSold })
 	}
 	return Arr.map(moved, reference.feasible)
 }

@@ -1,3 +1,4 @@
+import { GATES, type Gate } from "@rdx25/core/execution"
 import {
 	DOLLAR_SCALE,
 	type Day,
@@ -77,28 +78,12 @@ export type Sent = Readonly<
 
 /**
  * The §8 gates, each by the way it fails: a symbol the broker holds that the universe does not know, an issuer's shares
- * or lots apart from the broker's (the ledger reconciles); another account of the login unread (§6.3); a buy the bot
- * did not place (the DRIP preflight); too many membership changes in a week; invalid target weights; settled cash in
- * deficit, which no day trades through; a solver status that is not traded; too much sold in total or in one trim; and
- * a quote missing or stale.
+ * or lots apart from the broker's (the ledger reconciles); another account of the login unread (§6.3); the Agentic
+ * account not on limited margin (§5); a buy the bot did not place (the DRIP preflight); too many membership changes in
+ * a week; invalid target weights; buying power in deficit, which no day trades through; a solver status that is not
+ * traded; too much sold in total or in one trim; and a quote missing or stale.
  */
-export const GATES = [
-	"unknown-symbol",
-	"shares-apart",
-	"lots-apart",
-	"account-unread",
-	"foreign-buy",
-	"membership-churn",
-	"weights-invalid",
-	"cash-deficit",
-	"solver-status",
-	"total-sold",
-	"single-sale",
-	"unquoted",
-	"quote-stale"
-] as const
-
-export type Gate = (typeof GATES)[number]
+export { GATES, type Gate }
 
 /**
  * A §8 gate that failed, and what it saw: shares exactly as the ledger and the broker count them, dollars exact,
@@ -115,6 +100,7 @@ export type GateFailure = Readonly<
 	  }
 	| { gate: "lots-apart"; issuer: Issuer; ledger: number; broker: number }
 	| { gate: "account-unread"; account: string; why: string }
+	| { gate: "account-not-limited-margin"; account: string; type: string }
 	| { gate: "foreign-buy"; issuer: Issuer; order: string }
 	| { gate: "membership-churn"; changes: number; limit: number }
 	| { gate: "weights-invalid"; count: number; sum: number; invalid: number }

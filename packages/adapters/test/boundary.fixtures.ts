@@ -17,16 +17,21 @@ import {
 	approvalWire,
 	barsWire,
 	lotWire,
+	optionOrderWire,
 	orderWire,
 	portfolioWire,
 	positionWire,
 	quoteWire
 } from "#robinhood-wire.ts"
 import {
+	ACCOUNT_TYPES,
 	APPROVAL_STATES,
+	OPTION_ORDER_STATES,
+	OPTION_TYPES,
 	ORDER_SIDES,
 	ORDER_STATES,
 	OrderTag,
+	POSITION_EFFECTS,
 	type Robinhood,
 	type RobinhoodFailure,
 	type RobinhoodTool
@@ -50,6 +55,10 @@ type LeafKind =
 	| "boolean"
 	| "flag"
 	| "state"
+	| "option-state"
+	| "option-type"
+	| "position-effect"
+	| "account-type"
 	| "approval-state"
 	| "side"
 	| "proposed-symbol"
@@ -136,6 +145,10 @@ const BREAKS: Readonly<Record<LeafKind, Arr.NonEmptyReadonlyArray<Json | typeof 
 	boolean: ["true", 1, null, DROP],
 	flag: ["true", 1, null],
 	state: ["pending_cancel", "FILLED", null, DROP, 3],
+	"option-state": ["pending_cancel", "FILLED", null, DROP, 3],
+	"option-type": ["straddle", "CALL", null, DROP, 3],
+	"position-effect": ["exercise", "OPEN", null, DROP, 3],
+	"account-type": ["margin_plus", "CASH", null, DROP, 3],
 	"approval-state": ["PENDING", "approved", null, DROP, 3],
 	side: ["short", null, DROP],
 	"proposed-symbol": [5, "", null],
@@ -292,6 +305,42 @@ const orderGen: Gen<Json> = (source) => {
 	})
 }
 
+/** What the adapter reads of an option order. */
+const OPTION_ORDER_READ: ReadonlyArray<readonly [Path, LeafKind]> = [
+	[["id"], "nonempty"],
+	[["chain_symbol"], "nonempty"],
+	[["state"], "option-state"],
+	[["processed_quantity"], "nonnegative"],
+	[["placed_agent"], "text"],
+	[["agent_initiated"], "boolean"],
+	[["created_at"], "instant"],
+	[["legs", "*", "side"], "side"],
+	[["legs", "*", "position_effect"], "position-effect"],
+	[["legs", "*", "option_type"], "option-type"]
+]
+
+/** An option order on an equity underlying as get_option_orders lists it. */
+const optionOrderGen: Gen<Json> = (source) => {
+	const quantity = BigDecimal.fromBigInt(BigInt(source.draw(int(1, 5))))
+	const filled = source.draw(boolean)
+	return optionOrderWire({
+		id: source.draw(idOf("option-order")),
+		symbol: source.draw(symbol),
+		state: source.draw(element(OPTION_ORDER_STATES)),
+		quantity,
+		processed: filled ? quantity : ZERO,
+		placed: source.draw(element(["agent", "owner", "drip"] as const)),
+		created: source.draw(instant),
+		legs: Array.from({ length: source.draw(int(1, 2)) }, () => ({
+			side: source.draw(element(ORDER_SIDES)),
+			effect: source.draw(element(POSITION_EFFECTS)),
+			optionType: source.draw(element(OPTION_TYPES)),
+			expiration: source.draw(day),
+			strike: source.draw(cents(100, 99_900))
+		}))
+	})
+}
+
 /** A trade approval of an equity market order, for shares or for dollars, in any state. */
 const approvalGen: Gen<Json> = (source) =>
 	approvalWire({
@@ -397,7 +446,12 @@ const writtenAnswer = (tool: RobinhoodTool, giant: boolean): Gen<Built> => {
 					drawn(source.draw(countOf(giant)), (inner) =>
 						accountWire({
 							number: String(inner.draw(int(500_000_000, 599_999_999))),
-							agentic: inner.draw(boolean)
+							agentic: inner.draw(boolean),
+							type: inner.draw(element(ACCOUNT_TYPES)),
+							brokerageAccountType: inner.draw(
+								element(["individual", "ira_roth", "ira_traditional"] as const)
+							),
+							permanentlyDeactivated: inner.draw(boolean)
 						})
 					)
 				)
@@ -405,7 +459,10 @@ const writtenAnswer = (tool: RobinhoodTool, giant: boolean): Gen<Built> => {
 					{ accounts: source.draw(listed(accounts)) },
 					[
 						[["accounts", "*", "account_number"], "nonempty"],
-						[["accounts", "*", "agentic_allowed"], "boolean"]
+						[["accounts", "*", "type"], "account-type"],
+						[["accounts", "*", "brokerage_account_type"], "nonempty"],
+						[["accounts", "*", "agentic_allowed"], "boolean"],
+						[["accounts", "*", "permanently_deactivated"], "boolean"]
 					],
 					Option.some(accounts.length),
 					[]
@@ -413,12 +470,15 @@ const writtenAnswer = (tool: RobinhoodTool, giant: boolean): Gen<Built> => {
 			}
 		case "get_portfolio":
 			return (source) => {
-				const settled = source.draw(cents(-10_000, 9_999_999))
+				const buyingPower = source.draw(cents(-10_000, 9_999_999))
 				return built(
 					portfolioWire({
 						equity: source.draw(cents(0, 99_999_999)),
-						cash: settled.pipe(BigDecimal.max(ZERO), BigDecimal.sum(source.draw(cents(0, 100000)))),
-						settled
+						cash: buyingPower.pipe(
+							BigDecimal.max(ZERO),
+							BigDecimal.sum(source.draw(cents(0, 100000)))
+						),
+						buyingPower
 					}),
 					[
 						[["total_value"], "decimal"],
@@ -587,6 +647,16 @@ const writtenAnswer = (tool: RobinhoodTool, giant: boolean): Gen<Built> => {
 				return built(
 					{ orders: source.draw(listed(orders)) },
 					under(["orders", "*"], ORDER_READ),
+					Option.some(orders.length),
+					[]
+				)
+			}
+		case "get_option_orders":
+			return (source) => {
+				const orders = source.draw(drawn(source.draw(countOf(giant)), optionOrderGen))
+				return built(
+					{ orders: source.draw(listed(orders)) },
+					under(["orders", "*"], OPTION_ORDER_READ),
 					Option.some(orders.length),
 					[]
 				)
@@ -781,6 +851,7 @@ const ROBINHOOD_CALLED: Arr.NonEmptyReadonlyArray<RobinhoodTool> = [
 	"get_equity_quotes",
 	"get_equity_historicals",
 	"get_equity_orders",
+	"get_option_orders",
 	"get_trade_approvals",
 	"review_equity_order",
 	"place_equity_order",
@@ -970,6 +1041,8 @@ export const robinhoodCall = (
 			return service.historicals(["AAPL"], SINCE)
 		case "get_equity_orders":
 			return service.orders(ACCOUNT, SINCE)
+		case "get_option_orders":
+			return service.optionOrders(ACCOUNT, SINCE)
 		case "get_trade_approvals":
 			return service.pending(ACCOUNT)
 		case "review_equity_order":

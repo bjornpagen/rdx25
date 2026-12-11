@@ -103,7 +103,9 @@ const program = Effect.gen(function* () {
 				day,
 				hours: "regular",
 				deposit: day.deposit,
-				purchases: []
+				purchases: [],
+				optionPurchases: [],
+				sales: []
 			})),
 			broker: {
 				fill: { kind: "at-once" },
@@ -111,7 +113,15 @@ const program = Effect.gen(function* () {
 				faults: [],
 				halfSpread: 0.0001,
 				page: PAGE,
-				accounts: [{ number: AGENTIC, agentic: true }]
+				accounts: [
+					{
+						number: AGENTIC,
+						agentic: true,
+						type: "limited_margin",
+						brokerageAccountType: "individual",
+						permanentlyDeactivated: false
+					}
+				]
 			},
 			live: true,
 			rerun: false,

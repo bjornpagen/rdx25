@@ -116,12 +116,12 @@ one convex problem per day. on top of it sit only constraints that come from the
 
 ### 4.1 locks (law and broker only)
 
-| lock            | rule                                                                                                                | source                                                                               |
-| --------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| wash, buy side  | b_i = 0 for 31 days after a loss sale of the issuer                                                                 | IRS §1091                                                                            |
-| wash, sell side | no lot of an issuer can be sold within 30 days after any buy of it, held or sold since, in any account of the login | IRS §1091                                                                            |
-| 365-day cliff   | a winning lot aged 335–365 days can't be sold (it is about to drop from 38.8% to 18.8%)                             | tax rates                                                                            |
-| ipo flipping    | if you took an IPO Access allocation, no lot of that issuer can be sold for 30 days after the IPO date              | Robinhood IPO Access policy (a sale within 30 days may block IPO Access for 60 days) |
+| lock            | rule                                                                                                                                                                   | source                                                                               |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| wash, buy side  | b_i = 0 for 31 days after a loss sale of the issuer here, or within 30 days after any filled or open equity sale in another taxable account                            | IRS §1091                                                                            |
+| wash, sell side | no lot of an issuer can be sold within 30 days after any filled or open equity buy or acquiring option order (long call, short put) in any active account of the login | IRS §1091, Rev. Rul. 2008-5                                                          |
+| 365-day cliff   | a winning lot aged 335–365 days can't be sold (it is about to drop from 38.8% to 18.8%)                                                                                | tax rates                                                                            |
+| ipo flipping    | if you took an IPO Access allocation, no lot of that issuer can be sold for 30 days after the IPO date                                                                 | Robinhood IPO Access policy (a sale within 30 days may block IPO Access for 60 days) |
 
 ### 4.2 tax price
 
@@ -157,12 +157,12 @@ $$
 d_i = \frac{\sum_{\ell \in i}(1-x_\ell)\,q_\ell P_i + b_i}{V} - w^*_i
 $$
 
-the solver sees each purchase as u_i = b_i / V, a share of the account, and Σ u ≤ settled cash / V: the same problem with every coefficient of order one, so the solver's tolerances mean the same thing for an account of any size. written in dollars, κ/V on an account of a few hundred thousand dollars falls below those tolerances and the solver stops seeing the trading cost.
+the solver sees each purchase as u_i = b_i / V, a share of the account, and Σ u − e⁻ᵏ Σ v_j x_j ≤ spendable buying power / V: the same problem with every coefficient of order one, so the solver's tolerances mean the same thing for an account of any size. written in dollars, κ/V on an account of a few hundred thousand dollars falls below those tolerances and the solver stops seeing the trading cost.
 
 subject to the locks in §4.1, plus:
 
 - 0 ≤ x ≤ 1 and b ≥ 0
-- Σ b ≤ settled cash minus any open IPO reserve (§5.1). buys never use unsettled proceeds. an inequality on purpose: cash left uninvested pulls every weight below target and raises the tracking term, so the optimizer invests it whenever that beats κ. it can never be forced into a pointless buy, or into an infeasible solve when every member is in a wash timeout
+- Σ b − e⁻ᵏ Σ x_ℓ q_ℓ P ≤ unleveraged buying power minus any open IPO reserve (§5.1). the Agentic account runs on **limited margin** (`type: "limited_margin"`), so today's sale proceeds settle into unleveraged buying power immediately without borrowing. an inequality on purpose: cash left uninvested pulls every weight below target and raises the tracking term, so the optimizer invests it whenever that beats κ. it can never be forced into a pointless buy, or into an infeasible solve when every member is in a wash timeout
 
 | parameter | value                                                                                                                         |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -182,7 +182,7 @@ solver: Clarabel (Rust) built to WebAssembly in `@rdx25/qp`, well under a second
 
 ### 4.4 from solution to orders
 
-1. **same-day side lock:** if the solution both buys and sells a name, keep whichever side is more dollars: lock every lot of that name, or set its b = 0. solve once more. (any sale can fill at a loss once κ moves its price, and a buy beside it would wash the loss.)
+1. **same-day side lock:** if the solution both buys and sells a name, strip the wash-sale roundtrip and compare the net purchase (`bought − sold`) against `sold`: lock every lot of that name when the net purchase is at least as large as the sale, or set its b = 0 otherwise. solve once more. (any sale can fill at a loss once κ moves its price, and a buy beside it would wash the loss; comparing net purchase against `sold` prevents limited-margin self-funded wash roundtrips from suppressing harvests on deposit days while still buying underweight names with small losses.)
 2. **named lots:** the solver decides how many dollars of each name to sell (none, when its sale is no more than a millionth of the account, the solver's noise); which lots they come from is then exact, since each lot's tax is linear in what it sells: its open lots cheapest tax per dollar first (τ times the lot's gain over its value; on a tie, in the order bought), each whole while the dollars last and the last in part, rounded half-even to the millionth. a locked lot is never named. a purchase's dollars are rounded down to the cent.
 3. **whole-name harvest:** if any losing lot of a name is sold, sell every sellable losing lot of it, so it takes one 31-day timeout.
 4. **the broker's minimum:** drop any order under **$1**, buy or sell, the least Robinhood trades in a fractional share (§5). a sale names its part-sold lot first and goes out in parts of at most 30 lots (place_equity_order's tax_lots), so every part after the first is whole lots, and it keeps its parts up to the first under $1. no floor of rdx25's own: κ already charges every trade what it costs.
@@ -195,7 +195,7 @@ solver: Clarabel (Rust) built to WebAssembly in `@rdx25/qp`, well under a second
 
 - **market orders only**, sent at 15:30 ET in the regular session, good for the day: a purchase names its dollars (`dollar_amount`, to the cent, rounded down), a sale names its shares and its lots (`quantity` and `tax_lots`, to the millionth of a share). no order carries a price; the 15:30 quote stays in the run's inputs, for §8.2's audit. a sale relieves exactly the lots the decision named (§4.4.2), so it realizes the gain or loss the decision weighed, moved only by the day's fill price. no limit, stop or extended-hours orders, no resting orders, no next-day carry-over.
 - **spread gate:** names quoted wider than 0.5% are skipped for the day.
-- **order:** sells first, then buys with settled cash only. no order under $1, Robinhood's minimum for a fractional share. proceeds settle T+1, so no good-faith violations.
+- **order (two-phase limited margin):** sells go out first and settle to completion; the bot then re-reads live `unleveraged_buying_power` from `get_portfolio`, folds any actual filled sells into the book (updating blackouts), scales unclaimed buys down via `purchasable` to actual post-sell buying power less any open IPO reserve, and sends buys. no order under $1, Robinhood's minimum for a fractional share. limited margin credits sale proceeds into unleveraged buying power immediately, avoiding T+1 cash drag and good-faith violations without using margin debt.
 - **lot matching:** every sale names its lots in `tax_lots`: the lots the decision relieves, in its order (§4.4.2), each by the id of the broker lot it pairs with in the reconcile (§6.1), its shares to the millionth and never more than the broker lot holds, their shares summing to the order's. Robinhood takes at most 30 lots a sale, so a sale of more lots goes out in parts of 30 in the decision's order. the broker's default disposal never chooses.
 - **review:** `review_equity_order` before every `place_equity_order`. any order check aborts that order.
 - **approval:** where the account asks the owner to approve an agent's order in the app, a placement waits on that approval. the tick reads its approvals before its orders through the settle window, so one granted between the reads is seen as the order it became, and declines any still waiting at the window's end, as it cancels an order still open.
@@ -259,14 +259,17 @@ storage: PostgreSQL 19 through `grizzle` (`@bjornpagen/grizzle`), in `packages/l
 - overrides in the configuration: ADR ↔ ordinary pairs, ticker changes, merger successors, spinoffs (new key).
 - the overrides apply wherever an issuer is read, never in the ledger: each fact stays under the CIK it was recorded with, and the fold, the universe and the ticker map read a CIK declared the same as another as that one, so a predecessor's lots are its successor's holding, its old ticker reads as the successor, and it is no candidate of its own.
 - different companies are never identical. an ETF is never identical to a single stock. no probabilistic model is involved.
-- buys are scanned in **every Robinhood account of the login**, read through the broker: the login's accounts are a fact the broker reports, so nothing is declared. an IRA buy within ±30 days hard-blocks the loss sale. external retirement accounts holding only broad ETFs are not read, as an ETF is never substantially identical to a single stock.
+- **acquisitions and sales scanned across every active Robinhood account of the login** (skipping permanently deactivated accounts), read through the broker:
+  - `get_equity_orders` (recent 31 days **and** `state_group: "open"`, catching GTC limit orders placed months ago) and `get_option_orders` (recent 31 days **and** `state_group: "open"`, catching opening long calls and short puts on equity underlyings). any filled or open equity buy or acquiring option order in any account (taxable or IRA) hard-blocks selling that CIK for 30 days.
+  - any filled or open equity sale in another **taxable** account (excluding `ira_*` / `isa_*` retirement accounts) hard-blocks buying that CIK for 30 days, preventing `rdx25` from washing a loss realized in another taxable account.
+  - external retirement accounts holding only broad ETFs are not read, as an ETF is never substantially identical to a single stock.
 
 ### 6.4 dividend reinvestment (DRIP) kill switch
 
 dividend reinvestment must be **off** in every Robinhood account of the login, taxable and IRA alike. an automatic $10 reinvestment can silently wash a harvest, and in an IRA it destroys the loss.
 
 - the runbook requires turning DRIP off before go-live.
-- each tick runs a preflight check that halts on any buy fill not placed by the bot (`get_equity_orders`) in a CIK it holds.
+- each tick runs a preflight check (`foreign-buy` gate) that halts on: (1) any non-agent buy fill in the Agentic account of a held CIK; (2) any DRIP fill (`placed_agent: "drip"`) in any active account of a held CIK; or (3) any non-agent acquisition fill (equity or acquiring option) in another active account of a CIK currently in an `rdx25` 31-day loss-sale blackout. ordinary manual buys in other accounts outside an active blackout simply wash-lock that single CIK for 30 days without freezing the rest of the portfolio.
 - dividends land as cash and are invested by the optimizer.
 
 ### 6.5 annual
@@ -348,7 +351,7 @@ rdx25/
       test/           # the decision's properties against the real solver: budget, blackouts, side lock, KKT,
                       #   optimality on tiny problems, relabelling and the extremes
     sim/            # @rdx25/sim: the bot's real day (bot/day.ts) against a simulated Robinhood and an in-memory ledger
-      src/broker.ts   # the simulated broker: the 12 tools the bot calls in their published shapes, fill and approval models, faults (failed,
+      src/broker.ts   # the simulated broker: the 13 tools the bot calls in their published shapes, fill and approval models, faults (failed,
                       #   garbled or lost answers), and the violations it judges on its own books
       src/simulate.ts # days of the history run through the tick, crashed ticks run again
       src/report.ts   # `pnpm --filter @rdx25/sim report`: the replay and the live path over the whole history;
@@ -384,7 +387,8 @@ rdx25/
 - **kill switch:** removing the `rdx25-tick` Worker's cron triggers halts every run, and so does deleting its line from cloudflare-gate's apps file; an edition with `live` off from today halts every order. `EMERGENCY.md` covers both and halting without the server.
 - **gates** (any failure → no orders + immediate email):
   - ledger reconciles
-  - DRIP preflight passes
+  - Agentic account is on limited margin (`account-not-limited-margin` fails closed if `type !== "limited_margin"`)
+  - DRIP and cross-account wash preflight passes
   - share-count cross-check: cap vs naive price × shares within ±20%
   - membership changes ≤ 5 names/week (otherwise manual review)
   - weights are valid
@@ -392,8 +396,9 @@ rdx25/
   - total sold ≤ 30% of V (unless membership changed) and any single trim ≤ 10% of V. a harvest sells a whole
     name, which its index weight already bounds, so it counts toward the total but not the single cap: a name weighing
     over 10% would otherwise be held from its harvest every day its loss lasted. purchases are not counted: they
-    spend only settled cash, which the decision and the broker bound, and counting them held the funding day and every
-    day after it in the simulation, whose cash was then never invested
+    spend only unleveraged buying power (including same-day limited-margin sale proceeds), which the decision and the
+    broker bound, and counting them held the funding day and every day after it in the simulation, whose cash was then
+    never invested
   - quotes fresher than 60 s
   - spread < 0.5%
 
@@ -433,7 +438,7 @@ rdx25 runs no backup job of its own: ledger durability is owned by the PostgreSQ
 
 ## 9. MCP integration: verify before going live
 
-tools: `get_accounts`, `get_portfolio`, `get_equity_positions`, `get_equity_tax_lots`, `get_equity_quotes`, `get_equity_historicals`, `get_equity_orders`, `get_trade_approvals`, `review_equity_order`, `place_equity_order`, `cancel_equity_order`, `decline_trade_approval`. their published input and output schemas live in `adapters/src/robinhood-tools.json`, and every answer the adapter reads is checked against them.
+tools: `get_accounts`, `get_portfolio`, `get_equity_positions`, `get_equity_tax_lots`, `get_equity_quotes`, `get_equity_historicals`, `get_equity_orders`, `get_option_orders`, `get_trade_approvals`, `review_equity_order`, `place_equity_order`, `cancel_equity_order`, `decline_trade_approval`. their published input and output schemas live in `adapters/src/robinhood-tools.json`, and every answer the adapter reads is checked against them.
 
 blocking checks:
 
@@ -498,6 +503,7 @@ backtest 2016-11-30 → 2026-12-01 through the v1 decision logic as the python p
 - 5 former members are still held on dec 1 at small gains (NFLX, ABT, AMGN, BABA, HON, about $7.7k, or 1.8% of the account). selling them would realize gains for little tracking benefit, so the deadband keeps them until a loss or a bigger gap makes selling worth it.
 - with market orders, the $1 minimum in place of the $100 floor, κ as the one fill cost and every amount an exact decimal (sales half-even to the millionth of a share, purchases down to the cent), the sim report's replay over the same ten years gives 18.83%/yr pre-tax, 16.82%/yr after tax (sell all), 19.08%/yr never selling, tracking error 1.18% and $21,670 harvested, over 5,357 orders, all filled, and no loss washed: a sale names its lots, and no sale goes out beside a purchase it could wash with. the bot's own day over the same history, against the simulated broker, sends 5,637 orders with no violation, crash, held day or halted solve. more, smaller orders keep the account closer to the index day to day at no cost the optimizer does not weigh.
 - with each lot priced from the year's own tax (§4.2) and the lots named after the solve (§4.4.2), the replay gives 18.38%/yr pre-tax, 16.45%/yr after tax (sell all), 18.71%/yr never selling, tracking error 1.07% and $24,117 harvested, over 5,192 orders, all filled, and no loss washed; the bot's own day sends 5,058 orders with no violation, crash, held day or halted solve. the pre-tax rate moves by a few tenths between runs that trade differently (a 1.1% tracking error wanders about ±0.35%/yr over ten years), so the measure to compare is what tax takes: +0.33 points a year never selling (+0.25 under the table) and −1.94 selling all (−2.01). the history starts with no carry; started with a $250,000 short-term carry, the replay realizes gains against it while it lasts, since a gain then costs only the carry's discounted worth, harvests $115,718, tracks at 1.17%, washes nothing, and ends with $71,978 still carried (19.06%/yr after tax selling all, against 18.50%/yr pre-tax).
+- with limited margin (§4.3, §5) and the net-purchase side lock (§4.4.1), the replay over the same 2,514 days under today's edition gives 18.47%/yr pre-tax, 16.53%/yr after tax (sell all), 18.78%/yr never selling (+0.31%/yr tax effect), tracking error 0.87% (down from 1.07%) and $30,929 harvested (up 28% from $24,117), over 7,015 orders, all filled, and $0 washed; the bot's own live path sends 6,678 orders (final value $410,858) with 0 violations, 0 crashes, 0 held days and 0 halted solves.
 - a rebalance sale that sells a lot slightly under water counts as a harvest and starts a 31-day buy timeout for a few cents of tax credit. it's rare and harmless, so there's no rule for it.
 
 **effect of the 1-year r&d screen:** membership differs from the 3-year screen on 888 of 2,514 days, all before 2021-03. examples: Apple joins a year earlier (late 2016); Boeing and 3M are in longer; Abbott, Texas Instruments and Thermo Fisher are out longer. the number of membership changes over ten years is the same. in the trailing year, and on 2026-12-01, the two screens give identical members.

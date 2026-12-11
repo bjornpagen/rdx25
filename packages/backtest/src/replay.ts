@@ -151,10 +151,11 @@ export const solveThrough = Effect.fn("rdx25.backtest.solve")(function* (first: 
  * The history replayed through core and qp under `policy` with a simulated broker (§11), `hand` the r&d intensities
  * classified by hand: the deposits the calendar names, dividends paid in cash, the side account compounding at QQQ's
  * total return; each day the index rule, the decision, then market orders at the fill price of the day's close: each
- * sale of the lots it names, for its shares at that price, then each purchase, scaled down to the settled cash the day
- * began with and skipped in a name harvested today, for the shares its dollars buy at that price, rounded down to the
- * broker's millionth, costing those shares at that price. Each lot is named by its purchase's place among the replay's
- * purchases. Each year's last trading day but the run's last settles the year's tax into the side account.
+ * sale of the lots it names, for its shares at that price, then each purchase, scaled down to the buying power
+ * available after today's sales settle (limited margin) and skipped in a name harvested today, for the shares its
+ * dollars buy at that price, rounded down to the broker's millionth, costing those shares at that price. Each lot is
+ * named by its purchase's place among the replay's purchases. Each year's last trading day but the run's last settles
+ * the year's tax into the side account.
  */
 export const replay = Effect.fn("rdx25.backtest.replay")(function* (
 	history: History,
@@ -220,7 +221,7 @@ export const replay = Effect.fn("rdx25.backtest.replay")(function* (
 		})
 		book = payDividends(book, (issuer) => Option.fromUndefinedOr(price.dividends.get(issuer)))
 		book = deposit(book, depositDollars(history.account, session.deposit))
-		const settled = book.cash
+		const buyingPower = book.cash
 		const market: Market = {
 			today,
 			price: (issuer) => closeOf(price, issuer),
@@ -228,11 +229,12 @@ export const replay = Effect.fn("rdx25.backtest.replay")(function* (
 				Option.flatMap(Option.fromUndefinedOr(price.quotes.get(issuer)), (quote) => quote.cap)
 			),
 			covariance: covarianceAt(calendar.prices, price.row, policy.decision.covarianceWindow),
-			spendable: settled,
+			spendable: buyingPower,
 			flipLocked: [],
 			purchases: Arr.flatMap(fills, (fill) =>
 				fill.side === "buy" ? [[fill.bought.issuer, fill.bought.day] as const] : []
 			),
+			sales: [],
 			year: book.year
 		}
 		const solved = yield* solveThrough(decide(policy.decision, policy.tax, book, market))
@@ -244,7 +246,7 @@ export const replay = Effect.fn("rdx25.backtest.replay")(function* (
 				for (const sale of solved.orders.sells) {
 					sell(today, price, sale)
 				}
-				for (const order of purchasable(solved.orders.buys, settled, book, today)) {
+				for (const order of purchasable(solved.orders.buys, book.cash, book, today, [])) {
 					purchase(today, price, order)
 				}
 				break

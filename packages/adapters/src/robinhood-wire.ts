@@ -3,10 +3,14 @@ import { type Day, isoOf, ZERO } from "@rdx25/core/model"
 import { decimalText, type Json } from "@rdx25/json"
 import { Array as Arr, BigDecimal, DateTime, Option, Record as Rec } from "effect"
 import {
+	type AccountType,
 	type ApprovalState,
 	type Book,
+	type OptionOrderState,
+	type OptionType,
 	type OrderSide,
 	type OrderState,
+	type PositionEffect,
 	PUBLISHED_TOOLS,
 	type RobinhoodTool
 } from "#robinhood.ts"
@@ -72,27 +76,35 @@ export const answerOf = (data: Json): Json => ({
 })
 
 /** An account of the login. */
-export const accountWire = (account: Readonly<{ number: string; agentic: boolean }>): Json => ({
+export const accountWire = (
+	account: Readonly<{
+		number: string
+		agentic: boolean
+		type: AccountType
+		brokerageAccountType: string
+		permanentlyDeactivated: boolean
+	}>
+): Json => ({
 	account_number: account.number,
 	rhs_account_number: account.number,
-	type: account.agentic ? "cash" : "limited_margin",
+	type: account.type,
 	unsettled_funds: "0.0000",
-	brokerage_account_type: account.agentic ? "individual" : "ira_roth",
+	brokerage_account_type: account.brokerageAccountType,
 	is_default: false,
 	agentic_allowed: account.agentic,
-	option_level: "option_level_0",
+	option_level: "option_level_2",
 	management_type: "self_directed",
-	state: "active",
-	deactivated: false,
-	permanently_deactivated: false
+	state: account.permanentlyDeactivated ? "deactivated" : "active",
+	deactivated: account.permanentlyDeactivated,
+	permanently_deactivated: account.permanentlyDeactivated
 })
 
-/** An account's value: its holdings at the last trade, its cash, and its buying power, settled cash on a cash account. */
+/** An account's value: its holdings at the last trade, its cash, and its unleveraged buying power. */
 export const portfolioWire = (
 	portfolio: Readonly<{
 		equity: BigDecimal.BigDecimal
 		cash: BigDecimal.BigDecimal
-		settled: BigDecimal.BigDecimal
+		buyingPower: BigDecimal.BigDecimal
 	}>
 ): Json => ({
 	total_value: portfolio.equity.pipe(BigDecimal.sum(portfolio.cash), everyPlace),
@@ -107,8 +119,8 @@ export const portfolioWire = (
 	fixed_income_value: "0",
 	currency: "USD",
 	buying_power: {
-		buying_power: fourPlaces(portfolio.settled),
-		unleveraged_buying_power: fourPlaces(portfolio.settled),
+		buying_power: fourPlaces(portfolio.buyingPower),
+		unleveraged_buying_power: fourPlaces(portfolio.buyingPower),
 		display_currency: "USD"
 	}
 })
@@ -397,3 +409,74 @@ export const approvalWire = (
 	created_at: instantText(approval.created),
 	updated_at: instantText(approval.created)
 })
+
+/** An option order on an equity underlying as get_option_orders writes it. */
+export const optionOrderWire = (
+	order: Readonly<{
+		id: string
+		symbol: string
+		state: OptionOrderState
+		quantity: BigDecimal.BigDecimal
+		processed: BigDecimal.BigDecimal
+		placed: Placed
+		created: DateTime.Utc
+		legs: ReadonlyArray<
+			Readonly<{
+				side: OrderSide
+				effect: PositionEffect
+				optionType: OptionType
+				expiration: Day
+				strike: BigDecimal.BigDecimal
+			}>
+		>
+	}>
+): Json => {
+	const pending = BigDecimal.max(ZERO, BigDecimal.subtract(order.quantity, order.processed))
+	const isOpen =
+		order.state === "queued" ||
+		order.state === "unconfirmed" ||
+		order.state === "confirmed" ||
+		order.state === "partially_filled" ||
+		order.state === "pending_cancelled"
+	const isCancelled = order.state === "cancelled"
+	return {
+		id: order.id,
+		chain_id: `chain-${order.symbol}`,
+		chain_symbol: order.symbol,
+		state: order.state,
+		type: "limit",
+		trigger: "immediate",
+		direction: "debit",
+		quantity: sixPlaces(order.quantity),
+		processed_quantity: sixPlaces(order.processed),
+		pending_quantity: sixPlaces(isOpen ? pending : ZERO),
+		canceled_quantity: sixPlaces(isCancelled ? pending : ZERO),
+		price: twoPlaces(BigDecimal.make(100n, 2)),
+		stop_price: null,
+		premium: order.quantity.pipe(BigDecimal.multiply(BigDecimal.fromBigInt(100n)), twoPlaces),
+		processed_premium: order.processed.pipe(
+			BigDecimal.multiply(BigDecimal.fromBigInt(100n)),
+			twoPlaces
+		),
+		trade_value_multiplier: "100.0000",
+		time_in_force: "gfd",
+		market_hours: "regular_hours",
+		opening_strategy: null,
+		closing_strategy: null,
+		placed_agent: order.placed === "agent" ? "agentic" : order.placed === "drip" ? "drip" : "user",
+		agent_initiated: order.placed === "agent",
+		created_at: instantText(order.created),
+		updated_at: instantText(order.created),
+		last_transaction_at: BigDecimal.isPositive(order.processed) ? instantText(order.created) : null,
+		is_replaceable: false,
+		legs: Arr.map(order.legs, (leg, index) => ({
+			id: `leg-${order.id}-${String(index)}`,
+			side: leg.side,
+			position_effect: leg.effect,
+			ratio_quantity: 1,
+			expiration_date: isoOf(leg.expiration),
+			strike_price: fourPlaces(leg.strike),
+			option_type: leg.optionType
+		}))
+	}
+}

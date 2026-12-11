@@ -1,10 +1,14 @@
 import { McpFailed, type McpPort } from "@rdx25/adapters/oauth"
 import {
+	type AccountType,
 	type ApprovalState,
 	botTagOfRef,
+	type OptionOrderState,
+	type OptionType,
 	type OrderSide,
 	type OrderState,
 	OrderTag,
+	type PositionEffect,
 	ROBINHOOD_TOOLS,
 	type RobinhoodTool
 } from "@rdx25/adapters/robinhood"
@@ -17,6 +21,7 @@ import {
 	conformance,
 	type Fill,
 	lotWire,
+	optionOrderWire,
 	orderWire,
 	type Placed,
 	portfolioWire,
@@ -27,6 +32,7 @@ import { MARKET_ZONE } from "@rdx25/adapters/time"
 import { fillPrice } from "@rdx25/backtest/replay"
 import { LOTS_PER_SALE, MINIMUM_ORDER } from "@rdx25/core/execution"
 import {
+	addDays,
 	CENT_SCALE,
 	type Cik,
 	type Day,
@@ -158,13 +164,37 @@ type BrokerOrder = {
 	standing: Standing
 }
 
-/** One account of the simulated broker: its lots, settled cash and sales settling the next trading day, in cents. */
+/** An option order the simulated broker holds on an equity underlying. */
+type BrokerOptionOrder = Readonly<{
+	id: OrderId
+	account: string
+	symbol: Ticker
+	state: OptionOrderState
+	quantity: BigDecimal.BigDecimal
+	processed: BigDecimal.BigDecimal
+	placed: Placed
+	day: Day
+	created: DateTime.Utc
+	legs: ReadonlyArray<
+		Readonly<{
+			side: OrderSide
+			effect: PositionEffect
+			optionType: OptionType
+			expiration: Day
+			strike: BigDecimal.BigDecimal
+		}>
+	>
+}>
+
+/** One account of the simulated broker: its type, lots, and immediately spendable cash in cents (limited margin). */
 type Account = {
 	readonly number: string
 	readonly agentic: boolean
+	readonly type: AccountType
+	readonly brokerageAccountType: string
+	readonly permanentlyDeactivated: boolean
 	lots: Array<Lot>
-	settled: BigDecimal.BigDecimal
-	unsettled: BigDecimal.BigDecimal
+	cash: BigDecimal.BigDecimal
 }
 
 /** When the market trades on a simulated day: not at all, until 16:00 New York, or until an early close at 13:00. */
@@ -197,7 +227,7 @@ const VIOLATIONS = [
 	"order not a day market order",
 	"sale without its lots",
 	"sale naming lots it may not sell",
-	"bought with unsettled cash",
+	"bought past buying power",
 	"wash sale the ledger did not record",
 	"second order of a ticker and side in a day",
 	"order left open",
@@ -230,7 +260,15 @@ export type BrokerSetup = Readonly<{
 	faults: ReadonlyArray<Fault>
 	halfSpread: number
 	page: number
-	accounts: ReadonlyArray<Readonly<{ number: string; agentic: boolean }>>
+	accounts: ReadonlyArray<
+		Readonly<{
+			number: string
+			agentic: boolean
+			type: AccountType
+			brokerageAccountType: string
+			permanentlyDeactivated: boolean
+		}>
+	>
 }>
 
 /** An answer the simulated broker wrote off Robinhood's published schema: the simulation's own defect. */
@@ -276,7 +314,15 @@ const SymbolsArgs = Schema.Struct({ symbols: Symbols })
 const HistoricalsArgs = Schema.Struct({ symbols: Symbols, start_time: IsoDay })
 const OrdersArgs = Schema.Struct({
 	account_number: Schema.String,
-	created_at_gte: IsoDay,
+	created_at_gte: Schema.OptionFromOptionalKey(IsoDay),
+	state_group: Schema.OptionFromOptionalKey(Schema.Literals(["open", "completed"])),
+	cursor: Cursor
+})
+const OptionOrdersArgs = Schema.Struct({
+	account_number: Schema.String,
+	created_at_gte: Schema.OptionFromOptionalKey(IsoDay),
+	state_group: Schema.OptionFromOptionalKey(Schema.Literals(["open", "completed"])),
+	underlying_type: Schema.OptionFromOptionalKey(Schema.Literals(["equity", "index"])),
 	cursor: Cursor
 })
 const ApprovalsArgs = Schema.Struct({
@@ -463,25 +509,25 @@ const lastTradeOf = (
 /**
  * A simulated Robinhood: the Trading MCP tools the bot calls, every request held to their published input schema and
  * every answer written through the adapter's wire builders and held to the published output schema, over accounts
- * whose tax lots, settled and settling cash, orders and trade approvals it keeps itself, every amount exact. Listings
+ * whose tax lots, cash, equity and option orders and trade approvals it keeps itself, every amount exact. Listings
  * come in pages. Every order the bot places is stored under an approval's id, never the `ref_id` it was sent with, as
  * Robinhood's are, whether the owner approved it or the broker placed it at once; a place repeating a `ref_id` answers
- * the order or the approval it already made, in whatever state. It
- * fills market orders at the close moved against them by `kappa` in log, as the backtest's broker does, by the fill
- * model; relieves exactly the lots a sale names; charges the regulatory fees on sales; holds orders for the owner's approval by the approval model; spoils the
- * calls the faults name; cancels what is open and expires what waits at the day's end; settles sales the next trading
- * day; and records every violation of what the bot must never do, judged on its own books, never on the bot's, but for
- * a wash: one the ledger recorded the bot weighed. It reads each tag the bot places under as the bot's tag of the
- * day, the issuer `ciks` names the ticker's and the side.
+ * the order or the approval it already made, in whatever state. It fills market orders at the close moved against them
+ * by `kappa` in log, as the backtest's broker does, by the fill model; relieves exactly the lots a sale names; charges
+ * the regulatory fees on sales; credits sale proceeds to buying power immediately (limited margin); holds orders for
+ * the owner's approval by the approval model; spoils the calls the faults name; cancels what is open and expires what
+ * waits at the day's end; and records every violation of what the bot must never do, judged on its own books, never on
+ * the bot's, but for a wash: one the ledger recorded the bot weighed. It reads each tag the bot places under as the
+ * bot's tag of the day, the issuer `ciks` names the ticker's and the side.
  */
 export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<Ticker, Cik>) => {
 	const accounts: ReadonlyArray<Account> = Arr.map(setup.accounts, (account) => ({
 		...account,
 		lots: [],
-		settled: ZERO,
-		unsettled: ZERO
+		cash: ZERO
 	}))
 	const orders: Array<BrokerOrder> = []
+	const optionOrders: Array<BrokerOptionOrder> = []
 	const proposals: Array<Proposal> = []
 	const violations: Array<Violation> = []
 	const purchases: Array<Readonly<{ symbol: Ticker; day: Day; lot: LotNumber }>> = []
@@ -534,6 +580,17 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 
 	const working = (order: BrokerOrder) => order.standing.kind === "working"
 
+	const optionWorking = (order: BrokerOptionOrder) =>
+		order.state === "queued" ||
+		order.state === "unconfirmed" ||
+		order.state === "confirmed" ||
+		order.state === "partially_filled" ||
+		order.state === "pending_cancelled"
+
+	const isTaxableAccount = (account: Account) =>
+		account.brokerageAccountType !== "ira_roth" &&
+		account.brokerageAccountType !== "ira_traditional"
+
 	const namedOf = (trade: Trade): ReadonlyArray<Named> => (trade.side === "sell" ? trade.lots : [])
 
 	const earmarked = (account: Account, lot: LotNumber) =>
@@ -563,7 +620,7 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 
 	const buyingPower = (account: Account) =>
 		BigDecimal.subtract(
-			account.settled,
+			account.cash,
 			BigDecimal.sum(
 				BigDecimal.sumAll(
 					Arr.flatMap(orders, (order) =>
@@ -595,7 +652,7 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 			Arr.map(account.lots, (lot) => BigDecimal.multiply(lot.shares, closeNow(lot.symbol)))
 		)
 
-	const cashOf = (account: Account) => BigDecimal.sum(account.settled, account.unsettled)
+	const cashOf = (account: Account) => account.cash
 
 	const stateOf = (order: BrokerOrder): OrderState =>
 		order.standing.kind === "done"
@@ -616,6 +673,18 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 			fees: BigDecimal.sumAll(Arr.map(order.executions, (execution) => execution.fees)),
 			placed: order.placed,
 			created: order.created
+		})
+
+	const optionWireOf = (order: BrokerOptionOrder): Json =>
+		optionOrderWire({
+			id: order.id,
+			symbol: order.symbol,
+			state: order.state,
+			quantity: order.quantity,
+			processed: order.processed,
+			placed: order.placed,
+			created: order.created,
+			legs: order.legs
 		})
 
 	const proposalWire = (proposal: Proposal): Json =>
@@ -646,16 +715,16 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 			}
 		}
 		account.lots.push(lot)
-		account.settled = BigDecimal.subtract(account.settled, execution.cash)
+		account.cash = BigDecimal.subtract(account.cash, execution.cash)
 		purchases.push({ symbol: order.symbol, day, lot: lot.id })
 	}
 
 	/**
 	 * A sale's execution booked against the lots it relieves: each lot's cost relieved in proportion to the shares taken,
-	 * what it keeps rounded to the micro-dollar and the part relieved the exact rest; a lot whose share of the proceeds
-	 * (its shares' part of the notional and of the fees, compared without dividing) falls short of the cost relieved is a
-	 * loss sale, a wash with any other purchase of the symbol within 30 days; a lot left no shares is gone; and the cash
-	 * settles the next trading day.
+	 * what it keeps rounded to the micro-dollar and the part relieved the exact rest; a lot in a taxable account whose
+	 * share of the proceeds (its shares' part of the notional and of the fees, compared without dividing) falls short of
+	 * the cost relieved is a loss sale, a wash with any other purchase of the symbol within 30 days; a lot left no shares
+	 * is gone; and under limited margin the cash is immediately available.
 	 */
 	const bookSale = (
 		order: BrokerOrder,
@@ -683,6 +752,7 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 			lot.cost = kept
 			named.left = BigDecimal.subtract(named.left, taken)
 			if (
+				isTaxableAccount(account) &&
 				taken.pipe(
 					BigDecimal.multiply(net),
 					BigDecimal.isLessThan(BigDecimal.multiply(relieved, execution.shares))
@@ -705,7 +775,7 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 			}
 		}
 		account.lots = Arr.filter(account.lots, (lot) => !BigDecimal.isZero(lot.shares))
-		account.unsettled = BigDecimal.sum(account.unsettled, execution.cash)
+		account.cash = BigDecimal.sum(account.cash, execution.cash)
 	}
 
 	/**
@@ -843,7 +913,7 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 			const power = buyingPower(account)
 			return BigDecimal.isGreaterThan(request.dollar_amount, power)
 				? Result.fail([
-						"bought with unsettled cash",
+						"bought past buying power",
 						`$${BigDecimal.format(request.dollar_amount)} against $${BigDecimal.format(power)} of buying power`
 					] as const)
 				: Result.succeed({ side: "buy", dollars: request.dollar_amount })
@@ -1158,7 +1228,13 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 			get_accounts: () =>
 				answered("get_accounts", {
 					accounts: Arr.map(accounts, (account) =>
-						accountWire({ number: account.number, agentic: account.agentic })
+						accountWire({
+							number: account.number,
+							agentic: account.agentic,
+							type: account.type,
+							brokerageAccountType: account.brokerageAccountType,
+							permanentlyDeactivated: account.permanentlyDeactivated
+						})
 					)
 				}),
 			get_portfolio: (args) =>
@@ -1169,7 +1245,7 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 							portfolioWire({
 								equity: equityOf(account),
 								cash: cashOf(account),
-								settled: buyingPower(account)
+								buyingPower: buyingPower(account)
 							})
 						)
 					)
@@ -1254,10 +1330,19 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 					"request off the schema",
 					OrdersArgs,
 					args,
-					({ account_number, created_at_gte, cursor }) => {
+					({ account_number, created_at_gte, state_group, cursor }) => {
 						const theirs = Arr.filter(
 							orders,
-							(order) => order.account === account_number && order.day >= created_at_gte
+							(order) =>
+								order.account === account_number &&
+								Option.match(created_at_gte, {
+									onNone: () => true,
+									onSome: (since) => order.day >= since
+								}) &&
+								Option.match(state_group, {
+									onNone: () => true,
+									onSome: (group) => (group === "open" ? working(order) : !working(order))
+								})
 						)
 						if (Option.isNone(cursor)) {
 							for (const order of theirs) {
@@ -1268,6 +1353,30 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 							}
 						}
 						return paged("get_equity_orders", "orders", Arr.map(theirs, wireOf), cursor, {})
+					}
+				),
+			get_option_orders: (args) =>
+				decode(
+					"get_option_orders",
+					"request off the schema",
+					OptionOrdersArgs,
+					args,
+					({ account_number, created_at_gte, state_group, cursor }) => {
+						const theirs = Arr.filter(
+							optionOrders,
+							(order) =>
+								order.account === account_number &&
+								Option.match(created_at_gte, {
+									onNone: () => true,
+									onSome: (since) => order.day >= since
+								}) &&
+								Option.match(state_group, {
+									onNone: () => true,
+									onSome: (group) =>
+										group === "open" ? optionWorking(order) : !optionWorking(order)
+								})
+						)
+						return paged("get_option_orders", "orders", Arr.map(theirs, optionWireOf), cursor, {})
 					}
 				),
 			get_trade_approvals: (args) =>
@@ -1406,12 +1515,8 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 	return {
 		port,
 		violations,
-		/** Opens a trading day: yesterday's sales settle, and the market quotes from the session. */
+		/** Opens a trading day: the market quotes from the session. */
 		open: (opened: Session) => {
-			for (const account of accounts) {
-				account.settled = BigDecimal.sum(account.settled, account.unsettled)
-				account.unsettled = ZERO
-			}
 			session = Option.some(opened)
 		},
 		/**
@@ -1454,23 +1559,22 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 				}
 			}
 		},
-		/** The symbols the broker saw washed today, before the day closes. */
-		/** A deposit into an account's settled cash, in whole cents. */
+		/** A deposit into an account's cash, in whole cents. */
 		deposit: (number: string, dollars: BigDecimal.BigDecimal) => {
 			const account = accountNamed(number)
-			account.settled = BigDecimal.sum(account.settled, dollars)
+			account.cash = BigDecimal.sum(account.cash, dollars)
 		},
 		/**
-		 * A cash dividend of `perShare` on a symbol, paid into the settled cash of every account holding it: its shares
-		 * times the dividend, rounded down to the cent.
+		 * A cash dividend of `perShare` on a symbol, paid into the cash of every account holding it: its shares times the
+		 * dividend, rounded down to the cent.
 		 */
 		dividend: (symbol: Ticker, perShare: BigDecimal.BigDecimal) => {
 			for (const account of accounts) {
 				const shares = BigDecimal.sumAll(
 					Arr.flatMap(account.lots, (lot) => (lot.symbol === symbol ? [lot.shares] : []))
 				)
-				account.settled = BigDecimal.sum(
-					account.settled,
+				account.cash = BigDecimal.sum(
+					account.cash,
 					BigDecimal.floor(BigDecimal.multiply(shares, perShare), CENT_SCALE)
 				)
 			}
@@ -1491,7 +1595,7 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 		 */
 		outsidePurchase: (number: string, symbol: Ticker, dollars: BigDecimal.BigDecimal) => {
 			const account = accountNamed(number)
-			account.settled = BigDecimal.sum(account.settled, dollars)
+			account.cash = BigDecimal.sum(account.cash, dollars)
 			fill(
 				open(
 					{ account: number, symbol, trade: { side: "buy", dollars } },
@@ -1501,6 +1605,71 @@ export const makeBroker = (setup: BrokerSetup, kappa: number, ciks: ReadonlyMap<
 				),
 				"all"
 			)
+		},
+		/**
+		 * The owner's opening long call option purchase in another account: recorded in `get_option_orders` and as a
+		 * §1091 acquisition so any loss sale in the Agentic account within 30 days is caught as a wash.
+		 */
+		outsideOptionPurchase: (number: string, symbol: Ticker) => {
+			accountNamed(number)
+			const day = today().day
+			const id = next(orderId, "option")
+			const one = BigDecimal.fromBigInt(1n)
+			optionOrders.push({
+				id,
+				account: number,
+				symbol,
+				state: "filled",
+				quantity: one,
+				processed: one,
+				placed: "owner",
+				day,
+				created: today().instant,
+				legs: [
+					{
+						side: "buy",
+						effect: "open",
+						optionType: "call",
+						expiration: addDays(day, 30),
+						strike: closeNow(symbol)
+					}
+				]
+			})
+			purchases.push({ symbol, day, lot: lotNumber(id) })
+		},
+		/**
+		 * The owner's equity loss sale in another taxable account: recorded as a filled sell in `get_equity_orders` and as
+		 * a §1091 loss sale so any purchase in the Agentic account within 30 days is caught as a wash.
+		 */
+		outsideLossSale: (number: string, symbol: Ticker) => {
+			const account = accountNamed(number)
+			const day = today().day
+			const shares = BigDecimal.fromBigInt(1n)
+			const price = fillPrice("sell", closeNow(symbol), kappa)
+			const named: Named = { lot: next(lotNumber, "outside-lot"), shares, left: ZERO }
+			const execution = executionOf(
+				next(executionId, "execution"),
+				"sell",
+				shares,
+				price,
+				today().instant
+			)
+			orders.push({
+				id: next(orderId, "order"),
+				ref: Option.none(),
+				tag: Option.none(),
+				account: number,
+				symbol,
+				trade: { side: "sell", lots: [named] },
+				placed: "owner",
+				day,
+				created: today().instant,
+				executions: [execution],
+				standing: { kind: "done", state: "filled" }
+			})
+			if (isTaxableAccount(account)) {
+				lossSales.push({ symbol, day })
+			}
 		},
 		/** The bot's orders: every order an agent placed, with its day, symbol, side, state and the shares it executed. */
 		placed: () =>

@@ -7,12 +7,15 @@ import type { Settings } from "@rdx25/bot/settings"
 import { Ticker } from "@rdx25/core/model"
 import { LAW } from "@rdx25/core/test/scenarios"
 import { Solver, SolverLive } from "@rdx25/qp"
-import { Array as Arr, BigDecimal, Context, Effect, Layer, Option } from "effect"
+import { Array as Arr, BigDecimal, Context, Effect, Layer, Option, Order } from "effect"
 import { type ApprovalModel, type Fault, type FillModel, type Hours, SPOILS } from "#broker.ts"
 import { AGENTIC, type Ipos, type Market, marketOf, type Scenario } from "#simulate.ts"
 
 /** The IRA beside the Agentic account in every drawn scenario, which the tick reads as another account of the login. */
 const IRA = "SIM-IRA"
+
+/** A second taxable margin account of the login used to test bidirectional cross-account wash protection. */
+const MARGIN = "SIM-MARGIN"
 
 /**
  * The IPO inputs every drawn case reads: none. the owner's requests and the configuration's listings are today's, which no day of the
@@ -172,6 +175,8 @@ type Drawn = Readonly<{
 	live: boolean
 	irregular: ReadonlyArray<Readonly<{ at: number; hours: Exclude<Hours, "regular"> }>>
 	ira: ReadonlyArray<Readonly<{ at: number; pick: number }>>
+	marginSale: boolean
+	iraOption: boolean
 }>
 
 /**
@@ -247,7 +252,9 @@ const drawnGen: Gen<Drawn> = (source) => {
 				min: 0,
 				max: source.draw(boolean) ? 1 : 0
 			})
-		)
+		),
+		marginSale: false,
+		iraOption: false
 	}
 }
 
@@ -267,10 +274,10 @@ const sellingStretchGen: Gen<Drawn> = (source) => ({
 })
 
 /**
- * The first settle read of the first day: get_equity_orders' third call of the run, after the tick's own read and the
- * IRA's.
+ * The first settle read of the first day: get_equity_orders' fifth call of the run, after the tick's recent and open
+ * reads of both the Agentic account and the IRA.
  */
-export const SETTLE_READ = 2
+export const SETTLE_READ = 4
 
 /**
  * The settle's last read of the approvals, once the owner granted every approval at its first: the settle alone lists
@@ -349,8 +356,40 @@ export const ordersUnreadAfterPlacingCaseGen = configured(ordersUnreadAfterPlaci
 /** A stretch whose crashed tick runs again after placing, under any configuration. */
 export const rerunAfterPlacingCaseGen = configured(rerunAfterPlacingGen)
 
+/** A live stretch where another taxable account sells top members at a loss on day 0, aimed at buy-side cross-account wash protection. */
+const taxableSaleElsewhereGen: Gen<Drawn> = (source) => ({
+	...source.draw(drawnGen),
+	length: 4,
+	fill: { kind: "at-once" },
+	approval: { kind: "none" },
+	faults: [],
+	live: true,
+	irregular: [],
+	ira: [],
+	marginSale: true
+})
+
+/** A live stretch where the IRA opens long calls on top members before day 0's wash lock lifts, aimed at option acquisition wash protection. */
+const optionAcquisitionElsewhereGen: Gen<Drawn> = (source) => ({
+	...source.draw(drawnGen),
+	length: source.draw(int(26, 36)),
+	fill: { kind: "at-once" },
+	approval: { kind: "none" },
+	faults: [],
+	live: true,
+	irregular: [],
+	ira: [],
+	iraOption: true
+})
+
 /** A live stretch long enough to sell, under any configuration. */
 export const sellingStretchCaseGen = configured(sellingStretchGen)
+
+/** A live stretch where another taxable account sells at a loss on day 0, under any configuration. */
+export const taxableSaleElsewhereCaseGen = configured(taxableSaleElsewhereGen)
+
+/** A live stretch where the IRA opens long calls on held members, under any configuration. */
+export const optionAcquisitionElsewhereCaseGen = configured(optionAcquisitionElsewhereGen)
 
 /**
  * The scenario a drawn case stands for in the market: its days from the drawn start, the first opening the account with
@@ -362,6 +401,22 @@ export const scenarioOf = (world: SimWorld, drawn: Drawn): Scenario => {
 	const sessions = world.market.calendar.sessions
 	const first = Math.floor((drawn.start / 10_000) * (sessions.length - drawn.length - 1))
 	const chosen = Arr.take(Arr.drop(sessions, first), drawn.length + 1)
+	const topTickersOn = (day: (typeof sessions)[number]): ReadonlyArray<Ticker> => {
+		const sized = Arr.flatMap(Arr.fromIterable(day.price.quotes), ([issuer, quote]) =>
+			Option.all([quote.cap, Option.fromUndefinedOr(world.market.listings.get(issuer))]).pipe(
+				Option.map(([cap, listing]) => ({ ticker: listing.ticker, cap })),
+				Option.toArray
+			)
+		)
+		return Arr.map(
+			Arr.sort(
+				sized,
+				Order.flip(Order.mapInput(Order.Number, (entry: Readonly<{ cap: number }>) => entry.cap))
+			),
+			(entry) => entry.ticker
+		)
+	}
+	const optionDayAt = Math.min(20, drawn.length - 2)
 	const days = Arr.map(chosen, (day, at) => {
 		const quoted = Arr.flatMap(Arr.fromIterable(day.price.quotes.keys()), (issuer) =>
 			Option.toArray(Option.fromUndefinedOr(world.market.listings.get(issuer)))
@@ -386,7 +441,15 @@ export const scenarioOf = (world: SimWorld, drawn: Drawn): Scenario => {
 							}
 						]
 					: []
-			)
+			),
+			optionPurchases:
+				drawn.iraOption && at === optionDayAt
+					? Arr.map(Arr.take(topTickersOn(day), 10), (symbol) => ({ account: IRA, symbol }))
+					: [],
+			sales:
+				drawn.marginSale && at === 0
+					? Arr.map(Arr.take(topTickersOn(day), 3), (symbol) => ({ account: MARGIN, symbol }))
+					: []
 		}
 	})
 	return {
@@ -403,8 +466,31 @@ export const scenarioOf = (world: SimWorld, drawn: Drawn): Scenario => {
 			halfSpread: 0.0001,
 			page: drawn.page,
 			accounts: [
-				{ number: AGENTIC, agentic: true },
-				{ number: IRA, agentic: false }
+				{
+					number: AGENTIC,
+					agentic: true,
+					type: "limited_margin",
+					brokerageAccountType: "individual",
+					permanentlyDeactivated: false
+				},
+				{
+					number: IRA,
+					agentic: false,
+					type: "cash",
+					brokerageAccountType: "ira_roth",
+					permanentlyDeactivated: false
+				},
+				...(drawn.marginSale
+					? [
+							{
+								number: MARGIN,
+								agentic: false,
+								type: "margin" as const,
+								brokerageAccountType: "individual",
+								permanentlyDeactivated: false
+							}
+						]
+					: [])
 			]
 		},
 		live: drawn.live,

@@ -1,6 +1,7 @@
 import { notionalOf, type Order, type Refusal } from "@rdx25/adapters/robinhood"
 import { LOTS_PER_SALE } from "@rdx25/core/execution"
-import { type Cik, type Issuer, isoOf, issuerOfCik, type Ticker } from "@rdx25/core/model"
+import { type Cik, type Issuer, isoOf, issuerOfCik, type Ticker, ZERO } from "@rdx25/core/model"
+import { applyEvent } from "@rdx25/core/tax"
 import {
 	fillOf,
 	type Decided,
@@ -22,14 +23,17 @@ import {
 	place,
 	type Placement,
 	recordAnswers,
+	samePart,
+	sizedBuyParts,
 	type Submission,
 	settle
 } from "#act.ts"
-import { type DayDecision, decideDay, type PlannedOrder } from "#decision.ts"
+import { type DayDecision, decideDay, type PlannedOrder, spendableOf } from "#decision.ts"
+import { BASIS_BOUND } from "#gates.ts"
 import { recordedAs } from "#identity.ts"
 import { Mailer } from "#mail.ts"
 import { namedLots, type Observed, observe } from "#observe.ts"
-import { realizedBySale, recordFills } from "#record.ts"
+import { nearLossSales, realizedBySale, recordFills } from "#record.ts"
 import type { Settings } from "#settings.ts"
 import { LedgerStore, refusalOf } from "#store.ts"
 import type { World } from "#world.ts"
@@ -362,27 +366,183 @@ export const runDay = Effect.fn("rdx25.bot.day")(function* (settings: Settings, 
 			onSome: (found) => plannedOf(found, tickerOf)
 		})
 		yield* Ref.set(stage, "place")
-		const submissions = yield* decided.pipe(
+		const settled = yield* decided.pipe(
 			Option.filter((found) => found.verdict === "trade"),
 			Option.match({
-				onNone: () => Effect.succeed<ReadonlyArray<Submission>>([]),
+				onNone: () =>
+					Effect.succeed<
+						Readonly<{ submissions: ReadonlyArray<Submission>; orders: ReadonlyArray<Order> }>
+					>({ submissions: [], orders: [] }),
 				onSome: (found) =>
-					place(
-						world.robinhood,
-						observed.account,
-						world.day,
-						run,
-						before,
-						partsOf(world.day, found, tickerOf),
-						found.pairing
-					)
+					Effect.gen(function* () {
+						const parts = partsOf(world.day, found, tickerOf)
+						const sellParts = Arr.filter(parts, (part) => part.order.kind === "sell")
+						const buyParts = Arr.filter(parts, (part) => part.order.kind === "buy")
+						if (sellParts.length === 0) {
+							const bought = yield* place(
+								world.robinhood,
+								observed.account,
+								world.day,
+								run,
+								before,
+								buyParts,
+								found.pairing
+							)
+							yield* Ref.set(stage, "settle")
+							return bought.length === 0
+								? { submissions: [], orders: [] }
+								: yield* settle(world.robinhood, observed.account, world.day, bought)
+						}
+						const soldSubs = yield* place(
+							world.robinhood,
+							observed.account,
+							world.day,
+							run,
+							before,
+							sellParts,
+							found.pairing
+						)
+						yield* Ref.set(stage, "settle")
+						const settledSells = yield* settle(
+							world.robinhood,
+							observed.account,
+							world.day,
+							soldSubs
+						)
+						yield* recordAnswers(world.day, settledSells.submissions)
+						if (buyParts.length === 0) {
+							return settledSells
+						}
+						yield* Ref.set(stage, "place")
+						const answeredBuyParts = Arr.filter(buyParts, (part) =>
+							Arr.some(before.answers, ([key]) => samePart(key, part.key))
+						)
+						const claimedBuyParts = Arr.filter(
+							buyParts,
+							(part) =>
+								!Arr.some(before.answers, ([key]) => samePart(key, part.key)) &&
+								Arr.some(before.claims, (claim) => samePart(claim.key, part.key))
+						)
+						const unclaimedBuyParts = Arr.filter(
+							buyParts,
+							(part) =>
+								!Arr.some(before.answers, ([key]) => samePart(key, part.key)) &&
+								!Arr.some(before.claims, (claim) => samePart(claim.key, part.key))
+						)
+						const answeredSubs =
+							answeredBuyParts.length === 0
+								? []
+								: yield* place(
+										world.robinhood,
+										observed.account,
+										world.day,
+										run,
+										before,
+										answeredBuyParts,
+										found.pairing
+									)
+						const noSubmissions: ReadonlyArray<Submission> = []
+						const settledClaimed =
+							claimedBuyParts.length === 0
+								? { submissions: noSubmissions, orders: settledSells.orders }
+								: yield* place(
+										world.robinhood,
+										observed.account,
+										world.day,
+										run,
+										before,
+										claimedBuyParts,
+										found.pairing
+									).pipe(
+										Effect.flatMap((subs) =>
+											settle(world.robinhood, observed.account, world.day, subs)
+										),
+										Effect.tap((done) => recordAnswers(world.day, done.submissions))
+									)
+						if (unclaimedBuyParts.length === 0) {
+							return {
+								submissions: [
+									...settledSells.submissions,
+									...answeredSubs,
+									...settledClaimed.submissions
+								],
+								orders: settledClaimed.orders
+							}
+						}
+						const postSell = yield* world.robinhood.portfolio(observed.account)
+						const soldNamed = yield* namedLots(settledClaimed.orders)
+						const soldEvents = yield* Effect.fromResult(
+							recordFills(
+								law,
+								observed.inputs.book,
+								settledClaimed.orders,
+								world.ciks,
+								observed.known,
+								soldNamed
+							)
+						)
+						const bookAfterSells = Arr.reduce(soldEvents, observed.inputs.book, (book, recorded) =>
+							applyEvent(book, law, eventOf(recordedAs(settings.identities)(recorded)))
+						)
+						const available = BigDecimal.isPositive(postSell.buyingPower)
+							? spendableOf(postSell.buyingPower, observed.inputs.reserved)
+							: ZERO
+						const postSellSales = [
+							...observed.inputs.sales,
+							...nearLossSales(
+								law,
+								[...observed.history, ...soldEvents],
+								(entry) => eventOf(recordedAs(settings.identities)(entry)),
+								world.day,
+								BASIS_BOUND
+							)
+						]
+						const sized = sizedBuyParts(
+							unclaimedBuyParts,
+							available,
+							bookAfterSells,
+							world.day,
+							postSellSales
+						)
+						if (sized.length === 0) {
+							return {
+								submissions: [
+									...settledSells.submissions,
+									...answeredSubs,
+									...settledClaimed.submissions
+								],
+								orders: settledClaimed.orders
+							}
+						}
+						const boughtSubs = yield* place(
+							world.robinhood,
+							observed.account,
+							world.day,
+							run,
+							before,
+							sized,
+							found.pairing
+						)
+						yield* Ref.set(stage, "settle")
+						const settledBuys = yield* settle(
+							world.robinhood,
+							observed.account,
+							world.day,
+							boughtSubs
+						)
+						return {
+							submissions: [
+								...settledSells.submissions,
+								...answeredSubs,
+								...settledClaimed.submissions,
+								...settledBuys.submissions
+							],
+							orders: settledBuys.orders
+						}
+					})
 			})
 		)
-		yield* Ref.set(stage, "settle")
-		const settled =
-			submissions.length === 0
-				? { submissions: [], orders: [] }
-				: yield* settle(world.robinhood, observed.account, world.day, submissions)
+		const submissions = settled.submissions
 		yield* Ref.set(stage, "record")
 		yield* recordAnswers(world.day, settled.submissions)
 		const named = yield* namedLots(settled.orders)
@@ -394,7 +554,19 @@ export const runDay = Effect.fn("rdx25.bot.day")(function* (settings: Settings, 
 			eventOf(recordedAs(settings.identities)(event))
 		)
 		yield* Ref.set(stage, "report")
-		const outcomes = outcomesOf(planned, ordersOfSubmissions(settled.submissions, settled.orders))
+		const sentBuys = new Set(
+			Arr.flatMap(settled.submissions, (submission) =>
+				submission.part.order.kind === "buy" ? [submission.part.order.issuer] : []
+			)
+		)
+		const reportedPlanned = Arr.filter(
+			planned,
+			(order) => order.kind === "sell" || sentBuys.has(order.issuer)
+		)
+		const outcomes = outcomesOf(
+			reportedPlanned,
+			ordersOfSubmissions(settled.submissions, settled.orders)
+		)
 		const alerts: ReadonlyArray<TickAlert> = [
 			...Option.match(refusalOf(written), {
 				onNone: () => [],

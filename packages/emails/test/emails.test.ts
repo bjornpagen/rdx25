@@ -349,8 +349,8 @@ export const deficitNamedExactly = property.explore(deficitTickGen, {
 	kills: [
 		{
 			file: "packages/emails/src/views.ts",
-			original: `\t\t\treturn \`settled cash: the account owes \${dollars(failure.owed)}; nothing is bought or sold until it is settled\``,
-			replacement: `\t\t\treturn \`settled cash: the account owes money; nothing is bought or sold until it is settled\``,
+			original: `\t\t\treturn \`buying power: the account owes \${dollars(failure.owed)}; nothing is bought or sold until it is cleared\``,
+			replacement: `\t\t\treturn \`buying power: the account owes money; nothing is bought or sold until it is cleared\``,
 			why: "A held day says the account owes cash but not how much, so the owner cannot settle it from the email."
 		}
 	]

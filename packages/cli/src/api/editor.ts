@@ -19,7 +19,7 @@ export const edit = (input: EditInput): Serialize.Request =>
 		headers: [
 			Serialize.header(
 				"grizzle-wire",
-				Serialize.given("ed5e4172cda383e9d7fbc0204abda0e417dc17996e6f8dbdfb0ca276d1d9fabd"),
+				"ed5e4172cda383e9d7fbc0204abda0e417dc17996e6f8dbdfb0ca276d1d9fabd",
 				{ explode: false, required: true }
 			)
 		],
@@ -47,7 +47,7 @@ const editEvents: EventTable = {
 				},
 				error: {
 					data: {
-						json: Domain.ComponentsSchemasSharedE6iwgi7gafvlpgn7fhryddbr4k23shk54cwxdnhcrrkg4hfrs5fqPropertiesDataContentSchema
+						json: Domain.ComponentsSchemasSharedTgoyxzyxjhf3z6yq6n22tcfces7ohfl65fo75z5lpzim5i5fsunqPropertiesDataContentSchema
 					},
 					retryWhen: { equals: "safe", pointer: "/error/retry" },
 					role: "error"
@@ -91,7 +91,7 @@ export const edition = (input: EditionInput): Serialize.Request =>
 		headers: [
 			Serialize.header(
 				"grizzle-wire",
-				Serialize.given("0b2748fa34c9d487889ef7151ff36152d285f1ea74f6692fbadfe1f80f0aea6a"),
+				"0b2748fa34c9d487889ef7151ff36152d285f1ea74f6692fbadfe1f80f0aea6a",
 				{ explode: false, required: true }
 			)
 		],
@@ -119,7 +119,7 @@ const editionEvents: EventTable = {
 				},
 				error: {
 					data: {
-						json: Domain.ComponentsSchemasShared4hdcaeryh7zozhakacn7ifllhevqmwma5rhght43ojspj6hrtnqaPropertiesDataContentSchema
+						json: Domain.ComponentsSchemasSharedHfunqocxhfq4dhsmz4fs237ybf3sdywls2obaykjpzpxesisfy4aPropertiesDataContentSchema
 					},
 					retryWhen: { equals: "safe", pointer: "/error/retry" },
 					role: "error"
@@ -176,7 +176,7 @@ export const editions = (input: EditionsInput): Serialize.Request =>
 		headers: [
 			Serialize.header(
 				"grizzle-wire",
-				Serialize.given("24c2e93397d99f6dc35746bc87030e1ae31d50a024aa3232c97abf644d9d6a4e"),
+				"24c2e93397d99f6dc35746bc87030e1ae31d50a024aa3232c97abf644d9d6a4e",
 				{ explode: false, required: true }
 			)
 		],
@@ -204,7 +204,7 @@ const editionsEvents: EventTable = {
 				},
 				error: {
 					data: {
-						json: Domain.ComponentsSchemasShared4hdcaeryh7zozhakacn7ifllhevqmwma5rhght43ojspj6hrtnqaPropertiesDataContentSchema
+						json: Domain.ComponentsSchemasSharedHfunqocxhfq4dhsmz4fs237ybf3sdywls2obaykjpzpxesisfy4aPropertiesDataContentSchema
 					},
 					retryWhen: { equals: "safe", pointer: "/error/retry" },
 					role: "error"
@@ -261,7 +261,7 @@ export const facts = (input: FactsInput): Serialize.Request =>
 		headers: [
 			Serialize.header(
 				"grizzle-wire",
-				Serialize.given("954ce00678a7012b566b1c8144b95ddeddca7d2acc35a61418e7f66601d393f8"),
+				"954ce00678a7012b566b1c8144b95ddeddca7d2acc35a61418e7f66601d393f8",
 				{ explode: false, required: true }
 			)
 		],
@@ -289,7 +289,7 @@ const factsEvents: EventTable = {
 				},
 				error: {
 					data: {
-						json: Domain.ComponentsSchemasShared4hdcaeryh7zozhakacn7ifllhevqmwma5rhght43ojspj6hrtnqaPropertiesDataContentSchema
+						json: Domain.ComponentsSchemasSharedHfunqocxhfq4dhsmz4fs237ybf3sdywls2obaykjpzpxesisfy4aPropertiesDataContentSchema
 					},
 					retryWhen: { equals: "safe", pointer: "/error/retry" },
 					role: "error"
@@ -346,7 +346,7 @@ export const state = (input: StateInput): Serialize.Request =>
 		headers: [
 			Serialize.header(
 				"grizzle-wire",
-				Serialize.given("9cf3cfb6cdcdac2dd38f74b3721f2c15a4a050bf857ddd4b18f77335f51271cc"),
+				"9cf3cfb6cdcdac2dd38f74b3721f2c15a4a050bf857ddd4b18f77335f51271cc",
 				{ explode: false, required: true }
 			)
 		],
@@ -374,7 +374,7 @@ const stateEvents: EventTable = {
 				},
 				error: {
 					data: {
-						json: Domain.ComponentsSchemasSharedE6iwgi7gafvlpgn7fhryddbr4k23shk54cwxdnhcrrkg4hfrs5fqPropertiesDataContentSchema
+						json: Domain.ComponentsSchemasSharedTgoyxzyxjhf3z6yq6n22tcfces7ohfl65fo75z5lpzim5i5fsunqPropertiesDataContentSchema
 					},
 					retryWhen: { equals: "safe", pointer: "/error/retry" },
 					role: "error"

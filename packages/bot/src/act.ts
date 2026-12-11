@@ -12,16 +12,28 @@ import {
 	type Submitted,
 	tagOf
 } from "@rdx25/adapters/robinhood"
+import { purchasable } from "@rdx25/core/decide"
 import {
+	type Book,
 	type Cik,
 	type Day,
+	type Issuer,
 	issuerOfCik,
 	type LotId,
 	type Relief,
 	type Ticker
 } from "@rdx25/core/model"
 import type { Answer, DayRecord, DecidedDay, PartKey } from "@rdx25/ledger/ledger"
-import { Array as Arr, type Context, Duration, Effect, Option, Result, Schema } from "effect"
+import {
+	Array as Arr,
+	type BigDecimal,
+	type Context,
+	Duration,
+	Effect,
+	Option,
+	Result,
+	Schema
+} from "effect"
 import type { PlannedOrder } from "#decision.ts"
 import { LedgerStore, refusalOf } from "#store.ts"
 
@@ -198,8 +210,39 @@ const placementOf = (sent: Result.Result<Submitted, RobinhoodFailure>): Placemen
 	})
 
 /** Whether two keys name the same part. */
-const samePart = (one: PartKey, other: PartKey) =>
+export const samePart = (one: PartKey, other: PartKey) =>
 	one.cik === other.cik && one.side === other.side && one.part === other.part
+
+/**
+ * Scales unclaimed buy parts into the post-sell buying power actually available at the broker (limited margin, §5),
+ * dropping any buy scaled below the broker's minimum or blocked by a loss sale that just filled.
+ */
+export const sizedBuyParts = (
+	parts: ReadonlyArray<Part>,
+	buyingPower: BigDecimal.BigDecimal,
+	book: Book,
+	day: Day,
+	sales: ReadonlyArray<readonly [Issuer, Day]>
+): ReadonlyArray<Part> => {
+	const buys = Arr.flatMap(parts, (part) =>
+		part.order.kind === "buy" ? [{ issuer: part.order.issuer, dollars: part.order.dollars }] : []
+	)
+	const scaled = new Map(
+		Arr.map(
+			purchasable(buys, buyingPower, book, day, sales),
+			(buy) => [buy.issuer, buy.dollars] as const
+		)
+	)
+	return Arr.flatMap(parts, (part): ReadonlyArray<Part> => {
+		if (part.order.kind !== "buy") {
+			return []
+		}
+		return Option.match(Option.fromUndefinedOr(scaled.get(part.order.issuer)), {
+			onNone: () => [],
+			onSome: (dollars) => [{ ...part, order: { ...part.order, dollars } }]
+		})
+	})
+}
 
 /** The ledger's answer of a placement, for one the broker answered: an order, an approval, or a refusal. */
 const answerOf = (placement: Placement): Option.Option<Answer> => {

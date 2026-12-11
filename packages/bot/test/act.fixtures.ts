@@ -359,6 +359,9 @@ export const placingBrokerOf = (parts: ReadonlyArray<Claimed>) => {
 		quotes: () => unused,
 		historicals: () => unused,
 		orders: () => unused,
+		openOrders: () => unused,
+		optionOrders: () => unused,
+		openOptionOrders: () => unused,
 		pending: () => unused,
 		approvals: () => unused,
 		submit: reply("submit"),
@@ -478,6 +481,9 @@ export const brokerOf = (parts: ReadonlyArray<Sent>): Context.Service.Shape<type
 			Effect.sync(() =>
 				Arr.flatMap(parts, (part, at) => (exists(part) ? [orderOf(part, at)] : []))
 			),
+		openOrders: () => unused,
+		optionOrders: () => unused,
+		openOptionOrders: () => unused,
 		pending: () => Effect.succeed([]),
 		approvals: () => unused,
 		submit: () => unused,

@@ -169,6 +169,12 @@ const failureOf =
 					account: source.draw(textGen("5RH00001")),
 					why: source.draw(textGen("the MCP server answered 503"))
 				}
+			case "account-not-limited-margin":
+				return {
+					gate,
+					account: source.draw(textGen("Robinhood …6010")),
+					type: source.draw(element(["cash", "margin"] as const))
+				}
 			case "foreign-buy":
 				return { gate, issuer: source.draw(issuerGen), order: source.draw(textGen("a1b2c3")) }
 			case "membership-churn":

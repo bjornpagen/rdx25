@@ -68,15 +68,20 @@ export const AGENTIC = "SIM-AGENTIC"
 /** A purchase made outside the bot, in another account the broker holds, before the tick runs. */
 type OutsidePurchase = Readonly<{ account: string; symbol: Ticker; dollars: BigDecimal.BigDecimal }>
 
+/** An opening option acquisition or equity loss sale made outside the bot in another account before the tick runs. */
+type OutsideEvent = Readonly<{ account: string; symbol: Ticker }>
+
 /**
  * One simulated day: the history's day it trades on, the hours the market trades, what it deposits into the Agentic
- * account, and the purchases made outside the bot that day.
+ * account, and the outside equity purchases, opening option acquisitions, and taxable loss sales made that day.
  */
 type ScenarioDay = Readonly<{
 	day: HistoryDay
 	hours: Hours
 	deposit: Deposit
 	purchases: ReadonlyArray<OutsidePurchase>
+	optionPurchases: ReadonlyArray<OutsideEvent>
+	sales: ReadonlyArray<OutsideEvent>
 }>
 
 /** The IPO inputs a simulation's tick reads in place of the ledger's: its open requests and the listings it sizes them for. */
@@ -531,6 +536,12 @@ export const simulate = Effect.fn("rdx25.sim.simulate")(function* (
 		}
 		for (const purchase of scenarioDay.purchases) {
 			broker.outsidePurchase(purchase.account, purchase.symbol, purchase.dollars)
+		}
+		for (const optionPurchase of scenarioDay.optionPurchases) {
+			broker.outsideOptionPurchase(optionPurchase.account, optionPurchase.symbol)
+		}
+		for (const sale of scenarioDay.sales) {
+			broker.outsideLossSale(sale.account, sale.symbol)
 		}
 		const world: World = {
 			day: today,

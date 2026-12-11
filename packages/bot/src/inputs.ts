@@ -1,4 +1,4 @@
-import type { Book as QuoteBook } from "@rdx25/adapters/robinhood"
+import type { AccountType, Book as QuoteBook } from "@rdx25/adapters/robinhood"
 import type { Book, ByCharacter, Cik, Day, Issuer, Ticker } from "@rdx25/core/model"
 import type { Policy } from "@rdx25/core/policy"
 import type { Operations } from "@rdx25/ledger/configuration"
@@ -6,26 +6,26 @@ import type { Carried } from "@rdx25/ledger/ledger"
 import { BigDecimal, type DateTime, type Option } from "effect"
 
 /**
- * The broker's settled cash (§5), read once into what it is: cash a purchase may spend, or a deficit the account owes,
- * which no purchase may deepen and no day trades through.
+ * The broker's unleveraged buying power (§5), read once into what it is: cash and unsettled sale proceeds a purchase
+ * may spend on limited margin, or a deficit the account owes, which no purchase may deepen and no day trades through.
  */
-type Settled =
-	| Readonly<{ kind: "cash"; dollars: BigDecimal.BigDecimal }>
+type BuyingPower =
+	| Readonly<{ kind: "available"; dollars: BigDecimal.BigDecimal }>
 	| Readonly<{ kind: "deficit"; owed: BigDecimal.BigDecimal }>
 
-/** The broker's settled figure as what it is: a negative one is a deficit, never cash of zero. */
-export const settledOf = (settled: BigDecimal.BigDecimal): Settled =>
-	BigDecimal.isNegative(settled)
-		? { kind: "deficit", owed: BigDecimal.negate(settled) }
-		: { kind: "cash", dollars: settled }
+/** The broker's unleveraged buying power as what it is: a negative one is a deficit, never zero available. */
+export const buyingPowerOf = (amount: BigDecimal.BigDecimal): BuyingPower =>
+	BigDecimal.isNegative(amount)
+		? { kind: "deficit", owed: BigDecimal.negate(amount) }
+		: { kind: "available", dollars: amount }
 
-/** The settled figure signed again: cash, or the deficit below zero. */
-export const signedOf = (settled: Settled): BigDecimal.BigDecimal => {
-	switch (settled.kind) {
-		case "cash":
-			return settled.dollars
+/** The buying power signed again: available dollars, or the deficit below zero. */
+export const signedOf = (buyingPower: BuyingPower): BigDecimal.BigDecimal => {
+	switch (buyingPower.kind) {
+		case "available":
+			return buyingPower.dollars
 		case "deficit":
-			return BigDecimal.negate(settled.owed)
+			return BigDecimal.negate(buyingPower.owed)
 	}
 }
 
@@ -68,8 +68,11 @@ type Candidate = Readonly<{
 	filings: ReadonlyArray<Readonly<{ available: Day; intensity: number }>>
 }>
 
-/** A buy the broker filled that the bot did not place, in an issuer the account holds (§6.4): which account, which order. */
+/** A buy the broker filled that violates the DRIP preflight or washes a recent loss (§6.4): which account, which order. */
 type ForeignBuy = Readonly<{ issuer: Issuer; account: string; order: string }>
+
+/** The Agentic account's identity and trading-permission type as observed from get_accounts. */
+type TradingAccount = Readonly<{ number: string; type: AccountType }>
 
 /**
  * Everything one day's decision reads, and nothing it does not, gathered by observe once: issuers by CIK, every share,
@@ -82,10 +85,11 @@ export type DecisionInputs = Readonly<{
 	day: Day
 	now: DateTime.Utc
 	live: boolean
+	account: TradingAccount
 	policy: Policy
 	ops: Operations
 	book: Book
-	settled: Settled
+	buyingPower: BuyingPower
 	total: BigDecimal.BigDecimal
 	brokerLots: ReadonlyArray<BrokerLot>
 	unknownSymbols: ReadonlyArray<string>
@@ -98,6 +102,7 @@ export type DecisionInputs = Readonly<{
 	reserved: BigDecimal.BigDecimal
 	flipLocked: ReadonlyArray<Issuer>
 	purchases: ReadonlyArray<readonly [Issuer, Day]>
+	sales: ReadonlyArray<readonly [Issuer, Day]>
 	carriedIn: ByCharacter
 	realizedOutside: ByCharacter
 	foreignBuys: ReadonlyArray<ForeignBuy>

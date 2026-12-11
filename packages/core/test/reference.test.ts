@@ -53,8 +53,10 @@ export const postProcessingIsTheSpec = property.explore(answeredGen, {
 	kills: [
 		{
 			file: "packages/core/src/decide.ts",
-			original: "\t\t\tif (BigDecimal.isGreaterThanOrEqualTo(bought, sold)) {",
-			replacement: "\t\t\tif (BigDecimal.isLessThan(bought, sold)) {",
+			original:
+				"\t\t\tif (bought.pipe(BigDecimal.subtract(sold), BigDecimal.isGreaterThanOrEqualTo(sold))) {",
+			replacement:
+				"\t\t\tif (bought.pipe(BigDecimal.subtract(sold), BigDecimal.isLessThan(sold))) {",
 			why: "The side lock keeps the smaller side of a clash."
 		},
 		{
@@ -124,16 +126,25 @@ export const placedPurchasesAreTheSpec = property.explore(purchasesGen, {
 			}),
 	oracle: {
 		kind: "specification",
-		name: "§5: purchases scaled into settled cash, those under the broker's minimum and in blackouts dropped"
+		name: "§5 and §6.3: purchases scaled into buying power, those under the broker's minimum, in blackouts, or sold recently in another taxable account dropped"
 	},
 	kept: [],
 	kills: [
 		{
 			file: "packages/core/src/decide.ts",
 			original:
-				"\t\treturn BigDecimal.isLessThan(dollars, MINIMUM_ORDER) || blocked(book, purchase.issuer, today)",
-			replacement: "\t\treturn blocked(book, purchase.issuer, today)",
+				"\t\treturn BigDecimal.isLessThan(dollars, MINIMUM_ORDER) ||\n\t\t\tblocked(book, purchase.issuer, today) ||\n\t\t\tsoldLately(sales, purchase.issuer, today)",
+			replacement:
+				"\t\treturn blocked(book, purchase.issuer, today) ||\n\t\t\tsoldLately(sales, purchase.issuer, today)",
 			why: "A purchase scaled under the broker's $1 minimum goes out, and the broker refuses it."
+		},
+		{
+			file: "packages/core/src/decide.ts",
+			original:
+				"\t\treturn BigDecimal.isLessThan(dollars, MINIMUM_ORDER) ||\n\t\t\tblocked(book, purchase.issuer, today) ||\n\t\t\tsoldLately(sales, purchase.issuer, today)",
+			replacement:
+				"\t\treturn BigDecimal.isLessThan(dollars, MINIMUM_ORDER) ||\n\t\t\tblocked(book, purchase.issuer, today)",
+			why: "A purchase goes out within 30 days of a sale in another taxable account and washes a loss there."
 		}
 	]
 })

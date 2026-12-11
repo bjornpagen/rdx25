@@ -28,6 +28,7 @@ import { Solver } from "@rdx25/qp"
 import { Array as Arr, BigDecimal, Effect, Option, Record as Rec } from "effect"
 import {
 	dripClean,
+	limitedMarginEnabled,
 	lotsReconciled,
 	membershipSteady,
 	midOf,
@@ -127,7 +128,7 @@ export const returnYearOf = (
 	carried: carriedIn
 })
 
-/** The settled cash a purchase may spend (§5.1): the cash less the open IPO reserve it holds. */
+/** The buying power a purchase may spend (§5.1): available buying power less the open IPO reserve it holds. */
 export const spendableOf = (
 	cash: BigDecimal.BigDecimal,
 	reserved: BigDecimal.BigDecimal
@@ -235,7 +236,8 @@ export const membershipOn = (inputs: DecisionInputs) => {
 /**
  * One trading day decided from its inputs alone (§1.3, §4, §5, §8): the membership, the targets, the QP through the
  * solver, the spread filter, the purchases left after the sales, the §8 gates and the verdict. The book's cash is the
- * broker's settled figure, a deficit below zero; a day that owes cash is not solved, and holds on the deficit.
+ * broker's unleveraged buying power, a deficit below zero; a day that owes cash is not solved, and holds on the
+ * deficit.
  */
 export const decideDay = Effect.fn("rdx25.bot.decision")(function* (inputs: DecisionInputs) {
 	if (!trading(inputs)) {
@@ -251,7 +253,7 @@ export const decideDay = Effect.fn("rdx25.bot.decision")(function* (inputs: Deci
 	const targets = targetWeights(persisted.members, (issuer) =>
 		Option.fromUndefinedOr(caps.get(issuer))
 	)
-	const book = { ...inputs.book, cash: signedOf(inputs.settled) }
+	const book = { ...inputs.book, cash: signedOf(inputs.buyingPower) }
 	const held = Arr.dedupe([...holdings(book), ...Arr.map(inputs.brokerLots, (lot) => lot.issuer)])
 	const issuers = Arr.dedupe([...Arr.map(targets, ([issuer]) => issuer), ...held])
 	const midOrDie = (issuer: Issuer) => Option.getOrThrow(Option.fromUndefinedOr(mids.get(issuer)))
@@ -263,8 +265,8 @@ export const decideDay = Effect.fn("rdx25.bot.decision")(function* (inputs: Deci
 	)
 	const unpriced = Arr.filter(issuers, (issuer) => !mids.has(issuer))
 	const solved: Solve =
-		inputs.settled.kind === "deficit"
-			? { kind: "unfunded", owed: inputs.settled.owed }
+		inputs.buyingPower.kind === "deficit"
+			? { kind: "unfunded", owed: inputs.buyingPower.owed }
 			: Arr.isReadonlyArrayNonEmpty(unpriced)
 				? { kind: "unpriced", issuers: unpriced }
 				: yield* solve(
@@ -273,9 +275,10 @@ export const decideDay = Effect.fn("rdx25.bot.decision")(function* (inputs: Deci
 							price: midOrDie,
 							targets,
 							covariance: covarianceFrom(closes, decision.covarianceWindow),
-							spendable: spendableOf(inputs.settled.dollars, inputs.reserved),
+							spendable: spendableOf(inputs.buyingPower.dollars, inputs.reserved),
 							flipLocked: inputs.flipLocked,
 							purchases: inputs.purchases,
+							sales: inputs.sales,
 							year: returnYearOf(inputs.book.year, inputs.carriedIn, inputs.realizedOutside)
 						})
 					)
@@ -302,12 +305,13 @@ export const decideDay = Effect.fn("rdx25.bot.decision")(function* (inputs: Deci
 			}).book
 	)
 	const buys =
-		inputs.settled.kind === "cash"
+		inputs.buyingPower.kind === "available"
 			? purchasable(
 					Arr.filter(orders.buys, (purchase) => tight(purchase.issuer)),
-					spendableOf(inputs.settled.dollars, inputs.reserved),
+					spendableOf(afterSales.cash, inputs.reserved),
 					afterSales,
-					day
+					day,
+					inputs.sales
 				)
 			: []
 	const planned: ReadonlyArray<PlannedOrder> = [
@@ -342,6 +346,7 @@ export const decideDay = Effect.fn("rdx25.bot.decision")(function* (inputs: Deci
 		...sharesApart(book, inputs.brokerLots),
 		...reconciled.apart,
 		...othersRead(inputs.foreignUnread),
+		...limitedMarginEnabled(inputs.account),
 		...dripClean(inputs.foreignBuys),
 		...membershipSteady(ops, membershipChanges([...inputs.week, membership.members])),
 		...weightsValid(targets),
