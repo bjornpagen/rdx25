@@ -166,6 +166,34 @@ DROP FUNCTION "config"."__judge_clear_bought_rpffq3xnvp"("pg_catalog"."tid"[]) R
 
 DROP FUNCTION "config"."__judge_clear_adopted_3vb3hd3a4b"("pg_catalog"."tid"[]) RESTRICT;
 
+DROP FUNCTION "config"."__judge_split_p3uacaa7xf"("pg_catalog"."tid"[], smallint[], "pg_catalog"."tid"[], smallint[]) RESTRICT;
+
+DROP FUNCTION "config"."__judge_net_split_oq7zc6mwl4"("pg_catalog"."tid"[], smallint[]) RESTRICT;
+
+DROP FUNCTION "config"."__judge_sold_3gryuduxnu"("pg_catalog"."tid"[], smallint[], "pg_catalog"."tid"[], smallint[]) RESTRICT;
+
+DROP FUNCTION "config"."__judge_net_sold_dwpsyax2ck"("pg_catalog"."tid"[], smallint[]) RESTRICT;
+
+DROP FUNCTION "config"."__judge_relief_3r744r4z67"("pg_catalog"."tid"[], smallint[], "pg_catalog"."tid"[], smallint[]) RESTRICT;
+
+DROP FUNCTION "config"."__judge_net_relief_4vfkwpf7au"("pg_catalog"."tid"[], smallint[]) RESTRICT;
+
+DROP FUNCTION "config"."__judge_event_zpb4c6jn6g"("pg_catalog"."tid"[], smallint[], "pg_catalog"."tid"[], smallint[]) RESTRICT;
+
+DROP FUNCTION "config"."__judge_net_event_ajqlfs6ywq"("pg_catalog"."tid"[], smallint[]) RESTRICT;
+
+DROP FUNCTION "config"."__judge_claim_77rcstegzj"("pg_catalog"."tid"[], smallint[], "pg_catalog"."tid"[], smallint[]) RESTRICT;
+
+DROP FUNCTION "config"."__judge_net_claim_uwwoqe7un7"("pg_catalog"."tid"[], smallint[]) RESTRICT;
+
+DROP FUNCTION "config"."__judge_bought_bdphhhssni"("pg_catalog"."tid"[], smallint[], "pg_catalog"."tid"[], smallint[]) RESTRICT;
+
+DROP FUNCTION "config"."__judge_net_bought_7zjvwb4xm4"("pg_catalog"."tid"[], smallint[]) RESTRICT;
+
+DROP FUNCTION "config"."__judge_adopted_zmku4nyvrh"("pg_catalog"."tid"[], smallint[], "pg_catalog"."tid"[], smallint[]) RESTRICT;
+
+DROP FUNCTION "config"."__judge_net_adopted_c5nndvwcaw"("pg_catalog"."tid"[], smallint[]) RESTRICT;
+
 DROP TABLE "config"."__judge_log_bia7qtxb75";
 
 DROP TABLE "config"."__judge_rows_split_dkwpya7jfy";

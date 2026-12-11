@@ -6648,7 +6648,7 @@
 			},
 			{
 				"ddl": [
-					{"header":{"advice":"TID_SCAN(r2)","kind":"createFunction","language":"plpgsql","name":{"name":"__judge","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","runsUnder":"closedPath","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","reach":{"functions":[{"name":"__judge_prefix","schema":"config"},{"name":"__judge_adopted_zmku4nyvrh","schema":"config"},{"name":"__judge_bought_bdphhhssni","schema":"config"},{"name":"__judge_claim_77rcstegzj","schema":"config"},{"name":"__judge_event_zpb4c6jn6g","schema":"config"},{"name":"__judge_relief_3r744r4z67","schema":"config"},{"name":"__judge_sold_3gryuduxnu","schema":"config"},{"name":"__judge_split_p3uacaa7xf","schema":"config"}],"reads":[{"name":"__judge_marker","schema":"config"},{"name":"__judge_marker","schema":"config"}],"writes":[{"name":"__judge_marker","schema":"config"},{"name":"__judge_marker","schema":"config"}]},"source":"ed877e81da15fdfee2ebec2b8e1ac6701de215e79cf98783a53171503b35e285"},
+					{"header":{"advice":"TID_SCAN(r2)","kind":"createFunction","language":"plpgsql","name":{"name":"__judge","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","runsUnder":"closedPath","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","reach":{"functions":[{"name":"__judge_prefix","schema":"config"},{"name":"__judge_adopted_zmku4nyvrh","schema":"config"},{"name":"__judge_bought_bdphhhssni","schema":"config"},{"name":"__judge_claim_77rcstegzj","schema":"config"},{"name":"__judge_event_zpb4c6jn6g","schema":"config"},{"name":"__judge_relief_3r744r4z67","schema":"config"},{"name":"__judge_sold_3gryuduxnu","schema":"config"},{"name":"__judge_split_p3uacaa7xf","schema":"config"}],"reads":[{"name":"__judge_marker","schema":"config"},{"name":"__judge_marker","schema":"config"}],"writes":[{"name":"__judge_marker","schema":"config"},{"name":"__judge_marker","schema":"config"}]},"source":"eb8194d3f3d93b943f9ac322198e723b5e38f37cf8a51fcb228c436f7b5f99c8"},
 					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[],"name":"__judge","schema":"config"}]},"privileges":["EXECUTE"]}
 				],
 				"ident": "function:config.__judge",
@@ -10140,7 +10140,7 @@
 			]
 		}
 	},
-	"seal": "8eaaf01f3344add3eef4593c4b2505b7e8a1aacb4e26562011f2ebd44d8ae5e0",
+	"seal": "3be0cbd5c98e0a6471873372ec0116dc64e9e8f08778da37d02343733af62186",
 	"theory": {
 		"laws": {
 			"__adopted_in_event_23iqg4ictd": {

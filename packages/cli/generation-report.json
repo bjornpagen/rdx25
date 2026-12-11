@@ -1,516 +1,516 @@
 {
-	"acceptedServers": [],
-	"authorSuppliedSchemes": [],
-	"commandNames": [
-		{
-			"command": "operationId",
-			"document": "owner.json",
-			"group": "tag",
-			"path": ["editor", "edit"],
-			"pointer": "/paths/~1owner~1editor~1edit/post"
-		},
-		{
-			"command": "operationId",
-			"document": "owner.json",
-			"group": "tag",
-			"path": ["editor", "edition"],
-			"pointer": "/paths/~1owner~1editor~1edition/post"
-		},
-		{
-			"command": "operationId",
-			"document": "owner.json",
-			"group": "tag",
-			"path": ["editor", "editions"],
-			"pointer": "/paths/~1owner~1editor~1editions/post"
-		},
-		{
-			"command": "operationId",
-			"document": "owner.json",
-			"group": "tag",
-			"path": ["editor", "facts"],
-			"pointer": "/paths/~1owner~1editor~1facts/post"
-		},
-		{
-			"command": "operationId",
-			"document": "owner.json",
-			"group": "tag",
-			"path": ["editor", "state"],
-			"pointer": "/paths/~1owner~1editor~1state/post"
-		}
-	],
-	"generator": {
-		"version": "0.0.0"
-	},
-	"inputs": [
-		{
-			"document": "owner.json",
-			"sha256": "27db785593075c677eb15c64b3feacfec6693afbda69bd88ac548ac3d934db8d"
-		},
-		{
-			"document": "../../../scripts/cli-owner.config.json",
-			"sha256": "66f859d67ae27e97e271a722cdc8eef196d948eb243cddd20085329dd8beb5ed"
-		}
-	],
-	"nonStandard": [],
-	"notices": [
-		{
-			"code": "SCH-57/not-asserted",
-			"document": "owner.json",
-			"element": "Schema contentSchema",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/editor.edit.outcome/properties/data/contentSchema",
-			"row": "SCH-57",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-57/not-asserted",
-			"document": "owner.json",
-			"element": "Schema contentSchema",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/editor.edition.upsert/properties/data/contentSchema",
-			"row": "SCH-57",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-57/not-asserted",
-			"document": "owner.json",
-			"element": "Schema contentSchema",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/editor.editions.upsert/properties/data/contentSchema",
-			"row": "SCH-57",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-57/not-asserted",
-			"document": "owner.json",
-			"element": "Schema contentSchema",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/editor.facts.upsert/properties/data/contentSchema",
-			"row": "SCH-57",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-57/not-asserted",
-			"document": "owner.json",
-			"element": "Schema contentSchema",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/editor.state.outcome/properties/data/contentSchema",
-			"row": "SCH-57",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-57/not-asserted",
-			"document": "owner.json",
-			"element": "Schema contentSchema",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.5wzghf64umnlckjvunwddfoo3proqe376zpyzpct2xovbucjov6q/properties/data/contentSchema",
-			"row": "SCH-57",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-54/not-asserted",
-			"document": "owner.json",
-			"element": "Schema format",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa/format",
-			"row": "SCH-54",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-37/not-asserted",
-			"document": "owner.json",
-			"element": "Schema pattern",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa/pattern",
-			"row": "SCH-37",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-37/not-asserted",
-			"document": "owner.json",
-			"element": "Schema pattern",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda/pattern",
-			"row": "SCH-37",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-37/not-asserted",
-			"document": "owner.json",
-			"element": "Schema pattern",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.7i6an4msxyst4kh6l4ma4mwiyq4dzfvkevcfqla4nz43zczo44yq/allOf/0/pattern",
-			"row": "SCH-37",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-37/not-asserted",
-			"document": "owner.json",
-			"element": "Schema pattern",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.7i6an4msxyst4kh6l4ma4mwiyq4dzfvkevcfqla4nz43zczo44yq/pattern",
-			"row": "SCH-37",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-37/not-asserted",
-			"document": "owner.json",
-			"element": "Schema pattern",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a/pattern",
-			"row": "SCH-37",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-37/not-asserted",
-			"document": "owner.json",
-			"element": "Schema pattern",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.d5h63m32mbd6zzx4g5ntf4mejoenqb32gmr4asjupqxvlp4drbia/pattern",
-			"row": "SCH-37",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-37/not-asserted",
-			"document": "owner.json",
-			"element": "Schema pattern",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.dfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa/pattern",
-			"row": "SCH-37",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-37/not-asserted",
-			"document": "owner.json",
-			"element": "Schema pattern",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.ilvcaecilt7wnu22k2gbph63lvgk2uev5yxburqiec2iagfty5ma/allOf/0/pattern",
-			"row": "SCH-37",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-37/not-asserted",
-			"document": "owner.json",
-			"element": "Schema pattern",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.ilvcaecilt7wnu22k2gbph63lvgk2uev5yxburqiec2iagfty5ma/pattern",
-			"row": "SCH-37",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-37/not-asserted",
-			"document": "owner.json",
-			"element": "Schema pattern",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.kxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq/pattern",
-			"row": "SCH-37",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-57/not-asserted",
-			"document": "owner.json",
-			"element": "Schema contentSchema",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.lcdnarzeqg2poog2z3jbj4xj4gzvbf2izagqqiq6pothdfzz2asa/contentSchema",
-			"row": "SCH-57",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-37/not-asserted",
-			"document": "owner.json",
-			"element": "Schema pattern",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.mkct36aq7i5mycbkniu5wknlpwmrtkooqgsdbpaik2xwlvmrpqaa/pattern",
-			"row": "SCH-37",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-37/not-asserted",
-			"document": "owner.json",
-			"element": "Schema pattern",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.p6bt4co5fevuvhv45vzc543sebb4nrfkr3wjv3rmpwpammpr3opa/pattern",
-			"row": "SCH-37",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-37/not-asserted",
-			"document": "owner.json",
-			"element": "Schema pattern",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.qdamuste7ijh3iicgizdnr4qrne52hjfur635iz6fp5mcqnzymcq/allOf/0/pattern",
-			"row": "SCH-37",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-37/not-asserted",
-			"document": "owner.json",
-			"element": "Schema pattern",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.qdamuste7ijh3iicgizdnr4qrne52hjfur635iz6fp5mcqnzymcq/pattern",
-			"row": "SCH-37",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-37/not-asserted",
-			"document": "owner.json",
-			"element": "Schema pattern",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.r5qx6i4hzqvglr3rnzfpacqdcj5a43jp5nglbm43g4dbrvhazrkq/pattern",
-			"row": "SCH-37",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-57/not-asserted",
-			"document": "owner.json",
-			"element": "Schema contentSchema",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.s6omudvelxrlwu7ri3zae6cyikrbd6c45wbo6z53idisv6icrbta/properties/data/contentSchema",
-			"row": "SCH-57",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-28/not-asserted",
-			"document": "owner.json",
-			"element": "Schema const",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.s6omudvelxrlwu7ri3zae6cyikrbd6c45wbo6z53idisv6icrbta/properties/data/contentSchema/properties/key/const",
-			"row": "SCH-28",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-57/not-asserted",
-			"document": "owner.json",
-			"element": "Schema contentSchema",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.tknn5wvtlte6ojvbvnrjtinicivmxgdgvvcme5zuk34vqzibzqra/properties/data/contentSchema",
-			"row": "SCH-57",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-37/not-asserted",
-			"document": "owner.json",
-			"element": "Schema pattern",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.tzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a/allOf/0/pattern",
-			"row": "SCH-37",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-37/not-asserted",
-			"document": "owner.json",
-			"element": "Schema pattern",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.tzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a/pattern",
-			"row": "SCH-37",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-37/not-asserted",
-			"document": "owner.json",
-			"element": "Schema pattern",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.w4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da/pattern",
-			"row": "SCH-37",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-37/not-asserted",
-			"document": "owner.json",
-			"element": "Schema pattern",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.xyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia/allOf/0/pattern",
-			"row": "SCH-37",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "SCH-37/not-asserted",
-			"document": "owner.json",
-			"element": "Schema pattern",
-			"message": "The schema is not asserted here client-side; the value is sent unvalidated.",
-			"openapi": "3.2.0",
-			"pointer": "/components/schemas/shared.xyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia/pattern",
-			"row": "SCH-37",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
-		},
-		{
-			"code": "PRM-01/constant",
-			"document": "owner.json",
-			"element": "Parameter",
-			"message": "The parameter admits one value, so the request sends it and no flag reads one.",
-			"openapi": "3.2.0",
-			"operation": {
-				"method": "POST",
-				"operationId": "editor.edit",
-				"path": "/owner/editor/edit"
-			},
-			"pointer": "/paths/~1owner~1editor~1edit/post/parameters/0",
-			"row": "PRM-01",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#parameter-object"
-		},
-		{
-			"code": "PRM-01/constant",
-			"document": "owner.json",
-			"element": "Parameter",
-			"message": "The parameter admits one value, so the request sends it and no flag reads one.",
-			"openapi": "3.2.0",
-			"operation": {
-				"method": "POST",
-				"operationId": "editor.edition",
-				"path": "/owner/editor/edition"
-			},
-			"pointer": "/paths/~1owner~1editor~1edition/post/parameters/0",
-			"row": "PRM-01",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#parameter-object"
-		},
-		{
-			"code": "PRM-01/constant",
-			"document": "owner.json",
-			"element": "Parameter",
-			"message": "The parameter admits one value, so the request sends it and no flag reads one.",
-			"openapi": "3.2.0",
-			"operation": {
-				"method": "POST",
-				"operationId": "editor.editions",
-				"path": "/owner/editor/editions"
-			},
-			"pointer": "/paths/~1owner~1editor~1editions/post/parameters/0",
-			"row": "PRM-01",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#parameter-object"
-		},
-		{
-			"code": "PRM-01/constant",
-			"document": "owner.json",
-			"element": "Parameter",
-			"message": "The parameter admits one value, so the request sends it and no flag reads one.",
-			"openapi": "3.2.0",
-			"operation": {
-				"method": "POST",
-				"operationId": "editor.facts",
-				"path": "/owner/editor/facts"
-			},
-			"pointer": "/paths/~1owner~1editor~1facts/post/parameters/0",
-			"row": "PRM-01",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#parameter-object"
-		},
-		{
-			"code": "PRM-01/constant",
-			"document": "owner.json",
-			"element": "Parameter",
-			"message": "The parameter admits one value, so the request sends it and no flag reads one.",
-			"openapi": "3.2.0",
-			"operation": {
-				"method": "POST",
-				"operationId": "editor.state",
-				"path": "/owner/editor/state"
-			},
-			"pointer": "/paths/~1owner~1editor~1state/post/parameters/0",
-			"row": "PRM-01",
-			"scope": "element",
-			"severity": "notice",
-			"specSection": "https://spec.openapis.org/oas/v3.2.1.html#parameter-object"
-		}
-	],
-	"refusals": [],
-	"skipped": []
+  "acceptedServers": [],
+  "authorSuppliedSchemes": [],
+  "commandNames": [
+    {
+      "command": "operationId",
+      "document": "owner.json",
+      "group": "tag",
+      "path": ["editor", "edit"],
+      "pointer": "/paths/~1owner~1editor~1edit/post"
+    },
+    {
+      "command": "operationId",
+      "document": "owner.json",
+      "group": "tag",
+      "path": ["editor", "edition"],
+      "pointer": "/paths/~1owner~1editor~1edition/post"
+    },
+    {
+      "command": "operationId",
+      "document": "owner.json",
+      "group": "tag",
+      "path": ["editor", "editions"],
+      "pointer": "/paths/~1owner~1editor~1editions/post"
+    },
+    {
+      "command": "operationId",
+      "document": "owner.json",
+      "group": "tag",
+      "path": ["editor", "facts"],
+      "pointer": "/paths/~1owner~1editor~1facts/post"
+    },
+    {
+      "command": "operationId",
+      "document": "owner.json",
+      "group": "tag",
+      "path": ["editor", "state"],
+      "pointer": "/paths/~1owner~1editor~1state/post"
+    }
+  ],
+  "generator": {
+    "version": "0.0.0"
+  },
+  "inputs": [
+    {
+      "document": "owner.json",
+      "sha256": "04d562fa84a58b9acb49d7939e80edeba398c83bb1e78b23556f9c02f41b648e"
+    },
+    {
+      "document": "../../../scripts/cli-owner.config.json",
+      "sha256": "66f859d67ae27e97e271a722cdc8eef196d948eb243cddd20085329dd8beb5ed"
+    }
+  ],
+  "nonStandard": [],
+  "notices": [
+    {
+      "code": "SCH-57/not-asserted",
+      "document": "owner.json",
+      "element": "Schema contentSchema",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/editor.edit.outcome/properties/data/contentSchema",
+      "row": "SCH-57",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-57/not-asserted",
+      "document": "owner.json",
+      "element": "Schema contentSchema",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/editor.edition.upsert/properties/data/contentSchema",
+      "row": "SCH-57",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-57/not-asserted",
+      "document": "owner.json",
+      "element": "Schema contentSchema",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/editor.editions.upsert/properties/data/contentSchema",
+      "row": "SCH-57",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-57/not-asserted",
+      "document": "owner.json",
+      "element": "Schema contentSchema",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/editor.facts.upsert/properties/data/contentSchema",
+      "row": "SCH-57",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-57/not-asserted",
+      "document": "owner.json",
+      "element": "Schema contentSchema",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/editor.state.outcome/properties/data/contentSchema",
+      "row": "SCH-57",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-57/not-asserted",
+      "document": "owner.json",
+      "element": "Schema contentSchema",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.5wzghf64umnlckjvunwddfoo3proqe376zpyzpct2xovbucjov6q/properties/data/contentSchema",
+      "row": "SCH-57",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-54/not-asserted",
+      "document": "owner.json",
+      "element": "Schema format",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa/format",
+      "row": "SCH-54",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-37/not-asserted",
+      "document": "owner.json",
+      "element": "Schema pattern",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa/pattern",
+      "row": "SCH-37",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-37/not-asserted",
+      "document": "owner.json",
+      "element": "Schema pattern",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda/pattern",
+      "row": "SCH-37",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-37/not-asserted",
+      "document": "owner.json",
+      "element": "Schema pattern",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.7i6an4msxyst4kh6l4ma4mwiyq4dzfvkevcfqla4nz43zczo44yq/allOf/0/pattern",
+      "row": "SCH-37",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-37/not-asserted",
+      "document": "owner.json",
+      "element": "Schema pattern",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.7i6an4msxyst4kh6l4ma4mwiyq4dzfvkevcfqla4nz43zczo44yq/pattern",
+      "row": "SCH-37",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-37/not-asserted",
+      "document": "owner.json",
+      "element": "Schema pattern",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a/pattern",
+      "row": "SCH-37",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-37/not-asserted",
+      "document": "owner.json",
+      "element": "Schema pattern",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.d5h63m32mbd6zzx4g5ntf4mejoenqb32gmr4asjupqxvlp4drbia/pattern",
+      "row": "SCH-37",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-37/not-asserted",
+      "document": "owner.json",
+      "element": "Schema pattern",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.dfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa/pattern",
+      "row": "SCH-37",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-37/not-asserted",
+      "document": "owner.json",
+      "element": "Schema pattern",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.ilvcaecilt7wnu22k2gbph63lvgk2uev5yxburqiec2iagfty5ma/allOf/0/pattern",
+      "row": "SCH-37",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-37/not-asserted",
+      "document": "owner.json",
+      "element": "Schema pattern",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.ilvcaecilt7wnu22k2gbph63lvgk2uev5yxburqiec2iagfty5ma/pattern",
+      "row": "SCH-37",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-37/not-asserted",
+      "document": "owner.json",
+      "element": "Schema pattern",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.kxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq/pattern",
+      "row": "SCH-37",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-57/not-asserted",
+      "document": "owner.json",
+      "element": "Schema contentSchema",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.lcdnarzeqg2poog2z3jbj4xj4gzvbf2izagqqiq6pothdfzz2asa/contentSchema",
+      "row": "SCH-57",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-37/not-asserted",
+      "document": "owner.json",
+      "element": "Schema pattern",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.mkct36aq7i5mycbkniu5wknlpwmrtkooqgsdbpaik2xwlvmrpqaa/pattern",
+      "row": "SCH-37",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-37/not-asserted",
+      "document": "owner.json",
+      "element": "Schema pattern",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.p6bt4co5fevuvhv45vzc543sebb4nrfkr3wjv3rmpwpammpr3opa/pattern",
+      "row": "SCH-37",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-37/not-asserted",
+      "document": "owner.json",
+      "element": "Schema pattern",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.qdamuste7ijh3iicgizdnr4qrne52hjfur635iz6fp5mcqnzymcq/allOf/0/pattern",
+      "row": "SCH-37",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-37/not-asserted",
+      "document": "owner.json",
+      "element": "Schema pattern",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.qdamuste7ijh3iicgizdnr4qrne52hjfur635iz6fp5mcqnzymcq/pattern",
+      "row": "SCH-37",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-37/not-asserted",
+      "document": "owner.json",
+      "element": "Schema pattern",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.r5qx6i4hzqvglr3rnzfpacqdcj5a43jp5nglbm43g4dbrvhazrkq/pattern",
+      "row": "SCH-37",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-57/not-asserted",
+      "document": "owner.json",
+      "element": "Schema contentSchema",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.s6omudvelxrlwu7ri3zae6cyikrbd6c45wbo6z53idisv6icrbta/properties/data/contentSchema",
+      "row": "SCH-57",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-28/not-asserted",
+      "document": "owner.json",
+      "element": "Schema const",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.s6omudvelxrlwu7ri3zae6cyikrbd6c45wbo6z53idisv6icrbta/properties/data/contentSchema/properties/key/const",
+      "row": "SCH-28",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-57/not-asserted",
+      "document": "owner.json",
+      "element": "Schema contentSchema",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.tknn5wvtlte6ojvbvnrjtinicivmxgdgvvcme5zuk34vqzibzqra/properties/data/contentSchema",
+      "row": "SCH-57",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-37/not-asserted",
+      "document": "owner.json",
+      "element": "Schema pattern",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.tzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a/allOf/0/pattern",
+      "row": "SCH-37",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-37/not-asserted",
+      "document": "owner.json",
+      "element": "Schema pattern",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.tzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a/pattern",
+      "row": "SCH-37",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-37/not-asserted",
+      "document": "owner.json",
+      "element": "Schema pattern",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.w4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da/pattern",
+      "row": "SCH-37",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-37/not-asserted",
+      "document": "owner.json",
+      "element": "Schema pattern",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.xyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia/allOf/0/pattern",
+      "row": "SCH-37",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "SCH-37/not-asserted",
+      "document": "owner.json",
+      "element": "Schema pattern",
+      "message": "The schema is not asserted here client-side; the value is sent unvalidated.",
+      "openapi": "3.2.0",
+      "pointer": "/components/schemas/shared.xyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia/pattern",
+      "row": "SCH-37",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#json-schema-keywords"
+    },
+    {
+      "code": "PRM-01/constant",
+      "document": "owner.json",
+      "element": "Parameter",
+      "message": "The parameter admits one value, so the request sends it and no flag reads one.",
+      "openapi": "3.2.0",
+      "operation": {
+        "method": "POST",
+        "operationId": "editor.edit",
+        "path": "/owner/editor/edit"
+      },
+      "pointer": "/paths/~1owner~1editor~1edit/post/parameters/0",
+      "row": "PRM-01",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#parameter-object"
+    },
+    {
+      "code": "PRM-01/constant",
+      "document": "owner.json",
+      "element": "Parameter",
+      "message": "The parameter admits one value, so the request sends it and no flag reads one.",
+      "openapi": "3.2.0",
+      "operation": {
+        "method": "POST",
+        "operationId": "editor.edition",
+        "path": "/owner/editor/edition"
+      },
+      "pointer": "/paths/~1owner~1editor~1edition/post/parameters/0",
+      "row": "PRM-01",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#parameter-object"
+    },
+    {
+      "code": "PRM-01/constant",
+      "document": "owner.json",
+      "element": "Parameter",
+      "message": "The parameter admits one value, so the request sends it and no flag reads one.",
+      "openapi": "3.2.0",
+      "operation": {
+        "method": "POST",
+        "operationId": "editor.editions",
+        "path": "/owner/editor/editions"
+      },
+      "pointer": "/paths/~1owner~1editor~1editions/post/parameters/0",
+      "row": "PRM-01",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#parameter-object"
+    },
+    {
+      "code": "PRM-01/constant",
+      "document": "owner.json",
+      "element": "Parameter",
+      "message": "The parameter admits one value, so the request sends it and no flag reads one.",
+      "openapi": "3.2.0",
+      "operation": {
+        "method": "POST",
+        "operationId": "editor.facts",
+        "path": "/owner/editor/facts"
+      },
+      "pointer": "/paths/~1owner~1editor~1facts/post/parameters/0",
+      "row": "PRM-01",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#parameter-object"
+    },
+    {
+      "code": "PRM-01/constant",
+      "document": "owner.json",
+      "element": "Parameter",
+      "message": "The parameter admits one value, so the request sends it and no flag reads one.",
+      "openapi": "3.2.0",
+      "operation": {
+        "method": "POST",
+        "operationId": "editor.state",
+        "path": "/owner/editor/state"
+      },
+      "pointer": "/paths/~1owner~1editor~1state/post/parameters/0",
+      "row": "PRM-01",
+      "scope": "element",
+      "severity": "notice",
+      "specSection": "https://spec.openapis.org/oas/v3.2.1.html#parameter-object"
+    }
+  ],
+  "refusals": [],
+  "skipped": []
 }

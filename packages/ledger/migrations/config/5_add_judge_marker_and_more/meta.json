@@ -1766,7 +1766,7 @@
 						"kind": "digest"
 					},
 					{
-						"digest": "2612529c4822ff1a4d691400c91f5cb885ebe5824e665ecd312669a5c57d94f0",
+						"digest": "32e5801e1e15e4668a7f6930f242951678d3ed8f9fae55f7303557ab6704fb39",
 						"kind": "digest"
 					},
 					{
@@ -2557,7 +2557,7 @@
 			},
 			{
 				"advice": "",
-				"locks": 177,
+				"locks": 191,
 				"name": "05-publish.sql",
 				"steps": [
 					{
@@ -2894,6 +2894,62 @@
 					},
 					{
 						"digest": "e72010f1fc15ebe56d411c6709e0e19eb94e87ab703792055afd32f4bb3fe2f8",
+						"kind": "digest"
+					},
+					{
+						"digest": "a87fde5170f6aa5da545cba48fa986d105fb23b6c7baa8a96a51741fe8ae94c4",
+						"kind": "digest"
+					},
+					{
+						"digest": "cb4e7f0a497e78ad8be3f95ae638abe9f9db113eddc1c757760670468a06d981",
+						"kind": "digest"
+					},
+					{
+						"digest": "38aeb6fa2cc5170672d4521fe97009e411cfc7f31454b9c2c554f855c66de79e",
+						"kind": "digest"
+					},
+					{
+						"digest": "ee0493fca6aff936f2b7c817bd1bb43317b382366b482a2e1e19899c58000c76",
+						"kind": "digest"
+					},
+					{
+						"digest": "386bb425d5434d4c5b8557ab57e833303d977c09e001fdf4ea11050e1e6859a5",
+						"kind": "digest"
+					},
+					{
+						"digest": "92b000c1e80e7d0be19bc0faca47c0fe2653a662739d7572527f742b7b3063e3",
+						"kind": "digest"
+					},
+					{
+						"digest": "2aa0cef8a68b77a7bf8f587458e257341fa319eccb9b5ea40b0cb55dfa49c96d",
+						"kind": "digest"
+					},
+					{
+						"digest": "4e6e54749e24a0ad3ff6811240b5686e227a11634a88b3bdce92e2d889a42ec9",
+						"kind": "digest"
+					},
+					{
+						"digest": "a54a4aecbedbd793c93fefcb6e0413c42a5646249aa44979e9c1be734c36aff5",
+						"kind": "digest"
+					},
+					{
+						"digest": "b659adf56788dd6e7a96d2c2e9cb29ff07b58f80991e55e4d3e483f4a9db6a95",
+						"kind": "digest"
+					},
+					{
+						"digest": "f34a567b4a1c037c5ca451745dd801bd4664022858f54c83474e8149b847fca1",
+						"kind": "digest"
+					},
+					{
+						"digest": "6fe400a1620216e12ab6df3430d853cbbbb72f98dd36a85b9ea5453f0f2396a4",
+						"kind": "digest"
+					},
+					{
+						"digest": "30138b3e5cbf4e8448cc7bff08e717c7ded52cb8beaf9f86850030a5f29be05c",
+						"kind": "digest"
+					},
+					{
+						"digest": "75b3ecb8811d59e2b7d3967c43b130e83bfee9bb119c05ff165cc6c64471f6a5",
 						"kind": "digest"
 					},
 					{
@@ -4074,7 +4130,7 @@
 		"schema": "config",
 		"schemaName": "Config",
 		"source": "2183b5925e2c15a8a16f40a1f2825c143488c723accb4c763c83fe2cfc095a9f",
-		"target": "9ab4b4973b88e3884aee72bec2381bc95c8f6ecf3019903ce3e15fc95b04a0be"
+		"target": "4ee8e28aeba30f463726ab283228043392583b793c6a90efe446e7add3568eb5"
 	},
-	"seal": "2e37d5258dfdc6f585c108f5658330e3928036836919efbf87c2ca3e076523eb"
+	"seal": "b317a1009caebbb3ac0b2e01c7d4d6581753ee206c782997b2b7ff45668efd50"
 }

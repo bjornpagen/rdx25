@@ -1292,7 +1292,9 @@ export interface HelpNotes {
 /**
  * The `Command.annotate` key under which a generated command carries its help notes.
  */
-export class Help extends Context.Service<Help, HelpNotes>()("@rdx25/cli/runtime/output/Help") {}
+export class Help extends Context.Service<Help, HelpNotes>()(
+	"@rdx25/cli/runtime/output/Help"
+) {}
 
 const helpBase = CliOutput.defaultFormatter({ colors: false, globalFlags: "summary" })
 

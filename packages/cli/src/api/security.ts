@@ -1,3 +1,3 @@
-import type { SecurityTable } from "../runtime/auth.ts"
+import type { SecurityTable } from "../runtime/auth.ts";
 
-export const security: SecurityTable = { schemes: {} }
+export const security: SecurityTable = { schemes: {} };

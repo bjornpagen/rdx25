@@ -1,13 +1,13 @@
 {
-	"compilerOptions": {
-		"allowImportingTsExtensions": true,
-		"lib": ["ESNext"],
-		"module": "NodeNext",
-		"moduleResolution": "NodeNext",
-		"noEmit": true,
-		"types": ["node"]
-	},
-	"exclude": ["node_modules", "dist"],
-	"extends": "../../vendor/grizzle/tsconfig.base.json",
-	"include": ["src"]
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "lib": ["ESNext"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "exclude": ["node_modules", "dist"],
+  "extends": "../../vendor/grizzle/tsconfig.base.json",
+  "include": ["src"]
 }
