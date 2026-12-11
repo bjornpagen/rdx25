@@ -17,15 +17,11 @@ import {
 	Shares,
 	Streak
 } from "#domains.ts"
+import { tradingDayKey } from "#keys.ts"
 import { RefreshDay } from "#sec.ts"
-
-const tradingDayKey = Symbol("TradingDay")
 
 /** A trading day the bot decided: everything decided on it is written once, by the run that decides it. */
 export const TradingDay = g.domain(tradingDayKey, "TradingDay", g.date)
-
-/** The ledger's trading day of a calendar day. */
-export const tradingDayOf = g.mintOf(tradingDayKey)
 
 /** Derived over Account: every sale relieving a lot occurs on or after the day the lot opened. */
 const RelievedLot = g.derived(

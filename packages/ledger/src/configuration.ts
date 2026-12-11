@@ -2,10 +2,10 @@ import type * as g from "@bjornpagen/grizzle"
 import { Cik, type Day, Ticker } from "@rdx25/core/model"
 import type { Decision, IndexRule, TaxLaw } from "@rdx25/core/policy"
 import { Array as Arr, type BigDecimal, Option, Order } from "effect"
-import { editionOf } from "#config.ts"
 import {
 	cikOf,
 	countOf,
+	editionOf,
 	FACTOR_SCALE,
 	factorOf,
 	FRACTION_SCALE,
@@ -13,7 +13,7 @@ import {
 	holdingOf,
 	taxYearOf,
 	tickerOf
-} from "#domains.ts"
+} from "#keys.ts"
 import {
 	calendarOf,
 	dayOfCalendar,

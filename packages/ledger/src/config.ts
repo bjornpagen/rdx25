@@ -11,14 +11,10 @@ import {
 	TaxYear,
 	Ticker
 } from "#domains.ts"
-
-const editionKey = Symbol("EditionNo")
+import { editionKey } from "#keys.ts"
 
 /** An edition's number: the owner's first configuration is 0, and each change is the next. */
 export const EditionNo = g.domain(editionKey, "EditionNo", g.int8, (v) => g.Logic.ge(v, 0n))
-
-/** The ledger's edition number of a whole number. */
-export const editionOf = g.mintOf(editionKey)
 
 /**
  * One edition of the owner's configuration, whole: what it changed and why, the day it was made, and the first trading

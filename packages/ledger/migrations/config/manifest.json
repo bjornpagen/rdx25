@@ -3591,6 +3591,17 @@
 			},
 			{
 				"after": [
+					"schema:config"
+				],
+				"ddl": [
+					{"header":{"advice":"","kind":"createFunction","language":"plpgsql","name":{"name":"__truncate_guard","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","reach":{"functions":[],"reads":[],"writes":[]},"source":"7c4ab90f23bd02779db5beca81a65bb250b168fc8c7d74c83655a98bead00abc"},
+					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[],"name":"__truncate_guard","schema":"config"}]},"privileges":["EXECUTE"]}
+				],
+				"ident": "function:config.__truncate_guard",
+				"kind": "immutableGuard"
+			},
+			{
+				"after": [
 					"domain:config.__domain_4rhue24ldm",
 					"domain:config.__domain_aiwg6pz34x",
 					"domain:config.__domain_dsonswrtfi",
@@ -8105,6 +8116,768 @@
 			},
 			{
 				"after": [
+					"function:config.__truncate_guard",
+					"schema:account",
+					"schema:config",
+					"table:account.adopted"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"adopted","schema":"account"}}
+				],
+				"ident": "trigger:account.adopted.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:account",
+					"schema:config",
+					"table:account.bought"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"bought","schema":"account"}}
+				],
+				"ident": "trigger:account.bought.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:account",
+					"schema:config",
+					"table:account.carried_in"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"carried_in","schema":"account"}}
+				],
+				"ident": "trigger:account.carried_in.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:account",
+					"schema:config",
+					"table:account.dividends"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"dividends","schema":"account"}}
+				],
+				"ident": "trigger:account.dividends.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:account",
+					"schema:config",
+					"table:account.event"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"event","schema":"account"}}
+				],
+				"ident": "trigger:account.event.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:account",
+					"schema:config",
+					"table:account.ipo_request"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"ipo_request","schema":"account"}}
+				],
+				"ident": "trigger:account.ipo_request.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:account",
+					"schema:config",
+					"table:account.issuer"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"issuer","schema":"account"}}
+				],
+				"ident": "trigger:account.issuer.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:account",
+					"schema:config",
+					"table:account.last_year_tax"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"last_year_tax","schema":"account"}}
+				],
+				"ident": "trigger:account.last_year_tax.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:account",
+					"schema:config",
+					"table:account.lot"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"lot","schema":"account"}}
+				],
+				"ident": "trigger:account.lot.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:account",
+					"schema:config",
+					"table:account.realized_outside"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"realized_outside","schema":"account"}}
+				],
+				"ident": "trigger:account.realized_outside.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:account",
+					"schema:config",
+					"table:account.relief"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"relief","schema":"account"}}
+				],
+				"ident": "trigger:account.relief.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:account",
+					"schema:config",
+					"table:account.roth"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"roth","schema":"account"}}
+				],
+				"ident": "trigger:account.roth.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:account",
+					"schema:config",
+					"table:account.sold"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"sold","schema":"account"}}
+				],
+				"ident": "trigger:account.sold.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:account",
+					"schema:config",
+					"table:account.split"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"split","schema":"account"}}
+				],
+				"ident": "trigger:account.split.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:account",
+					"schema:config",
+					"table:account.tick"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"tick","schema":"account"}}
+				],
+				"ident": "trigger:account.tick.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:account",
+					"schema:config",
+					"table:account.withheld"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"withheld","schema":"account"}}
+				],
+				"ident": "trigger:account.withheld.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.alerts"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"alerts","schema":"config"}}
+				],
+				"ident": "trigger:config.alerts.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.alias"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"alias","schema":"config"}}
+				],
+				"ident": "trigger:config.alias.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.candidate"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"candidate","schema":"config"}}
+				],
+				"ident": "trigger:config.candidate.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.decision"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"decision","schema":"config"}}
+				],
+				"ident": "trigger:config.decision.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.depositary"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"depositary","schema":"config"}}
+				],
+				"ident": "trigger:config.depositary.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.edition"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"edition","schema":"config"}}
+				],
+				"ident": "trigger:config.edition.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.hand_intensity"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"hand_intensity","schema":"config"}}
+				],
+				"ident": "trigger:config.hand_intensity.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.hand_shares"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"hand_shares","schema":"config"}}
+				],
+				"ident": "trigger:config.hand_shares.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.identity"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"identity","schema":"config"}}
+				],
+				"ident": "trigger:config.identity.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.index_rule"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"index_rule","schema":"config"}}
+				],
+				"ident": "trigger:config.index_rule.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.law"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"law","schema":"config"}}
+				],
+				"ident": "trigger:config.law.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.listing"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"listing","schema":"config"}}
+				],
+				"ident": "trigger:config.listing.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.operations"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"operations","schema":"config"}}
+				],
+				"ident": "trigger:config.operations.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.rd_concept"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"rd_concept","schema":"config"}}
+				],
+				"ident": "trigger:config.rd_concept.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.rd_override"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"rd_override","schema":"config"}}
+				],
+				"ident": "trigger:config.rd_override.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.recipient"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"recipient","schema":"config"}}
+				],
+				"ident": "trigger:config.recipient.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.sender"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"sender","schema":"config"}}
+				],
+				"ident": "trigger:config.sender.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.trading"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"trading","schema":"config"}}
+				],
+				"ident": "trigger:config.trading.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:desk",
+					"table:desk.awaiting"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"awaiting","schema":"desk"}}
+				],
+				"ident": "trigger:desk.awaiting.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:desk",
+					"table:desk.claim"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"claim","schema":"desk"}}
+				],
+				"ident": "trigger:desk.claim.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:desk",
+					"table:desk.client_secret"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"client_secret","schema":"desk"}}
+				],
+				"ident": "trigger:desk.client_secret.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:desk",
+					"table:desk.decided"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"decided","schema":"desk"}}
+				],
+				"ident": "trigger:desk.decided.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:desk",
+					"table:desk.finished"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"finished","schema":"desk"}}
+				],
+				"ident": "trigger:desk.finished.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:desk",
+					"table:desk.grant"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"grant","schema":"desk"}}
+				],
+				"ident": "trigger:desk.grant.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:desk",
+					"table:desk.granted_scope"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"granted_scope","schema":"desk"}}
+				],
+				"ident": "trigger:desk.granted_scope.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:desk",
+					"table:desk.held"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"held","schema":"desk"}}
+				],
+				"ident": "trigger:desk.held.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:desk",
+					"table:desk.mailed"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"mailed","schema":"desk"}}
+				],
+				"ident": "trigger:desk.mailed.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:desk",
+					"table:desk.names"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"names","schema":"desk"}}
+				],
+				"ident": "trigger:desk.names.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:desk",
+					"table:desk.paired"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"paired","schema":"desk"}}
+				],
+				"ident": "trigger:desk.paired.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:desk",
+					"table:desk.part"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"part","schema":"desk"}}
+				],
+				"ident": "trigger:desk.part.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:desk",
+					"table:desk.placed"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"placed","schema":"desk"}}
+				],
+				"ident": "trigger:desk.placed.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:desk",
+					"table:desk.purchase"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"purchase","schema":"desk"}}
+				],
+				"ident": "trigger:desk.purchase.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:desk",
+					"table:desk.refused"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"refused","schema":"desk"}}
+				],
+				"ident": "trigger:desk.refused.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:desk",
+					"table:desk.run"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"run","schema":"desk"}}
+				],
+				"ident": "trigger:desk.run.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:desk",
+					"table:desk.sale"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"sale","schema":"desk"}}
+				],
+				"ident": "trigger:desk.sale.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:desk",
+					"table:desk.stood"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"stood","schema":"desk"}}
+				],
+				"ident": "trigger:desk.stood.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:desk",
+					"table:desk.target"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"target","schema":"desk"}}
+				],
+				"ident": "trigger:desk.target.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:sec",
+					"table:sec.annual_intensity"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"annual_intensity","schema":"sec"}}
+				],
+				"ident": "trigger:sec.annual_intensity.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:sec",
+					"table:sec.cover_count"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"cover_count","schema":"sec"}}
+				],
+				"ident": "trigger:sec.cover_count.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:sec",
+					"table:sec.fetched"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"fetched","schema":"sec"}}
+				],
+				"ident": "trigger:sec.fetched.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:sec",
+					"table:sec.refresh"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"refresh","schema":"sec"}}
+				],
+				"ident": "trigger:sec.refresh.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:sec",
+					"table:sec.spanned"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"spanned","schema":"sec"}}
+				],
+				"ident": "trigger:sec.spanned.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:sec",
+					"table:sec.stated"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"stated","schema":"sec"}}
+				],
+				"ident": "trigger:sec.stated.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"schema:sec",
+					"table:sec.weighted_count"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"weighted_count","schema":"sec"}}
+				],
+				"ident": "trigger:sec.weighted_count.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
 					"schema:config",
 					"table:desk.decided",
 					"table:desk.held",
@@ -8122,6 +8895,18 @@
 				],
 				"ident": "table:config.__day_unit_founding_yn2k6hokz4",
 				"kind": "founding"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.__day_unit_founding_yn2k6hokz4"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"__day_unit_founding_yn2k6hokz4","schema":"config"}}
+				],
+				"ident": "trigger:config.__day_unit_founding_yn2k6hokz4.__truncate",
+				"kind": "immutableTrigger"
 			},
 			{
 				"after": [
@@ -8154,6 +8939,18 @@
 			},
 			{
 				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.__edition_unit_founding_sc7vwlap6r"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"__edition_unit_founding_sc7vwlap6r","schema":"config"}}
+				],
+				"ident": "trigger:config.__edition_unit_founding_sc7vwlap6r.__truncate",
+				"kind": "immutableTrigger"
+			},
+			{
+				"after": [
 					"schema:config",
 					"table:sec.annual_intensity",
 					"table:sec.cover_count",
@@ -8167,6 +8964,18 @@
 				],
 				"ident": "table:config.__refresh_unit_founding_zsecixga7h",
 				"kind": "founding"
+			},
+			{
+				"after": [
+					"function:config.__truncate_guard",
+					"schema:config",
+					"table:config.__refresh_unit_founding_zsecixga7h"
+				],
+				"ddl": [
+					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"__refresh_unit_founding_zsecixga7h","schema":"config"}}
+				],
+				"ident": "trigger:config.__refresh_unit_founding_zsecixga7h.__truncate",
+				"kind": "immutableTrigger"
 			},
 			{
 				"after": [
@@ -10451,17 +11260,6 @@
 			},
 			{
 				"after": [
-					"schema:config"
-				],
-				"ddl": [
-					{"header":{"advice":"","kind":"createFunction","language":"plpgsql","name":{"name":"__truncate_guard","schema":"config"},"parallel":"UNSAFE","params":[],"returns":"trigger","security":"DEFINER","volatility":"VOLATILE"},"kind":"recordedFunction","reach":{"functions":[],"reads":[],"writes":[]},"source":"7c4ab90f23bd02779db5beca81a65bb250b168fc8c7d74c83655a98bead00abc"},
-					{"from":[{"kind":"PUBLIC"}],"kind":"revoke","on":{"kind":"FUNCTION","names":[{"args":[],"name":"__truncate_guard","schema":"config"}]},"privileges":["EXECUTE"]}
-				],
-				"ident": "function:config.__truncate_guard",
-				"kind": "immutableGuard"
-			},
-			{
-				"after": [
 					"schema:config",
 					"table:account.adopted"
 				],
@@ -11159,19 +11957,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:account",
-					"schema:config",
-					"table:account.adopted"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"adopted","schema":"account"}}
-				],
-				"ident": "trigger:account.adopted.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_bought_pm44wauodz",
 					"schema:account",
 					"schema:config",
@@ -11181,19 +11966,6 @@
 					{"function":{"name":"__immutable_bought_pm44wauodz","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"bought","schema":"account"}}
 				],
 				"ident": "trigger:account.bought.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:account",
-					"schema:config",
-					"table:account.bought"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"bought","schema":"account"}}
-				],
-				"ident": "trigger:account.bought.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -11211,19 +11983,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:account",
-					"schema:config",
-					"table:account.carried_in"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"carried_in","schema":"account"}}
-				],
-				"ident": "trigger:account.carried_in.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_dividends_xsep4ww2hs",
 					"schema:account",
 					"schema:config",
@@ -11233,19 +11992,6 @@
 					{"function":{"name":"__immutable_dividends_xsep4ww2hs","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"dividends","schema":"account"}}
 				],
 				"ident": "trigger:account.dividends.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:account",
-					"schema:config",
-					"table:account.dividends"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"dividends","schema":"account"}}
-				],
-				"ident": "trigger:account.dividends.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -11263,19 +12009,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:account",
-					"schema:config",
-					"table:account.event"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"event","schema":"account"}}
-				],
-				"ident": "trigger:account.event.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_ipo_request_4dvh43qnt7",
 					"schema:account",
 					"schema:config",
@@ -11285,19 +12018,6 @@
 					{"function":{"name":"__immutable_ipo_request_4dvh43qnt7","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"ipo_request","schema":"account"}}
 				],
 				"ident": "trigger:account.ipo_request.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:account",
-					"schema:config",
-					"table:account.ipo_request"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"ipo_request","schema":"account"}}
-				],
-				"ident": "trigger:account.ipo_request.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -11315,19 +12035,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:account",
-					"schema:config",
-					"table:account.issuer"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"issuer","schema":"account"}}
-				],
-				"ident": "trigger:account.issuer.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_last_year_tax_sejheyqyia",
 					"schema:account",
 					"schema:config",
@@ -11337,19 +12044,6 @@
 					{"function":{"name":"__immutable_last_year_tax_sejheyqyia","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"last_year_tax","schema":"account"}}
 				],
 				"ident": "trigger:account.last_year_tax.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:account",
-					"schema:config",
-					"table:account.last_year_tax"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"last_year_tax","schema":"account"}}
-				],
-				"ident": "trigger:account.last_year_tax.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -11367,19 +12061,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:account",
-					"schema:config",
-					"table:account.lot"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"lot","schema":"account"}}
-				],
-				"ident": "trigger:account.lot.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_realized_outside_fbuzgb2zoo",
 					"schema:account",
 					"schema:config",
@@ -11389,19 +12070,6 @@
 					{"function":{"name":"__immutable_realized_outside_fbuzgb2zoo","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"realized_outside","schema":"account"}}
 				],
 				"ident": "trigger:account.realized_outside.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:account",
-					"schema:config",
-					"table:account.realized_outside"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"realized_outside","schema":"account"}}
-				],
-				"ident": "trigger:account.realized_outside.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -11419,19 +12087,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:account",
-					"schema:config",
-					"table:account.relief"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"relief","schema":"account"}}
-				],
-				"ident": "trigger:account.relief.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_roth_fr3hbyoh56",
 					"schema:account",
 					"schema:config",
@@ -11441,19 +12096,6 @@
 					{"function":{"name":"__immutable_roth_fr3hbyoh56","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"roth","schema":"account"}}
 				],
 				"ident": "trigger:account.roth.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:account",
-					"schema:config",
-					"table:account.roth"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"roth","schema":"account"}}
-				],
-				"ident": "trigger:account.roth.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -11471,19 +12113,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:account",
-					"schema:config",
-					"table:account.sold"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"sold","schema":"account"}}
-				],
-				"ident": "trigger:account.sold.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_split_nc7hom33ac",
 					"schema:account",
 					"schema:config",
@@ -11493,19 +12122,6 @@
 					{"function":{"name":"__immutable_split_nc7hom33ac","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"split","schema":"account"}}
 				],
 				"ident": "trigger:account.split.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:account",
-					"schema:config",
-					"table:account.split"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"split","schema":"account"}}
-				],
-				"ident": "trigger:account.split.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -11523,19 +12139,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:account",
-					"schema:config",
-					"table:account.tick"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"tick","schema":"account"}}
-				],
-				"ident": "trigger:account.tick.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_withheld_dmrpklwxic",
 					"schema:account",
 					"schema:config",
@@ -11545,19 +12148,6 @@
 					{"function":{"name":"__immutable_withheld_dmrpklwxic","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"withheld","schema":"account"}}
 				],
 				"ident": "trigger:account.withheld.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:account",
-					"schema:config",
-					"table:account.withheld"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"withheld","schema":"account"}}
-				],
-				"ident": "trigger:account.withheld.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -11574,18 +12164,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.alerts"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"alerts","schema":"config"}}
-				],
-				"ident": "trigger:config.alerts.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_alias_4c7wl4mnmb",
 					"schema:config",
 					"table:config.alias"
@@ -11594,18 +12172,6 @@
 					{"function":{"name":"__immutable_alias_4c7wl4mnmb","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"alias","schema":"config"}}
 				],
 				"ident": "trigger:config.alias.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.alias"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"alias","schema":"config"}}
-				],
-				"ident": "trigger:config.alias.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -11622,18 +12188,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.candidate"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"candidate","schema":"config"}}
-				],
-				"ident": "trigger:config.candidate.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_decision_mawyt3oikj",
 					"schema:config",
 					"table:config.decision"
@@ -11642,18 +12196,6 @@
 					{"function":{"name":"__immutable_decision_mawyt3oikj","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"decision","schema":"config"}}
 				],
 				"ident": "trigger:config.decision.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.decision"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"decision","schema":"config"}}
-				],
-				"ident": "trigger:config.decision.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -11670,18 +12212,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.depositary"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"depositary","schema":"config"}}
-				],
-				"ident": "trigger:config.depositary.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_edition_xonsomhw6h",
 					"schema:config",
 					"table:config.edition"
@@ -11690,18 +12220,6 @@
 					{"function":{"name":"__immutable_edition_xonsomhw6h","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"edition","schema":"config"}}
 				],
 				"ident": "trigger:config.edition.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.edition"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"edition","schema":"config"}}
-				],
-				"ident": "trigger:config.edition.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -11718,18 +12236,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.hand_intensity"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"hand_intensity","schema":"config"}}
-				],
-				"ident": "trigger:config.hand_intensity.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_hand_shares_xw54lfpk5r",
 					"schema:config",
 					"table:config.hand_shares"
@@ -11738,18 +12244,6 @@
 					{"function":{"name":"__immutable_hand_shares_xw54lfpk5r","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"hand_shares","schema":"config"}}
 				],
 				"ident": "trigger:config.hand_shares.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.hand_shares"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"hand_shares","schema":"config"}}
-				],
-				"ident": "trigger:config.hand_shares.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -11766,18 +12260,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.identity"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"identity","schema":"config"}}
-				],
-				"ident": "trigger:config.identity.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_index_rule_jibu4flb5r",
 					"schema:config",
 					"table:config.index_rule"
@@ -11786,18 +12268,6 @@
 					{"function":{"name":"__immutable_index_rule_jibu4flb5r","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"index_rule","schema":"config"}}
 				],
 				"ident": "trigger:config.index_rule.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.index_rule"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"index_rule","schema":"config"}}
-				],
-				"ident": "trigger:config.index_rule.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -11814,18 +12284,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.law"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"law","schema":"config"}}
-				],
-				"ident": "trigger:config.law.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_listing_d3ujigpacp",
 					"schema:config",
 					"table:config.listing"
@@ -11834,18 +12292,6 @@
 					{"function":{"name":"__immutable_listing_d3ujigpacp","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"listing","schema":"config"}}
 				],
 				"ident": "trigger:config.listing.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.listing"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"listing","schema":"config"}}
-				],
-				"ident": "trigger:config.listing.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -11862,18 +12308,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.operations"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"operations","schema":"config"}}
-				],
-				"ident": "trigger:config.operations.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_rd_concept_gixecil22s",
 					"schema:config",
 					"table:config.rd_concept"
@@ -11882,18 +12316,6 @@
 					{"function":{"name":"__immutable_rd_concept_gixecil22s","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"rd_concept","schema":"config"}}
 				],
 				"ident": "trigger:config.rd_concept.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.rd_concept"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"rd_concept","schema":"config"}}
-				],
-				"ident": "trigger:config.rd_concept.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -11910,18 +12332,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.rd_override"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"rd_override","schema":"config"}}
-				],
-				"ident": "trigger:config.rd_override.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_recipient_pv5fjfo5ee",
 					"schema:config",
 					"table:config.recipient"
@@ -11930,18 +12340,6 @@
 					{"function":{"name":"__immutable_recipient_pv5fjfo5ee","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"recipient","schema":"config"}}
 				],
 				"ident": "trigger:config.recipient.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.recipient"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"recipient","schema":"config"}}
-				],
-				"ident": "trigger:config.recipient.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -11958,18 +12356,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.sender"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"sender","schema":"config"}}
-				],
-				"ident": "trigger:config.sender.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_trading_jwwlcpvs72",
 					"schema:config",
 					"table:config.trading"
@@ -11978,54 +12364,6 @@
 					{"function":{"name":"__immutable_trading_jwwlcpvs72","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"trading","schema":"config"}}
 				],
 				"ident": "trigger:config.trading.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.trading"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"trading","schema":"config"}}
-				],
-				"ident": "trigger:config.trading.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.__day_unit_founding_yn2k6hokz4"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"__day_unit_founding_yn2k6hokz4","schema":"config"}}
-				],
-				"ident": "trigger:config.__day_unit_founding_yn2k6hokz4.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.__edition_unit_founding_sc7vwlap6r"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"__edition_unit_founding_sc7vwlap6r","schema":"config"}}
-				],
-				"ident": "trigger:config.__edition_unit_founding_sc7vwlap6r.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"table:config.__refresh_unit_founding_zsecixga7h"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"__refresh_unit_founding_zsecixga7h","schema":"config"}}
-				],
-				"ident": "trigger:config.__refresh_unit_founding_zsecixga7h.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -12139,19 +12477,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:desk",
-					"table:desk.awaiting"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"awaiting","schema":"desk"}}
-				],
-				"ident": "trigger:desk.awaiting.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_claim_x4m562venp",
 					"schema:config",
 					"schema:desk",
@@ -12161,32 +12486,6 @@
 					{"function":{"name":"__immutable_claim_x4m562venp","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"claim","schema":"desk"}}
 				],
 				"ident": "trigger:desk.claim.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:desk",
-					"table:desk.claim"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"claim","schema":"desk"}}
-				],
-				"ident": "trigger:desk.claim.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:desk",
-					"table:desk.client_secret"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"client_secret","schema":"desk"}}
-				],
-				"ident": "trigger:desk.client_secret.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -12204,19 +12503,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:desk",
-					"table:desk.decided"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"decided","schema":"desk"}}
-				],
-				"ident": "trigger:desk.decided.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_finished_6ectx42ybf",
 					"schema:config",
 					"schema:desk",
@@ -12226,45 +12512,6 @@
 					{"function":{"name":"__immutable_finished_6ectx42ybf","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"finished","schema":"desk"}}
 				],
 				"ident": "trigger:desk.finished.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:desk",
-					"table:desk.finished"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"finished","schema":"desk"}}
-				],
-				"ident": "trigger:desk.finished.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:desk",
-					"table:desk.grant"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"grant","schema":"desk"}}
-				],
-				"ident": "trigger:desk.grant.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:desk",
-					"table:desk.granted_scope"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"granted_scope","schema":"desk"}}
-				],
-				"ident": "trigger:desk.granted_scope.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -12282,19 +12529,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:desk",
-					"table:desk.held"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"held","schema":"desk"}}
-				],
-				"ident": "trigger:desk.held.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_mailed_btpilxes2h",
 					"schema:config",
 					"schema:desk",
@@ -12304,19 +12538,6 @@
 					{"function":{"name":"__immutable_mailed_btpilxes2h","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"mailed","schema":"desk"}}
 				],
 				"ident": "trigger:desk.mailed.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:desk",
-					"table:desk.mailed"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"mailed","schema":"desk"}}
-				],
-				"ident": "trigger:desk.mailed.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -12334,19 +12555,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:desk",
-					"table:desk.names"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"names","schema":"desk"}}
-				],
-				"ident": "trigger:desk.names.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_paired_gq36rhxuoa",
 					"schema:config",
 					"schema:desk",
@@ -12356,19 +12564,6 @@
 					{"function":{"name":"__immutable_paired_gq36rhxuoa","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"paired","schema":"desk"}}
 				],
 				"ident": "trigger:desk.paired.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:desk",
-					"table:desk.paired"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"paired","schema":"desk"}}
-				],
-				"ident": "trigger:desk.paired.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -12386,19 +12581,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:desk",
-					"table:desk.part"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"part","schema":"desk"}}
-				],
-				"ident": "trigger:desk.part.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_placed_5qbmtsb62t",
 					"schema:config",
 					"schema:desk",
@@ -12408,19 +12590,6 @@
 					{"function":{"name":"__immutable_placed_5qbmtsb62t","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"placed","schema":"desk"}}
 				],
 				"ident": "trigger:desk.placed.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:desk",
-					"table:desk.placed"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"placed","schema":"desk"}}
-				],
-				"ident": "trigger:desk.placed.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -12438,19 +12607,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:desk",
-					"table:desk.purchase"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"purchase","schema":"desk"}}
-				],
-				"ident": "trigger:desk.purchase.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_refused_cdquado3hh",
 					"schema:config",
 					"schema:desk",
@@ -12460,19 +12616,6 @@
 					{"function":{"name":"__immutable_refused_cdquado3hh","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"refused","schema":"desk"}}
 				],
 				"ident": "trigger:desk.refused.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:desk",
-					"table:desk.refused"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"refused","schema":"desk"}}
-				],
-				"ident": "trigger:desk.refused.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -12490,19 +12633,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:desk",
-					"table:desk.run"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"run","schema":"desk"}}
-				],
-				"ident": "trigger:desk.run.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_sale_6hzq3ms4xq",
 					"schema:config",
 					"schema:desk",
@@ -12512,19 +12642,6 @@
 					{"function":{"name":"__immutable_sale_6hzq3ms4xq","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"sale","schema":"desk"}}
 				],
 				"ident": "trigger:desk.sale.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:desk",
-					"table:desk.sale"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"sale","schema":"desk"}}
-				],
-				"ident": "trigger:desk.sale.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -12542,19 +12659,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:desk",
-					"table:desk.stood"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"stood","schema":"desk"}}
-				],
-				"ident": "trigger:desk.stood.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_target_5h7ij4qoe4",
 					"schema:config",
 					"schema:desk",
@@ -12564,19 +12668,6 @@
 					{"function":{"name":"__immutable_target_5h7ij4qoe4","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"target","schema":"desk"}}
 				],
 				"ident": "trigger:desk.target.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:desk",
-					"table:desk.target"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"target","schema":"desk"}}
-				],
-				"ident": "trigger:desk.target.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -12594,19 +12685,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:sec",
-					"table:sec.annual_intensity"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"annual_intensity","schema":"sec"}}
-				],
-				"ident": "trigger:sec.annual_intensity.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_cover_count_roqgbfcpiz",
 					"schema:config",
 					"schema:sec",
@@ -12616,19 +12694,6 @@
 					{"function":{"name":"__immutable_cover_count_roqgbfcpiz","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"cover_count","schema":"sec"}}
 				],
 				"ident": "trigger:sec.cover_count.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:sec",
-					"table:sec.cover_count"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"cover_count","schema":"sec"}}
-				],
-				"ident": "trigger:sec.cover_count.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -12646,19 +12711,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:sec",
-					"table:sec.fetched"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"fetched","schema":"sec"}}
-				],
-				"ident": "trigger:sec.fetched.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_refresh_zrujtk6hx2",
 					"schema:config",
 					"schema:sec",
@@ -12668,19 +12720,6 @@
 					{"function":{"name":"__immutable_refresh_zrujtk6hx2","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"refresh","schema":"sec"}}
 				],
 				"ident": "trigger:sec.refresh.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:sec",
-					"table:sec.refresh"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"refresh","schema":"sec"}}
-				],
-				"ident": "trigger:sec.refresh.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -12698,19 +12737,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:sec",
-					"table:sec.spanned"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"spanned","schema":"sec"}}
-				],
-				"ident": "trigger:sec.spanned.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_stated_i5lbih4m22",
 					"schema:config",
 					"schema:sec",
@@ -12724,19 +12750,6 @@
 			},
 			{
 				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:sec",
-					"table:sec.stated"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"stated","schema":"sec"}}
-				],
-				"ident": "trigger:sec.stated.__truncate",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
 					"function:config.__immutable_weighted_count_bvnyfwoavg",
 					"schema:config",
 					"schema:sec",
@@ -12746,19 +12759,6 @@
 					{"function":{"name":"__immutable_weighted_count_bvnyfwoavg","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__immutable","on":"rows","table":{"name":"weighted_count","schema":"sec"}}
 				],
 				"ident": "trigger:sec.weighted_count.__immutable",
-				"kind": "immutableTrigger"
-			},
-			{
-				"after": [
-					"function:config.__truncate_guard",
-					"schema:config",
-					"schema:sec",
-					"table:sec.weighted_count"
-				],
-				"ddl": [
-					{"function":{"name":"__truncate_guard","schema":"config"},"kind":"createImmutableGuardTrigger","name":"__truncate","on":"truncate","table":{"name":"weighted_count","schema":"sec"}}
-				],
-				"ident": "trigger:sec.weighted_count.__truncate",
 				"kind": "immutableTrigger"
 			},
 			{
@@ -14477,7 +14477,7 @@
 			]
 		}
 	},
-	"seal": "11554398ad619244bb14246147616b09dfad6b24cb442dbc03b1ec8074a4ca4c",
+	"seal": "69cef90309aec96d65a5f6eaaffc93edcd146d7b33e166f9c9cbce20d6d5cc8c",
 	"theory": {
 		"laws": {
 			"__adopted_in_event_23iqg4ictd": {

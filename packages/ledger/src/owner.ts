@@ -9,8 +9,8 @@ import {
 	editionRowsOf,
 	headerOf
 } from "#configuration.ts"
-import { balanceOf, cikOf, dollarsOf, holdingOf, taxYearOf, tickerOf } from "#domains.ts"
 import { type Facts, factsOf } from "#facts.ts"
+import { balanceOf, cikOf, dollarsOf, holdingOf, taxYearOf, tickerOf } from "#keys.ts"
 import { connectionOf, type LedgerConnection, refusals, writtenOf } from "#ledger.ts"
 import Owner from "#migrations/config/served/owner.ts"
 import { calendarOf, numericOf } from "#wire.ts"

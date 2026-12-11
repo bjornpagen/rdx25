@@ -9,10 +9,16 @@ import {
 	editionParams,
 	headerOf
 } from "#configuration.ts"
-import { cikOf, FACTOR_SCALE, FRACTION_SCALE, secIntensityOf } from "#domains.ts"
+import {
+	cikOf,
+	FACTOR_SCALE,
+	FRACTION_SCALE,
+	refreshDayOf,
+	secIntensityOf,
+	secValueOf
+} from "#keys.ts"
 import { connectionOf, type LedgerConnection, POOL_SESSIONS, refusals, writtenOf } from "#ledger.ts"
 import Refresh from "#migrations/config/served/refresh.ts"
-import { refreshDayOf, secValueOf } from "#sec.ts"
 import { calendarOf, numericOf, numericOfNumber } from "#wire.ts"
 
 /** The refresh's database layer over the ledger: its login, one session. */

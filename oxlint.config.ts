@@ -72,18 +72,14 @@ export default defineConfig(
 							"packages/ledger/src/desk.ts",
 							"packages/ledger/src/domains.ts",
 							"packages/ledger/src/facts.ts",
-							"packages/ledger/src/ingest.ts",
 							"packages/ledger/src/installations.ts",
-							"packages/ledger/src/ledger.ts",
 							"packages/ledger/src/logins.ts",
-							"packages/ledger/src/owner.ts",
 							"packages/ledger/src/sec.ts",
-							"packages/ledger/src/wire.ts",
 							"packages/ledger/test/grizzle.config.ts",
 							"packages/ledger/test/ledger.fixtures.ts"
 						],
 						message:
-							"grizzle and its database handle are the ledger's: only packages/ledger imports them; the bot reaches the ledger through @rdx25/ledger/ledger."
+							"grizzle's authoring DSL is for schema and migration modules only; runtime modules use @bjornpagen/grizzle/runtime."
 					},
 					{
 						module: "@bjornpagen/grizzle/runtime",
@@ -91,14 +87,16 @@ export default defineConfig(
 						doors: [
 							"packages/ledger/src/gate.ts",
 							"packages/ledger/src/ingest.ts",
+							"packages/ledger/src/keys.ts",
 							"packages/ledger/src/ledger.ts",
 							"packages/ledger/src/owner.ts",
+							"packages/ledger/src/wire.ts",
 							"packages/ledger/test/gate.fixtures.ts",
 							"packages/ledger/test/grizzle.config.ts",
 							"packages/ledger/test/ledger.fixtures.ts"
 						],
 						message:
-							"grizzle's runtime, which serves each login its committed workload, is the ledger's: only the logins' modules (gate.ts, ledger.ts, owner.ts, ingest.ts) import it, and the properties' fixtures, which serve each worker's logins under its own role prefix."
+							"grizzle's runtime, which serves each login its committed workload, is the ledger's: only the logins' runtime modules (gate.ts, keys.ts, wire.ts, ledger.ts, owner.ts, ingest.ts) and properties' fixtures import it."
 					},
 					{
 						module: "@bjornpagen/grizzle/http",

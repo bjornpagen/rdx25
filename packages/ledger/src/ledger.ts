@@ -1,4 +1,3 @@
-import * as g from "@bjornpagen/grizzle"
 import * as gRuntime from "@bjornpagen/grizzle/runtime"
 import type { Gate, Side } from "@rdx25/core/execution"
 import {
@@ -22,7 +21,6 @@ import {
 } from "effect"
 import { FetchHttpClient } from "effect/http"
 import pgDriver from "pg"
-import { editionOf } from "#config.ts"
 import {
 	configurationOf,
 	type Configuration,
@@ -31,25 +29,25 @@ import {
 	headerOf
 } from "#configuration.ts"
 import type { Mail, Refusal, Solve, Stage, Verdict } from "#desk.ts"
-import { tradingDayOf } from "#desk.ts"
+import { type Facts, factsOf } from "#facts.ts"
+import { gateWebSocket } from "#gate.ts"
 import {
 	cikOf,
 	countOf,
 	dollarsOf,
+	editionOf,
 	FRACTION_SCALE,
 	feesOf,
 	fractionOf,
 	holdingOf,
-	type Instant,
 	instantOf,
 	priceOf,
+	refreshDayOf,
 	sharesOf,
-	streakOf
-} from "#domains.ts"
-import { type Facts, factsOf } from "#facts.ts"
-import { gateWebSocket } from "#gate.ts"
+	streakOf,
+	tradingDayOf
+} from "#keys.ts"
 import Bot from "#migrations/config/served/bot.ts"
-import { refreshDayOf } from "#sec.ts"
 import {
 	calendarOf,
 	dayOfCalendar,
@@ -249,7 +247,7 @@ export type RunOutcome =
 export type Written =
 	| Readonly<{ kind: "accepted" }>
 	| Readonly<{ kind: "unchanged" }>
-	| Readonly<{ kind: "refused"; broken: g.BrokenLaws }>
+	| Readonly<{ kind: "refused"; broken: gRuntime.BrokenLaws }>
 	| Readonly<{ kind: "outside"; relation: string }>
 
 /** A write's outcome as the ledger answered it, before any refusal. */
@@ -259,7 +257,7 @@ export const writtenOf = (written: Readonly<{ _tag: "accepted" | "unchanged" }>)
 
 /** The refusals a write can meet, each as what became of it: the laws it broke, or the relation it wrote outside of. */
 export const refusals = {
-	refused: (error: Readonly<{ refused: g.BrokenLaws }>) =>
+	refused: (error: Readonly<{ refused: gRuntime.BrokenLaws }>) =>
 		Effect.succeed<Written>({ kind: "refused", broken: error.refused }),
 	outsideWorld: (error: Readonly<{ relation: string }>) =>
 		Effect.succeed<Written>({ kind: "outside", relation: error.relation })
@@ -323,7 +321,10 @@ const standingOf = (
 	stored.tag === "member" ? { kind: "member" } : { kind: stored.tag, days: Number(stored.days) }
 
 /** The rows of one tick's events, each kind's detail rows apart, every event at its place in the tick. */
-const recordRowsOf = (at: g.Infer<typeof Instant>, events: ReadonlyArray<Recorded>) => {
+const recordRowsOf = (
+	at: ReturnType<typeof instantOf<bigint>>,
+	events: ReadonlyArray<Recorded>
+) => {
 	const placed = Arr.map(events, (event, seq) => ({ tick: at, seq: BigInt(seq), event }))
 	const bought = Arr.flatMap(placed, ({ tick, seq, event }) =>
 		event.kind === "Bought" ? [{ tick, seq, event }] : []
@@ -636,7 +637,7 @@ export const mailed = Effect.fn("rdx25.ledger.mailed")(function* (on: Day, mail:
  * A sale's reliefs as the log holds them: at least one, which the sale's count of its lots and SaleRelievesLots hold,
  * so a sale read with none is a broken contract, a defect.
  */
-const reliefsOf = (rows: ReadonlyArray<Readonly<{ lot: string; shares: g.Numeric }>>) =>
+const reliefsOf = (rows: ReadonlyArray<Readonly<{ lot: string; shares: gRuntime.Numeric }>>) =>
 	Option.liftPredicate(
 		Arr.map(rows, (relief): Relief => ({
 			lot: LotId.make(relief.lot),

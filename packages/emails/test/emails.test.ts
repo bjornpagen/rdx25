@@ -303,26 +303,26 @@ export const noSignedZero = property.explore(amountsGen, {
 	kills: [
 		{
 			file: "packages/emails/src/format.ts",
-			original: 'const SIGNED_DOLLARS = currency("exceptZero")',
-			replacement: 'const SIGNED_DOLLARS = currency("auto")',
+			original: 'const signedDollarsFormat = lazy(() => currency("exceptZero"))',
+			replacement: 'const signedDollarsFormat = lazy(() => currency("auto"))',
 			why: "A loss of less than half a cent is written -$0.00."
 		},
 		{
 			file: "packages/emails/src/format.ts",
-			original: 'const SIGNED_DOLLARS = currency("exceptZero")',
-			replacement: 'const SIGNED_DOLLARS = currency("always")',
+			original: 'const signedDollarsFormat = lazy(() => currency("exceptZero"))',
+			replacement: 'const signedDollarsFormat = lazy(() => currency("always"))',
 			why: "Nothing realized is written +$0.00."
 		},
 		{
 			file: "packages/emails/src/format.ts",
-			original: 'const POINTS = fixed(1, "exceptZero")',
-			replacement: 'const POINTS = fixed(1, "auto")',
+			original: 'const pointsFormat = lazy(() => fixed(1, "exceptZero"))',
+			replacement: 'const pointsFormat = lazy(() => fixed(1, "auto"))',
 			why: "A weight a hair under its target is written -0.0 points off it."
 		},
 		{
 			file: "packages/emails/src/format.ts",
-			original: 'const LOG_RETURN = fixed(3, "exceptZero")',
-			replacement: 'const LOG_RETURN = fixed(3, "auto")',
+			original: 'const logReturnFormat = lazy(() => fixed(3, "exceptZero"))',
+			replacement: 'const logReturnFormat = lazy(() => fixed(3, "auto"))',
 			why: "A return a hair under nothing is written -0.000."
 		}
 	]

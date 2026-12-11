@@ -1,22 +1,13 @@
 import * as g from "@bjornpagen/grizzle"
 import { Config } from "#config.ts"
 import { Cik, SecIntensity } from "#domains.ts"
-
-const refreshKey = Symbol("RefreshDay")
+import { refreshKey, valueKey } from "#keys.ts"
 
 /** The day a refresh read SEC's facts: one refresh a day. */
 export const RefreshDay = g.domain(refreshKey, "RefreshDay", g.date)
 
-/** The ledger's refresh day of a calendar day. */
-export const refreshDayOf = g.mintOf(refreshKey)
-
-const valueKey = Symbol("SecValue")
-
 /** A value SEC's companyfacts reports, as filed: dollars, shares or a count, to the millionth. */
 const SecValue = g.domain(valueKey, "SecValue", g.numeric(24, 6))
-
-/** The ledger's SEC value of an exact decimal SEC reported. */
-export const secValueOf = g.mintOf(valueKey)
 
 /** The taxonomies the screen reads concepts from: US GAAP, IFRS, and the cover page's own. */
 const Taxonomy = g.closed.unordered("Taxonomy", ["us-gaap", "ifrs-full", "dei"])
