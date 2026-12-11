@@ -146,7 +146,7 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 					alerts: Read.member(
 						object,
 						"alerts",
-						SharedBxpdeb7rqernteaxtmwn4qhimhxxqfvbw4ad27hovqsojtmqajna
+						SharedBn4663dqs6r7rmj3krdjncmiakgd7xitx7qtwefhp3mxgflmwidq
 					),
 					aliases: Read.member(
 						object,
@@ -157,17 +157,17 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 									cik: Read.member(
 										object,
 										"cik",
-										SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
+										SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
 									),
 									edition: Read.member(
 										object,
 										"edition",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 									),
 									of: Read.member(
 										object,
 										"of",
-										SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
+										SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
 									)
 								}),
 								false
@@ -183,17 +183,17 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 									cik: Read.member(
 										object,
 										"cik",
-										SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
+										SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
 									),
 									edition: Read.member(
 										object,
 										"edition",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 									),
 									ticker: Read.member(
 										object,
 										"ticker",
-										SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
+										SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
 									)
 								}),
 								false
@@ -209,42 +209,42 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 									basisValue: Read.member(
 										object,
 										"basisValue",
-										SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+										SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 									),
 									carryDiscount: Read.member(
 										object,
 										"carryDiscount",
-										SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+										SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 									),
 									cliffFrom: Read.member(
 										object,
 										"cliffFrom",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 									),
 									covarianceWindow: Read.member(
 										object,
 										"covarianceWindow",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 									),
 									edition: Read.member(
 										object,
 										"edition",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 									),
 									gainFlow: Read.member(
 										object,
 										"gainFlow",
-										SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+										SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 									),
 									gamma: Read.member(
 										object,
 										"gamma",
-										SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+										SharedP6bt4co5fevuvhv45vzc543sebb4nrfkr3wjv3rmpwpammpr3opa
 									),
 									kappa: Read.member(
 										object,
 										"kappa",
-										SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+										SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 									)
 								}),
 								false
@@ -260,12 +260,12 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 									edition: Read.member(
 										object,
 										"edition",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 									),
 									ordinaryPerReceipt: Read.member(
 										object,
 										"ordinaryPerReceipt",
-										SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+										SharedP6bt4co5fevuvhv45vzc543sebb4nrfkr3wjv3rmpwpammpr3opa
 									),
 									reason: Read.member(
 										object,
@@ -275,7 +275,7 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 									ticker: Read.member(
 										object,
 										"ticker",
-										SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
+										SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
 									)
 								}),
 								false
@@ -291,12 +291,12 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 									edition: Read.member(
 										object,
 										"edition",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 									),
 									intensity: Read.member(
 										object,
 										"intensity",
-										SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+										SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 									),
 									reason: Read.member(
 										object,
@@ -306,7 +306,7 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 									ticker: Read.member(
 										object,
 										"ticker",
-										SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
+										SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
 									)
 								}),
 								false
@@ -327,7 +327,7 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 									edition: Read.member(
 										object,
 										"edition",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 									),
 									reason: Read.member(
 										object,
@@ -337,12 +337,12 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 									shares: Read.member(
 										object,
 										"shares",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 									),
 									ticker: Read.member(
 										object,
 										"ticker",
-										SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
+										SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
 									)
 								}),
 								false
@@ -358,17 +358,17 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 									cik: Read.member(
 										object,
 										"cik",
-										SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
+										SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
 									),
 									edition: Read.member(
 										object,
 										"edition",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 									),
 									primaryTicker: Read.member(
 										object,
 										"primaryTicker",
-										SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
+										SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
 									)
 								}),
 								false
@@ -384,37 +384,37 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 									buffer: Read.member(
 										object,
 										"buffer",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 									),
 									edition: Read.member(
 										object,
 										"edition",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 									),
 									enter: Read.member(
 										object,
 										"enter",
-										SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+										SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 									),
 									persist: Read.member(
 										object,
 										"persist",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 									),
 									rankWindow: Read.member(
 										object,
 										"rankWindow",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 									),
 									size: Read.member(
 										object,
 										"size",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 									),
 									stay: Read.member(
 										object,
 										"stay",
-										SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+										SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 									)
 								}),
 								false
@@ -430,57 +430,57 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 									edition: Read.member(
 										object,
 										"edition",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 									),
 									longTermAfter: Read.member(
 										object,
 										"longTermAfter",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 									),
 									longTermHigh: Read.member(
 										object,
 										"longTermHigh",
-										SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+										SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 									),
 									longTermLow: Read.member(
 										object,
 										"longTermLow",
-										SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+										SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 									),
 									longTermTop: Read.member(
 										object,
 										"longTermTop",
-										SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+										SharedW4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da
 									),
 									lossOffset: Read.member(
 										object,
 										"lossOffset",
-										SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+										SharedW4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da
 									),
 									niit: Read.member(
 										object,
 										"niit",
-										SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+										SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 									),
 									ordinary: Read.member(
 										object,
 										"ordinary",
-										SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+										SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 									),
 									ordinaryTaxable: Read.member(
 										object,
 										"ordinaryTaxable",
-										SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+										SharedW4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da
 									),
 									safeHarbor: Read.member(
 										object,
 										"safeHarbor",
-										SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+										SharedP6bt4co5fevuvhv45vzc543sebb4nrfkr3wjv3rmpwpammpr3opa
 									),
 									year: Read.member(
 										object,
 										"year",
-										Read.allOf(Read.integer, [Read.maximum(2147483647), Read.minimum(-2147483648)])
+										Shared5rifwbt4qc2sqf3q4kj5lopyjc62v5j3hot2zmckuntr6d6t47nq
 									)
 								}),
 								false
@@ -496,32 +496,32 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 									cik: Read.member(
 										object,
 										"cik",
-										SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
+										SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
 									),
 									edition: Read.member(
 										object,
 										"edition",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 									),
 									intensity: Read.member(
 										object,
 										"intensity",
-										SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+										SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 									),
 									price: Read.member(
 										object,
 										"price",
-										SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+										SharedP6bt4co5fevuvhv45vzc543sebb4nrfkr3wjv3rmpwpammpr3opa
 									),
 									shares: Read.member(
 										object,
 										"shares",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 									),
 									ticker: Read.member(
 										object,
 										"ticker",
-										SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
+										SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
 									)
 								}),
 								false
@@ -537,32 +537,32 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 									edition: Read.member(
 										object,
 										"edition",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 									),
 									maxMembershipChangesPerWeek: Read.member(
 										object,
 										"maxMembershipChangesPerWeek",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 									),
 									maxSaleShare: Read.member(
 										object,
 										"maxSaleShare",
-										SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+										SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 									),
 									maxSoldShare: Read.member(
 										object,
 										"maxSoldShare",
-										SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+										SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 									),
 									maxSpread: Read.member(
 										object,
 										"maxSpread",
-										SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+										SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 									),
 									quoteFreshnessSeconds: Read.member(
 										object,
 										"quoteFreshnessSeconds",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 									)
 								}),
 								false
@@ -578,7 +578,7 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 									cik: Read.member(
 										object,
 										"cik",
-										SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
+										SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
 									),
 									concept: Read.member(
 										object,
@@ -588,7 +588,7 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 									edition: Read.member(
 										object,
 										"edition",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 									)
 								}),
 								false
@@ -604,7 +604,7 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 									cik: Read.member(
 										object,
 										"cik",
-										SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
+										SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
 									),
 									concepts: Read.member(
 										object,
@@ -614,7 +614,7 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 									edition: Read.member(
 										object,
 										"edition",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 									),
 									sentence: Read.member(
 										object,
@@ -629,7 +629,7 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 					recipients: Read.member(
 						object,
 						"recipients",
-						Shared76cpercxgujv2nbwt64jeljcp5nrh2aofdnqr4gmd7khc733yciq
+						SharedR6ozbdam6ce2eorq3fezxw7daojybvqwrelazd2sd7jv4q2m72pa
 					),
 					sender: Read.member(
 						object,
@@ -640,7 +640,7 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 									edition: Read.member(
 										object,
 										"edition",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 									),
 									from: Read.member(
 										object,
@@ -660,7 +660,7 @@ export const ComponentsSchemasEditorEditionUpsertPropertiesDataContentSchema = R
 					trading: Read.member(
 						object,
 						"trading",
-						SharedT2zoxhxz2dwzugcs2didwgfawppcvw7g44o33gqvm6tpzcxk6viq
+						SharedMdanitt7i25xr2uhxuatflhcphwz7hmten5fbqdel75cqq4lj6eq
 					)
 				}),
 				false
@@ -695,7 +695,7 @@ export const ComponentsSchemasEditorEditionsUpsertPropertiesDataContentSchema = 
 									edition: Read.member(
 										object,
 										"edition",
-										Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+										Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 									),
 									from: Read.member(
 										object,
@@ -744,12 +744,34 @@ export const ComponentsSchemasEditorFactsUpsertPropertiesDataContentSchema = Rea
 					carriedIn: Read.member(
 						object,
 						"carriedIn",
-						SharedIfdnjnxteoiv6bv62j4n7zlh4ceu7hnt7xpuuyzjbigk4qnzocoa
+						Read.array(
+							Read.object(
+								(object) => ({
+									asOf: Read.member(
+										object,
+										"asOf",
+										Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa
+									),
+									character: Read.member(object, "character", Read.enumeration(["short", "long"])),
+									dollars: Read.member(
+										object,
+										"dollars",
+										SharedW4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da
+									),
+									year: Read.member(
+										object,
+										"year",
+										Shared5rifwbt4qc2sqf3q4kj5lopyjc62v5j3hot2zmckuntr6d6t47nq
+									)
+								}),
+								false
+							)
+						)
 					),
 					dividends: Read.member(
 						object,
 						"dividends",
-						SharedW246z7yirkygo42rvejiwqkykrdnpiknupqqkuvo6qzjfzguuvza
+						SharedIear7uqqvganl2lqo7n65uka7m6w7i4hwn3kd226kv3qgipqm5uq
 					),
 					ipoRequest: Read.member(
 						object,
@@ -760,12 +782,12 @@ export const ComponentsSchemasEditorFactsUpsertPropertiesDataContentSchema = Rea
 									cik: Read.member(
 										object,
 										"cik",
-										SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
+										SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
 									),
 									dollars: Read.member(
 										object,
 										"dollars",
-										SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+										SharedD5h63m32mbd6zzx4g5ntf4mejoenqb32gmr4asjupqxvlp4drbia
 									),
 									ipo: Read.member(
 										object,
@@ -780,7 +802,7 @@ export const ComponentsSchemasEditorFactsUpsertPropertiesDataContentSchema = Rea
 									ticker: Read.member(
 										object,
 										"ticker",
-										SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
+										SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
 									)
 								}),
 								false
@@ -790,22 +812,44 @@ export const ComponentsSchemasEditorFactsUpsertPropertiesDataContentSchema = Rea
 					lastYearTax: Read.member(
 						object,
 						"lastYearTax",
-						SharedW246z7yirkygo42rvejiwqkykrdnpiknupqqkuvo6qzjfzguuvza
+						SharedIear7uqqvganl2lqo7n65uka7m6w7i4hwn3kd226kv3qgipqm5uq
 					),
 					realizedOutside: Read.member(
 						object,
 						"realizedOutside",
-						SharedIfdnjnxteoiv6bv62j4n7zlh4ceu7hnt7xpuuyzjbigk4qnzocoa
+						Read.array(
+							Read.object(
+								(object) => ({
+									asOf: Read.member(
+										object,
+										"asOf",
+										Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa
+									),
+									character: Read.member(object, "character", Read.enumeration(["short", "long"])),
+									dollars: Read.member(
+										object,
+										"dollars",
+										SharedR5qx6i4hzqvglr3rnzfpacqdcj5a43jp5nglbm43g4dbrvhazrkq
+									),
+									year: Read.member(
+										object,
+										"year",
+										Shared5rifwbt4qc2sqf3q4kj5lopyjc62v5j3hot2zmckuntr6d6t47nq
+									)
+								}),
+								false
+							)
+						)
 					),
 					roth: Read.member(
 						object,
 						"roth",
-						SharedIbp6giw4m7pxhkklp274xrd7uwtdgvuknjt36ocuz55gaoul7boq
+						SharedYl5dgru3lhhglwkuwer2isybug3kp4ahm47xdr4taooqfsvx76kq
 					),
 					withheld: Read.member(
 						object,
 						"withheld",
-						SharedW246z7yirkygo42rvejiwqkykrdnpiknupqqkuvo6qzjfzguuvza
+						SharedIear7uqqvganl2lqo7n65uka7m6w7i4hwn3kd226kv3qgipqm5uq
 					)
 				}),
 				false
@@ -887,12 +931,12 @@ export const ComponentsSchemasEditorStateOutcomePropertiesDataContentSchema = Re
 	false
 )
 
-export type ComponentsSchemasSharedHfunqocxhfq4dhsmz4fs237ybf3sdywls2obaykjpzpxesisfy4aPropertiesDataContentSchema =
+export type ComponentsSchemasShared5wzghf64umnlckjvunwddfoo3proqe376zpyzpct2xovbucjov6qPropertiesDataContentSchema =
 	Read.TypeOf<
-		typeof ComponentsSchemasSharedHfunqocxhfq4dhsmz4fs237ybf3sdywls2obaykjpzpxesisfy4aPropertiesDataContentSchema
+		typeof ComponentsSchemasShared5wzghf64umnlckjvunwddfoo3proqe376zpyzpct2xovbucjov6qPropertiesDataContentSchema
 	>
 
-export const ComponentsSchemasSharedHfunqocxhfq4dhsmz4fs237ybf3sdywls2obaykjpzpxesisfy4aPropertiesDataContentSchema =
+export const ComponentsSchemasShared5wzghf64umnlckjvunwddfoo3proqe376zpyzpct2xovbucjov6qPropertiesDataContentSchema =
 	Read.object(
 		(object) => ({
 			error: Read.member(
@@ -900,54 +944,10 @@ export const ComponentsSchemasSharedHfunqocxhfq4dhsmz4fs237ybf3sdywls2obaykjpzpx
 				"error",
 				Read.oneOf([
 					SharedWycryyddna4jnnk4yxvszpbksrtngz6a63qtbgegzmp5nxlr4xwq,
-					SharedNvhfceecsnygawyf3d7mgtzgfjxglqnwhvrwwnrar54itktotr4a,
+					SharedVhy34fdrkxxfe7li6sxbv7puxznqooskywoivgecdau2hfncwmna,
 					SharedE2cuntds4jfuy77l4mmtehwqfy5jlqltohdf5bcugmspxzzs6xua,
 					Shared2zojiosd2klukdmc2773p4bqpt5sfrtc2md6wgbdvcy5op6tzgva,
-					Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq,
-					SharedPwg5hrjtrrrbm4uvumlrz4uit3x5sqsthdyiabgy3j2nl52rie2a,
-					SharedD3swpguzw4fs57t5h5622m6whwtziblsww4icwzdmena3cbh3kwq,
-					SharedD2fveznstw2ynri2tr7ojhncaxjsdaqy3c4fc5kwennkpstcaaqq,
-					SharedQbnov3mjni7sr32w73r4q7ponozzm5zq5rpftkbzo5iqpcc2qqka,
-					SharedA3up4foocckkiha5arwcywfmigyocrc4nhgdvs4zjpc6labba7ha
-				])
-			)
-		}),
-		false
-	)
-
-export type ComponentsSchemasSharedLcdnarzeqg2poog2z3jbj4xj4gzvbf2izagqqiq6pothdfzz2asaContentSchema =
-	Read.TypeOf<
-		typeof ComponentsSchemasSharedLcdnarzeqg2poog2z3jbj4xj4gzvbf2izagqqiq6pothdfzz2asaContentSchema
-	>
-
-export const ComponentsSchemasSharedLcdnarzeqg2poog2z3jbj4xj4gzvbf2izagqqiq6pothdfzz2asaContentSchema =
-	Read.object(() => ({}), false)
-
-export type ComponentsSchemasSharedS6omudvelxrlwu7ri3zae6cyikrbd6c45wbo6z53idisv6icrbtaPropertiesDataContentSchema =
-	Read.TypeOf<
-		typeof ComponentsSchemasSharedS6omudvelxrlwu7ri3zae6cyikrbd6c45wbo6z53idisv6icrbtaPropertiesDataContentSchema
-	>
-
-export const ComponentsSchemasSharedS6omudvelxrlwu7ri3zae6cyikrbd6c45wbo6z53idisv6icrbtaPropertiesDataContentSchema =
-	Read.object((object) => ({ key: Read.member(object, "key", Read.anything) }), false)
-
-export type ComponentsSchemasSharedTgoyxzyxjhf3z6yq6n22tcfces7ohfl65fo75z5lpzim5i5fsunqPropertiesDataContentSchema =
-	Read.TypeOf<
-		typeof ComponentsSchemasSharedTgoyxzyxjhf3z6yq6n22tcfces7ohfl65fo75z5lpzim5i5fsunqPropertiesDataContentSchema
-	>
-
-export const ComponentsSchemasSharedTgoyxzyxjhf3z6yq6n22tcfces7ohfl65fo75z5lpzim5i5fsunqPropertiesDataContentSchema =
-	Read.object(
-		(object) => ({
-			error: Read.member(
-				object,
-				"error",
-				Read.oneOf([
-					SharedWycryyddna4jnnk4yxvszpbksrtngz6a63qtbgegzmp5nxlr4xwq,
-					SharedNvhfceecsnygawyf3d7mgtzgfjxglqnwhvrwwnrar54itktotr4a,
-					SharedE2cuntds4jfuy77l4mmtehwqfy5jlqltohdf5bcugmspxzzs6xua,
-					Shared2zojiosd2klukdmc2773p4bqpt5sfrtc2md6wgbdvcy5op6tzgva,
-					Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq,
+					SharedD7f5kzoyl77oqd73upny4bdmtlehjzme27kyth4rzrocwvz574aa,
 					Read.object(
 						(object) => ({
 							_tag: Read.member(object, "_tag", Read.literal("outsideWorld")),
@@ -1004,7 +1004,7 @@ export const ComponentsSchemasSharedTgoyxzyxjhf3z6yq6n22tcfces7ohfl65fo75z5lpzim
 						false
 					),
 					SharedPwg5hrjtrrrbm4uvumlrz4uit3x5sqsthdyiabgy3j2nl52rie2a,
-					SharedD3swpguzw4fs57t5h5622m6whwtziblsww4icwzdmena3cbh3kwq,
+					SharedHuqyxyc5rrabyxkqven6daixhat444e2qv7rre325g4cefgommsq,
 					SharedD2fveznstw2ynri2tr7ojhncaxjsdaqy3c4fc5kwennkpstcaaqq,
 					SharedQbnov3mjni7sr32w73r4q7ponozzm5zq5rpftkbzo5iqpcc2qqka,
 					Read.object(
@@ -1022,12 +1022,56 @@ export const ComponentsSchemasSharedTgoyxzyxjhf3z6yq6n22tcfces7ohfl65fo75z5lpzim
 		false
 	)
 
+export type ComponentsSchemasSharedLcdnarzeqg2poog2z3jbj4xj4gzvbf2izagqqiq6pothdfzz2asaContentSchema =
+	Read.TypeOf<
+		typeof ComponentsSchemasSharedLcdnarzeqg2poog2z3jbj4xj4gzvbf2izagqqiq6pothdfzz2asaContentSchema
+	>
+
+export const ComponentsSchemasSharedLcdnarzeqg2poog2z3jbj4xj4gzvbf2izagqqiq6pothdfzz2asaContentSchema =
+	Read.object(() => ({}), false)
+
+export type ComponentsSchemasSharedS6omudvelxrlwu7ri3zae6cyikrbd6c45wbo6z53idisv6icrbtaPropertiesDataContentSchema =
+	Read.TypeOf<
+		typeof ComponentsSchemasSharedS6omudvelxrlwu7ri3zae6cyikrbd6c45wbo6z53idisv6icrbtaPropertiesDataContentSchema
+	>
+
+export const ComponentsSchemasSharedS6omudvelxrlwu7ri3zae6cyikrbd6c45wbo6z53idisv6icrbtaPropertiesDataContentSchema =
+	Read.object((object) => ({ key: Read.member(object, "key", Read.anything) }), false)
+
+export type ComponentsSchemasSharedTknn5wvtlte6ojvbvnrjtinicivmxgdgvvcme5zuk34vqzibzqraPropertiesDataContentSchema =
+	Read.TypeOf<
+		typeof ComponentsSchemasSharedTknn5wvtlte6ojvbvnrjtinicivmxgdgvvcme5zuk34vqzibzqraPropertiesDataContentSchema
+	>
+
+export const ComponentsSchemasSharedTknn5wvtlte6ojvbvnrjtinicivmxgdgvvcme5zuk34vqzibzqraPropertiesDataContentSchema =
+	Read.object(
+		(object) => ({
+			error: Read.member(
+				object,
+				"error",
+				Read.oneOf([
+					SharedWycryyddna4jnnk4yxvszpbksrtngz6a63qtbgegzmp5nxlr4xwq,
+					SharedVhy34fdrkxxfe7li6sxbv7puxznqooskywoivgecdau2hfncwmna,
+					SharedE2cuntds4jfuy77l4mmtehwqfy5jlqltohdf5bcugmspxzzs6xua,
+					Shared2zojiosd2klukdmc2773p4bqpt5sfrtc2md6wgbdvcy5op6tzgva,
+					SharedD7f5kzoyl77oqd73upny4bdmtlehjzme27kyth4rzrocwvz574aa,
+					SharedPwg5hrjtrrrbm4uvumlrz4uit3x5sqsthdyiabgy3j2nl52rie2a,
+					SharedHuqyxyc5rrabyxkqven6daixhat444e2qv7rre325g4cefgommsq,
+					SharedD2fveznstw2ynri2tr7ojhncaxjsdaqy3c4fc5kwennkpstcaaqq,
+					SharedQbnov3mjni7sr32w73r4q7ponozzm5zq5rpftkbzo5iqpcc2qqka,
+					SharedA3up4foocckkiha5arwcywfmigyocrc4nhgdvs4zjpc6labba7ha
+				])
+			)
+		}),
+		false
+	)
+
 export type Paths1owner1editor1editPostParameters0Schema = Read.TypeOf<
 	typeof Paths1owner1editor1editPostParameters0Schema
 >
 
 export const Paths1owner1editor1editPostParameters0Schema = Read.literal(
-	"ed5e4172cda383e9d7fbc0204abda0e417dc17996e6f8dbdfb0ca276d1d9fabd"
+	"a405577d2850c8dfc9b38314a167664a017d39ed6740a30ed7413bf17f1bc87a"
 )
 
 export type Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema = Read.TypeOf<
@@ -1049,7 +1093,7 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 								Alerts: Read.member(
 									object,
 									"Alerts",
-									SharedBxpdeb7rqernteaxtmwn4qhimhxxqfvbw4ad27hovqsojtmqajna
+									SharedBn4663dqs6r7rmj3krdjncmiakgd7xitx7qtwefhp3mxgflmwidq
 								),
 								Alias: Read.member(
 									object,
@@ -1060,17 +1104,17 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 												cik: Read.member(
 													object,
 													"cik",
-													SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
+													SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
 												),
 												edition: Read.member(
 													object,
 													"edition",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 												),
 												of: Read.member(
 													object,
 													"of",
-													SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
+													SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
 												)
 											}),
 											false
@@ -1086,17 +1130,17 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 												cik: Read.member(
 													object,
 													"cik",
-													SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
+													SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
 												),
 												edition: Read.member(
 													object,
 													"edition",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 												),
 												ticker: Read.member(
 													object,
 													"ticker",
-													SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
+													SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
 												)
 											}),
 											false
@@ -1112,42 +1156,42 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 												basisValue: Read.member(
 													object,
 													"basisValue",
-													SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+													SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 												),
 												carryDiscount: Read.member(
 													object,
 													"carryDiscount",
-													SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+													SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 												),
 												cliffFrom: Read.member(
 													object,
 													"cliffFrom",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 												),
 												covarianceWindow: Read.member(
 													object,
 													"covarianceWindow",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 												),
 												edition: Read.member(
 													object,
 													"edition",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 												),
 												gainFlow: Read.member(
 													object,
 													"gainFlow",
-													SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+													SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 												),
 												gamma: Read.member(
 													object,
 													"gamma",
-													SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+													SharedP6bt4co5fevuvhv45vzc543sebb4nrfkr3wjv3rmpwpammpr3opa
 												),
 												kappa: Read.member(
 													object,
 													"kappa",
-													SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+													SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 												)
 											}),
 											false
@@ -1163,12 +1207,12 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 												edition: Read.member(
 													object,
 													"edition",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 												),
 												ordinaryPerReceipt: Read.member(
 													object,
 													"ordinaryPerReceipt",
-													SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+													SharedP6bt4co5fevuvhv45vzc543sebb4nrfkr3wjv3rmpwpammpr3opa
 												),
 												reason: Read.member(
 													object,
@@ -1178,7 +1222,7 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 												ticker: Read.member(
 													object,
 													"ticker",
-													SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
+													SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
 												)
 											}),
 											false
@@ -1194,7 +1238,7 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 												edition: Read.member(
 													object,
 													"edition",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 												),
 												from: Read.member(
 													object,
@@ -1225,12 +1269,12 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 												edition: Read.member(
 													object,
 													"edition",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 												),
 												intensity: Read.member(
 													object,
 													"intensity",
-													SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+													SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 												),
 												reason: Read.member(
 													object,
@@ -1240,7 +1284,7 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 												ticker: Read.member(
 													object,
 													"ticker",
-													SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
+													SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
 												)
 											}),
 											false
@@ -1261,7 +1305,7 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 												edition: Read.member(
 													object,
 													"edition",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 												),
 												reason: Read.member(
 													object,
@@ -1271,12 +1315,12 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 												shares: Read.member(
 													object,
 													"shares",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 												),
 												ticker: Read.member(
 													object,
 													"ticker",
-													SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
+													SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
 												)
 											}),
 											false
@@ -1292,17 +1336,17 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 												cik: Read.member(
 													object,
 													"cik",
-													SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
+													SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
 												),
 												edition: Read.member(
 													object,
 													"edition",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 												),
 												primaryTicker: Read.member(
 													object,
 													"primaryTicker",
-													SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
+													SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
 												)
 											}),
 											false
@@ -1318,37 +1362,37 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 												buffer: Read.member(
 													object,
 													"buffer",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 												),
 												edition: Read.member(
 													object,
 													"edition",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 												),
 												enter: Read.member(
 													object,
 													"enter",
-													SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+													SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 												),
 												persist: Read.member(
 													object,
 													"persist",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 												),
 												rankWindow: Read.member(
 													object,
 													"rankWindow",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 												),
 												size: Read.member(
 													object,
 													"size",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 												),
 												stay: Read.member(
 													object,
 													"stay",
-													SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+													SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 												)
 											}),
 											false
@@ -1364,60 +1408,57 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 												edition: Read.member(
 													object,
 													"edition",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 												),
 												longTermAfter: Read.member(
 													object,
 													"longTermAfter",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 												),
 												longTermHigh: Read.member(
 													object,
 													"longTermHigh",
-													SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+													SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 												),
 												longTermLow: Read.member(
 													object,
 													"longTermLow",
-													SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+													SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 												),
 												longTermTop: Read.member(
 													object,
 													"longTermTop",
-													SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+													SharedW4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da
 												),
 												lossOffset: Read.member(
 													object,
 													"lossOffset",
-													SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+													SharedW4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da
 												),
 												niit: Read.member(
 													object,
 													"niit",
-													SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+													SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 												),
 												ordinary: Read.member(
 													object,
 													"ordinary",
-													SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+													SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 												),
 												ordinaryTaxable: Read.member(
 													object,
 													"ordinaryTaxable",
-													SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+													SharedW4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da
 												),
 												safeHarbor: Read.member(
 													object,
 													"safeHarbor",
-													SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+													SharedP6bt4co5fevuvhv45vzc543sebb4nrfkr3wjv3rmpwpammpr3opa
 												),
 												year: Read.member(
 													object,
 													"year",
-													Read.allOf(Read.integer, [
-														Read.maximum(2147483647),
-														Read.minimum(-2147483648)
-													])
+													Shared5rifwbt4qc2sqf3q4kj5lopyjc62v5j3hot2zmckuntr6d6t47nq
 												)
 											}),
 											false
@@ -1433,32 +1474,32 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 												cik: Read.member(
 													object,
 													"cik",
-													SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
+													SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
 												),
 												edition: Read.member(
 													object,
 													"edition",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 												),
 												intensity: Read.member(
 													object,
 													"intensity",
-													SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+													SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 												),
 												price: Read.member(
 													object,
 													"price",
-													SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+													SharedP6bt4co5fevuvhv45vzc543sebb4nrfkr3wjv3rmpwpammpr3opa
 												),
 												shares: Read.member(
 													object,
 													"shares",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 												),
 												ticker: Read.member(
 													object,
 													"ticker",
-													SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
+													SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
 												)
 											}),
 											false
@@ -1474,32 +1515,32 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 												edition: Read.member(
 													object,
 													"edition",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 												),
 												maxMembershipChangesPerWeek: Read.member(
 													object,
 													"maxMembershipChangesPerWeek",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 												),
 												maxSaleShare: Read.member(
 													object,
 													"maxSaleShare",
-													SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+													SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 												),
 												maxSoldShare: Read.member(
 													object,
 													"maxSoldShare",
-													SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+													SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 												),
 												maxSpread: Read.member(
 													object,
 													"maxSpread",
-													SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+													SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 												),
 												quoteFreshnessSeconds: Read.member(
 													object,
 													"quoteFreshnessSeconds",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 												)
 											}),
 											false
@@ -1515,7 +1556,7 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 												cik: Read.member(
 													object,
 													"cik",
-													SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
+													SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
 												),
 												concept: Read.member(
 													object,
@@ -1525,7 +1566,7 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 												edition: Read.member(
 													object,
 													"edition",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 												)
 											}),
 											false
@@ -1541,12 +1582,12 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 												cik: Read.member(
 													object,
 													"cik",
-													SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
+													SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
 												),
 												edition: Read.member(
 													object,
 													"edition",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 												),
 												sentence: Read.member(
 													object,
@@ -1561,7 +1602,7 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 								Recipient: Read.member(
 									object,
 									"Recipient",
-									Shared76cpercxgujv2nbwt64jeljcp5nrh2aofdnqr4gmd7khc733yciq
+									SharedR6ozbdam6ce2eorq3fezxw7daojybvqwrelazd2sd7jv4q2m72pa
 								),
 								Sender: Read.member(
 									object,
@@ -1572,7 +1613,7 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 												edition: Read.member(
 													object,
 													"edition",
-													Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+													Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 												),
 												from: Read.member(
 													object,
@@ -1587,7 +1628,7 @@ export const Paths1owner1editor1editPostRequestBodyContentApplication1jsonSchema
 								Trading: Read.member(
 									object,
 									"Trading",
-									SharedT2zoxhxz2dwzugcs2didwgfawppcvw7g44o33gqvm6tpzcxk6viq
+									SharedMdanitt7i25xr2uhxuatflhcphwz7hmten5fbqdel75cqq4lj6eq
 								)
 							}),
 							false
@@ -1611,7 +1652,7 @@ export type Paths1owner1editor1editionPostParameters0Schema = Read.TypeOf<
 >
 
 export const Paths1owner1editor1editionPostParameters0Schema = Read.literal(
-	"0b2748fa34c9d487889ef7151ff36152d285f1ea74f6692fbadfe1f80f0aea6a"
+	"d6858810cc3b6dbf02b154192e7c5a64e24d32efdb8da221ad5f14e6245586cc"
 )
 
 export type Paths1owner1editor1editionPostRequestBodyContentApplication1jsonSchema = Read.TypeOf<
@@ -1633,87 +1674,87 @@ export const Paths1owner1editor1editionPostRequestBodyContentApplication1jsonSch
 					"alerts.edition": Read.member(
 						object,
 						"alerts.edition",
-						Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+						Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 					),
 					"aliases.edition": Read.member(
 						object,
 						"aliases.edition",
-						Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+						Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 					),
 					"candidates.edition": Read.member(
 						object,
 						"candidates.edition",
-						Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+						Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 					),
 					"decision.edition": Read.member(
 						object,
 						"decision.edition",
-						Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+						Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 					),
 					"depositaries.edition": Read.member(
 						object,
 						"depositaries.edition",
-						Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+						Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 					),
 					"handIntensities.edition": Read.member(
 						object,
 						"handIntensities.edition",
-						Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+						Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 					),
 					"handShares.edition": Read.member(
 						object,
 						"handShares.edition",
-						Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+						Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 					),
 					"identities.edition": Read.member(
 						object,
 						"identities.edition",
-						Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+						Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 					),
 					"indexRule.edition": Read.member(
 						object,
 						"indexRule.edition",
-						Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+						Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 					),
 					"laws.edition": Read.member(
 						object,
 						"laws.edition",
-						Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+						Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 					),
 					"listings.edition": Read.member(
 						object,
 						"listings.edition",
-						Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+						Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 					),
 					"operations.edition": Read.member(
 						object,
 						"operations.edition",
-						Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+						Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 					),
 					"rdConcepts.edition": Read.member(
 						object,
 						"rdConcepts.edition",
-						Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+						Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 					),
 					"rdOverrides.edition": Read.member(
 						object,
 						"rdOverrides.edition",
-						Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+						Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 					),
 					"recipients.edition": Read.member(
 						object,
 						"recipients.edition",
-						Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+						Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 					),
 					"sender.edition": Read.member(
 						object,
 						"sender.edition",
-						Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+						Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 					),
 					"trading.edition": Read.member(
 						object,
 						"trading.edition",
-						Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+						Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 					)
 				}),
 				false
@@ -1728,7 +1769,7 @@ export type Paths1owner1editor1editionsPostParameters0Schema = Read.TypeOf<
 >
 
 export const Paths1owner1editor1editionsPostParameters0Schema = Read.literal(
-	"24c2e93397d99f6dc35746bc87030e1ae31d50a024aa3232c97abf644d9d6a4e"
+	"94e6fb1add43aefdad57f9a24f7e200dbd1a9610b9c2183d421ac28bb348c77b"
 )
 
 export type Paths1owner1editor1factsPostParameters0Schema = Read.TypeOf<
@@ -1736,7 +1777,7 @@ export type Paths1owner1editor1factsPostParameters0Schema = Read.TypeOf<
 >
 
 export const Paths1owner1editor1factsPostParameters0Schema = Read.literal(
-	"954ce00678a7012b566b1c8144b95ddeddca7d2acc35a61418e7f66601d393f8"
+	"efbb7549e5fb19e0a34368d816c1b4c75070ab8af2957805593af677d7e86c80"
 )
 
 export type Paths1owner1editor1statePostParameters0Schema = Read.TypeOf<
@@ -1744,7 +1785,7 @@ export type Paths1owner1editor1statePostParameters0Schema = Read.TypeOf<
 >
 
 export const Paths1owner1editor1statePostParameters0Schema = Read.literal(
-	"9cf3cfb6cdcdac2dd38f74b3721f2c15a4a050bf857ddd4b18f77335f51271cc"
+	"e302c3746bd2afb309ae32b77774471da1bc503057ece752d6c328390844db31"
 )
 
 export type Paths1owner1editor1statePostRequestBodyContentApplication1jsonSchema = Read.TypeOf<
@@ -1766,12 +1807,38 @@ export const Paths1owner1editor1statePostRequestBodyContentApplication1jsonSchem
 								CarriedIn: Read.member(
 									object,
 									"CarriedIn",
-									SharedSrln373drsa7bvaupfqb4vcalwexearvn375lzpjjhdu54ajxpmq
+									Read.array(
+										Read.object(
+											(object) => ({
+												asOf: Read.member(
+													object,
+													"asOf",
+													Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa
+												),
+												character: Read.member(
+													object,
+													"character",
+													Read.enumeration(["short", "long"])
+												),
+												dollars: Read.member(
+													object,
+													"dollars",
+													SharedW4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da
+												),
+												year: Read.member(
+													object,
+													"year",
+													Shared5rifwbt4qc2sqf3q4kj5lopyjc62v5j3hot2zmckuntr6d6t47nq
+												)
+											}),
+											false
+										)
+									)
 								),
 								Dividends: Read.member(
 									object,
 									"Dividends",
-									SharedAyqrvcaubs6dpsjk5553dssw7ual65v7sedwsgoqlxye6tjqsldq
+									SharedUxo63cwv2uoaby5axs435pbsq53ldo3fuokkhfj63wcnmhd6g3za
 								),
 								IpoRequest: Read.member(
 									object,
@@ -1782,12 +1849,12 @@ export const Paths1owner1editor1statePostRequestBodyContentApplication1jsonSchem
 												cik: Read.member(
 													object,
 													"cik",
-													SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
+													SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
 												),
 												dollars: Read.member(
 													object,
 													"dollars",
-													SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+													SharedD5h63m32mbd6zzx4g5ntf4mejoenqb32gmr4asjupqxvlp4drbia
 												),
 												ipo: Read.member(
 													object,
@@ -1802,7 +1869,7 @@ export const Paths1owner1editor1statePostRequestBodyContentApplication1jsonSchem
 												ticker: Read.member(
 													object,
 													"ticker",
-													SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
+													SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
 												)
 											}),
 											false
@@ -1812,22 +1879,48 @@ export const Paths1owner1editor1statePostRequestBodyContentApplication1jsonSchem
 								LastYearTax: Read.member(
 									object,
 									"LastYearTax",
-									SharedAyqrvcaubs6dpsjk5553dssw7ual65v7sedwsgoqlxye6tjqsldq
+									SharedUxo63cwv2uoaby5axs435pbsq53ldo3fuokkhfj63wcnmhd6g3za
 								),
 								RealizedOutside: Read.member(
 									object,
 									"RealizedOutside",
-									SharedSrln373drsa7bvaupfqb4vcalwexearvn375lzpjjhdu54ajxpmq
+									Read.array(
+										Read.object(
+											(object) => ({
+												asOf: Read.member(
+													object,
+													"asOf",
+													Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa
+												),
+												character: Read.member(
+													object,
+													"character",
+													Read.enumeration(["short", "long"])
+												),
+												dollars: Read.member(
+													object,
+													"dollars",
+													SharedR5qx6i4hzqvglr3rnzfpacqdcj5a43jp5nglbm43g4dbrvhazrkq
+												),
+												year: Read.member(
+													object,
+													"year",
+													Shared5rifwbt4qc2sqf3q4kj5lopyjc62v5j3hot2zmckuntr6d6t47nq
+												)
+											}),
+											false
+										)
+									)
 								),
 								Roth: Read.member(
 									object,
 									"Roth",
-									SharedIbp6giw4m7pxhkklp274xrd7uwtdgvuknjt36ocuz55gaoul7boq
+									SharedYl5dgru3lhhglwkuwer2isybug3kp4ahm47xdr4taooqfsvx76kq
 								),
 								Withheld: Read.member(
 									object,
 									"Withheld",
-									SharedAyqrvcaubs6dpsjk5553dssw7ual65v7sedwsgoqlxye6tjqsldq
+									SharedUxo63cwv2uoaby5axs435pbsq53ldo3fuokkhfj63wcnmhd6g3za
 								)
 							}),
 							false
@@ -1846,82 +1939,6 @@ export const Paths1owner1editor1statePostRequestBodyContentApplication1jsonSchem
 	false
 )
 
-export type Shared23kygnamf5tar2vy62sfmarraqi7dex5id5n6qkkpwnfe6yutkqq = Read.TypeOf<
-	typeof Shared23kygnamf5tar2vy62sfmarraqi7dex5id5n6qkkpwnfe6yutkqq
->
-
-export const Shared23kygnamf5tar2vy62sfmarraqi7dex5id5n6qkkpwnfe6yutkqq = Read.object(
-	(object) => ({
-		cik: Read.optionalMember(
-			object,
-			"cik",
-			SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
-		),
-		edition: Read.optionalMember(
-			object,
-			"edition",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		of: Read.optionalMember(
-			object,
-			"of",
-			SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
-		)
-	}),
-	false
-)
-
-export type Shared2lq6fs6ostj2pa2tcucy54bgrbwfoui5u5xmg3leutdqaklwnowq = Read.TypeOf<
-	typeof Shared2lq6fs6ostj2pa2tcucy54bgrbwfoui5u5xmg3leutdqaklwnowq
->
-
-export const Shared2lq6fs6ostj2pa2tcucy54bgrbwfoui5u5xmg3leutdqaklwnowq = Read.object(
-	(object) => ({
-		asOf: Read.optionalMember(
-			object,
-			"asOf",
-			Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa
-		),
-		character: Read.optionalMember(object, "character", Read.enumeration(["short", "long"])),
-		dollars: Read.optionalMember(
-			object,
-			"dollars",
-			SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
-		),
-		year: Read.optionalMember(
-			object,
-			"year",
-			Read.allOf(Read.integer, [Read.maximum(2147483647), Read.minimum(-2147483648)])
-		)
-	}),
-	false
-)
-
-export type Shared2yg2l6pm62wjbf35hamow6qvy7rgeortezwdlrjxmj5ybsd5mk4a = Read.TypeOf<
-	typeof Shared2yg2l6pm62wjbf35hamow6qvy7rgeortezwdlrjxmj5ybsd5mk4a
->
-
-export const Shared2yg2l6pm62wjbf35hamow6qvy7rgeortezwdlrjxmj5ybsd5mk4a = Read.object(
-	(object) => ({
-		cik: Read.optionalMember(
-			object,
-			"cik",
-			SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
-		),
-		edition: Read.optionalMember(
-			object,
-			"edition",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		primaryTicker: Read.optionalMember(
-			object,
-			"primaryTicker",
-			SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
-		)
-	}),
-	false
-)
-
 export type Shared2zojiosd2klukdmc2773p4bqpt5sfrtc2md6wgbdvcy5op6tzgva = Read.TypeOf<
 	typeof Shared2zojiosd2klukdmc2773p4bqpt5sfrtc2md6wgbdvcy5op6tzgva
 >
@@ -1935,110 +1952,129 @@ export const Shared2zojiosd2klukdmc2773p4bqpt5sfrtc2md6wgbdvcy5op6tzgva = Read.o
 	false
 )
 
-export type Shared4eou6k65d4nqxdneevzyiuoqrvxtaxj5fb2xfyhe77jq4oxhczmq = Read.TypeOf<
-	typeof Shared4eou6k65d4nqxdneevzyiuoqrvxtaxj5fb2xfyhe77jq4oxhczmq
+export type Shared4dwr5u3u7z4udgibxkhibob7vu7dwrsc7zaqd2ikln2vymr6mola = Read.TypeOf<
+	typeof Shared4dwr5u3u7z4udgibxkhibob7vu7dwrsc7zaqd2ikln2vymr6mola
 >
 
-export const Shared4eou6k65d4nqxdneevzyiuoqrvxtaxj5fb2xfyhe77jq4oxhczmq = Read.object(
+export const Shared4dwr5u3u7z4udgibxkhibob7vu7dwrsc7zaqd2ikln2vymr6mola = Read.object(
 	(object) => ({
 		edition: Read.optionalMember(
 			object,
 			"edition",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+			Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 		),
-		longTermAfter: Read.optionalMember(
+		slippageCeiling: Read.optionalMember(
 			object,
-			"longTermAfter",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		longTermHigh: Read.optionalMember(
-			object,
-			"longTermHigh",
-			SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
-		),
-		longTermLow: Read.optionalMember(
-			object,
-			"longTermLow",
-			SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
-		),
-		longTermTop: Read.optionalMember(
-			object,
-			"longTermTop",
-			SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
-		),
-		lossOffset: Read.optionalMember(
-			object,
-			"lossOffset",
-			SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
-		),
-		niit: Read.optionalMember(
-			object,
-			"niit",
-			SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
-		),
-		ordinary: Read.optionalMember(
-			object,
-			"ordinary",
-			SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
-		),
-		ordinaryTaxable: Read.optionalMember(
-			object,
-			"ordinaryTaxable",
-			SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
-		),
-		safeHarbor: Read.optionalMember(
-			object,
-			"safeHarbor",
-			SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
-		),
-		year: Read.optionalMember(
-			object,
-			"year",
-			Read.allOf(Read.integer, [Read.maximum(2147483647), Read.minimum(-2147483648)])
+			"slippageCeiling",
+			SharedP6bt4co5fevuvhv45vzc543sebb4nrfkr3wjv3rmpwpammpr3opa
 		)
 	}),
 	false
 )
 
-export type Shared5f2hfai5cirwxv44pm5dsvrisgeepeoizcx4a5fjja52sc3crvkq = Read.TypeOf<
-	typeof Shared5f2hfai5cirwxv44pm5dsvrisgeepeoizcx4a5fjja52sc3crvkq
+export type Shared53olzkdq3hfbl2gtzt35bjazxqwoiixlahaho2vabzg4gnoyo23a = Read.TypeOf<
+	typeof Shared53olzkdq3hfbl2gtzt35bjazxqwoiixlahaho2vabzg4gnoyo23a
 >
 
-export const Shared5f2hfai5cirwxv44pm5dsvrisgeepeoizcx4a5fjja52sc3crvkq = Read.object(
+export const Shared53olzkdq3hfbl2gtzt35bjazxqwoiixlahaho2vabzg4gnoyo23a = Read.object(
 	(object) => ({
-		cik: Read.optionalMember(
+		basisValue: Read.optionalMember(
 			object,
-			"cik",
-			SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
+			"basisValue",
+			SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
+		),
+		carryDiscount: Read.optionalMember(
+			object,
+			"carryDiscount",
+			SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
+		),
+		cliffFrom: Read.optionalMember(
+			object,
+			"cliffFrom",
+			SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
+		),
+		covarianceWindow: Read.optionalMember(
+			object,
+			"covarianceWindow",
+			SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 		),
 		edition: Read.optionalMember(
 			object,
 			"edition",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+			Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 		),
-		intensity: Read.optionalMember(
+		gainFlow: Read.optionalMember(
 			object,
-			"intensity",
-			SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+			"gainFlow",
+			SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 		),
-		price: Read.optionalMember(
+		gamma: Read.optionalMember(
 			object,
-			"price",
-			SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+			"gamma",
+			SharedP6bt4co5fevuvhv45vzc543sebb4nrfkr3wjv3rmpwpammpr3opa
 		),
-		shares: Read.optionalMember(
+		kappa: Read.optionalMember(
 			object,
-			"shares",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		ticker: Read.optionalMember(
-			object,
-			"ticker",
-			SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
+			"kappa",
+			SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 		)
 	}),
 	false
 )
+
+export type Shared53sxw2xo5qnintvwkp4oayai3fss26ecyvnalym44ywp45kj3y2q = Read.TypeOf<
+	typeof Shared53sxw2xo5qnintvwkp4oayai3fss26ecyvnalym44ywp45kj3y2q
+>
+
+export const Shared53sxw2xo5qnintvwkp4oayai3fss26ecyvnalym44ywp45kj3y2q = Read.object(
+	(object) => ({
+		buffer: Read.optionalMember(
+			object,
+			"buffer",
+			SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
+		),
+		edition: Read.optionalMember(
+			object,
+			"edition",
+			Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
+		),
+		enter: Read.optionalMember(
+			object,
+			"enter",
+			SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
+		),
+		persist: Read.optionalMember(
+			object,
+			"persist",
+			SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
+		),
+		rankWindow: Read.optionalMember(
+			object,
+			"rankWindow",
+			SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
+		),
+		size: Read.optionalMember(
+			object,
+			"size",
+			SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
+		),
+		stay: Read.optionalMember(
+			object,
+			"stay",
+			SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
+		)
+	}),
+	false
+)
+
+export type Shared5rifwbt4qc2sqf3q4kj5lopyjc62v5j3hot2zmckuntr6d6t47nq = Read.TypeOf<
+	typeof Shared5rifwbt4qc2sqf3q4kj5lopyjc62v5j3hot2zmckuntr6d6t47nq
+>
+
+export const Shared5rifwbt4qc2sqf3q4kj5lopyjc62v5j3hot2zmckuntr6d6t47nq = Read.allOf(Read.integer, [
+	Read.maximum(2147483647),
+	Read.minimum(-2147483648)
+])
 
 export type Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa = Read.TypeOf<
 	typeof Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa
@@ -2046,11 +2082,224 @@ export type Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa = Read.Ty
 
 export const Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa = Read.string
 
-export type Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.TypeOf<
-	typeof Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq
+export type Shared67i5qu6kiq3pfrehosmebzm46ma43nap76em4y3liapuw3uw6wlq = Read.TypeOf<
+	typeof Shared67i5qu6kiq3pfrehosmebzm46ma43nap76em4y3liapuw3uw6wlq
 >
 
-export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.object(
+export const Shared67i5qu6kiq3pfrehosmebzm46ma43nap76em4y3liapuw3uw6wlq = Read.object(
+	(object) => ({
+		edition: Read.optionalMember(
+			object,
+			"edition",
+			Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
+		),
+		ordinaryPerReceipt: Read.optionalMember(
+			object,
+			"ordinaryPerReceipt",
+			SharedP6bt4co5fevuvhv45vzc543sebb4nrfkr3wjv3rmpwpammpr3opa
+		),
+		reason: Read.optionalMember(
+			object,
+			"reason",
+			SharedQdamuste7ijh3iicgizdnr4qrne52hjfur635iz6fp5mcqnzymcq
+		),
+		ticker: Read.optionalMember(
+			object,
+			"ticker",
+			SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
+		)
+	}),
+	false
+)
+
+export type Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda = Read.TypeOf<
+	typeof Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+>
+
+export const Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda = Read.string
+
+export type Shared6dvffrk67sfgvi7pzqiw7blyhgo77ig2c3gmdjdbpna2fzeceuiq = Read.TypeOf<
+	typeof Shared6dvffrk67sfgvi7pzqiw7blyhgo77ig2c3gmdjdbpna2fzeceuiq
+>
+
+export const Shared6dvffrk67sfgvi7pzqiw7blyhgo77ig2c3gmdjdbpna2fzeceuiq = Read.object(
+	(object) => ({
+		edition: Read.optionalMember(
+			object,
+			"edition",
+			Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
+		),
+		longTermAfter: Read.optionalMember(
+			object,
+			"longTermAfter",
+			SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
+		),
+		longTermHigh: Read.optionalMember(
+			object,
+			"longTermHigh",
+			SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
+		),
+		longTermLow: Read.optionalMember(
+			object,
+			"longTermLow",
+			SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
+		),
+		longTermTop: Read.optionalMember(
+			object,
+			"longTermTop",
+			SharedW4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da
+		),
+		lossOffset: Read.optionalMember(
+			object,
+			"lossOffset",
+			SharedW4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da
+		),
+		niit: Read.optionalMember(
+			object,
+			"niit",
+			SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
+		),
+		ordinary: Read.optionalMember(
+			object,
+			"ordinary",
+			SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
+		),
+		ordinaryTaxable: Read.optionalMember(
+			object,
+			"ordinaryTaxable",
+			SharedW4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da
+		),
+		safeHarbor: Read.optionalMember(
+			object,
+			"safeHarbor",
+			SharedP6bt4co5fevuvhv45vzc543sebb4nrfkr3wjv3rmpwpammpr3opa
+		),
+		year: Read.optionalMember(
+			object,
+			"year",
+			Shared5rifwbt4qc2sqf3q4kj5lopyjc62v5j3hot2zmckuntr6d6t47nq
+		)
+	}),
+	false
+)
+
+export type Shared7i6an4msxyst4kh6l4ma4mwiyq4dzfvkevcfqla4nz43zczo44yq = Read.TypeOf<
+	typeof Shared7i6an4msxyst4kh6l4ma4mwiyq4dzfvkevcfqla4nz43zczo44yq
+>
+
+export const Shared7i6an4msxyst4kh6l4ma4mwiyq4dzfvkevcfqla4nz43zczo44yq = Read.allOf(Read.string, [
+	Read.maxLength(320)
+])
+
+export type Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a = Read.TypeOf<
+	typeof Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
+>
+
+export const Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a = Read.string
+
+export type SharedA3up4foocckkiha5arwcywfmigyocrc4nhgdvs4zjpc6labba7ha = Read.TypeOf<
+	typeof SharedA3up4foocckkiha5arwcywfmigyocrc4nhgdvs4zjpc6labba7ha
+>
+
+export const SharedA3up4foocckkiha5arwcywfmigyocrc4nhgdvs4zjpc6labba7ha = Read.object(
+	(object) => ({
+		_tag: Read.member(object, "_tag", Read.literal("failed")),
+		message: Read.member(object, "message", Read.string),
+		retry: Read.member(object, "retry", Read.literal("never"))
+	}),
+	false
+)
+
+export type SharedA3zpejv7yfes5v3xfsdjh3rtv32ylx7q6otnvaapwzvjibo5cqxa = Read.TypeOf<
+	typeof SharedA3zpejv7yfes5v3xfsdjh3rtv32ylx7q6otnvaapwzvjibo5cqxa
+>
+
+export const SharedA3zpejv7yfes5v3xfsdjh3rtv32ylx7q6otnvaapwzvjibo5cqxa = Read.object(
+	(object) => ({
+		asOf: Read.optionalMember(
+			object,
+			"asOf",
+			Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa
+		),
+		character: Read.optionalMember(object, "character", Read.enumeration(["short", "long"])),
+		dollars: Read.optionalMember(
+			object,
+			"dollars",
+			SharedW4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da
+		),
+		year: Read.optionalMember(
+			object,
+			"year",
+			Shared5rifwbt4qc2sqf3q4kj5lopyjc62v5j3hot2zmckuntr6d6t47nq
+		)
+	}),
+	false
+)
+
+export type SharedAvszflmzuctja72fhwugn75sqctgmoycmejgxqgccu3we6lquqsa = Read.TypeOf<
+	typeof SharedAvszflmzuctja72fhwugn75sqctgmoycmejgxqgccu3we6lquqsa
+>
+
+export const SharedAvszflmzuctja72fhwugn75sqctgmoycmejgxqgccu3we6lquqsa = Read.object(
+	(object) => ({
+		asOf: Read.optionalMember(object, "asOf", Read.enumeration(["clock", "place", "call"])),
+		character: Read.optionalMember(
+			object,
+			"character",
+			Read.enumeration(["clock", "place", "call"])
+		),
+		dollars: Read.optionalMember(object, "dollars", Read.enumeration(["clock", "place", "call"])),
+		year: Read.optionalMember(object, "year", Read.enumeration(["clock", "place", "call"]))
+	}),
+	false
+)
+
+export type SharedBn4663dqs6r7rmj3krdjncmiakgd7xitx7qtwefhp3mxgflmwidq = Read.TypeOf<
+	typeof SharedBn4663dqs6r7rmj3krdjncmiakgd7xitx7qtwefhp3mxgflmwidq
+>
+
+export const SharedBn4663dqs6r7rmj3krdjncmiakgd7xitx7qtwefhp3mxgflmwidq = Read.array(
+	Read.object(
+		(object) => ({
+			edition: Read.member(
+				object,
+				"edition",
+				Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
+			),
+			slippageCeiling: Read.member(
+				object,
+				"slippageCeiling",
+				SharedP6bt4co5fevuvhv45vzc543sebb4nrfkr3wjv3rmpwpammpr3opa
+			)
+		}),
+		false
+	)
+)
+
+export type SharedD2fveznstw2ynri2tr7ojhncaxjsdaqy3c4fc5kwennkpstcaaqq = Read.TypeOf<
+	typeof SharedD2fveznstw2ynri2tr7ojhncaxjsdaqy3c4fc5kwennkpstcaaqq
+>
+
+export const SharedD2fveznstw2ynri2tr7ojhncaxjsdaqy3c4fc5kwennkpstcaaqq = Read.object(
+	(object) => ({
+		_tag: Read.member(object, "_tag", Read.literal("transport")),
+		message: Read.member(object, "message", Read.string),
+		retry: Read.member(object, "retry", Read.literal("safe"))
+	}),
+	false
+)
+
+export type SharedD5h63m32mbd6zzx4g5ntf4mejoenqb32gmr4asjupqxvlp4drbia = Read.TypeOf<
+	typeof SharedD5h63m32mbd6zzx4g5ntf4mejoenqb32gmr4asjupqxvlp4drbia
+>
+
+export const SharedD5h63m32mbd6zzx4g5ntf4mejoenqb32gmr4asjupqxvlp4drbia = Read.string
+
+export type SharedD7f5kzoyl77oqd73upny4bdmtlehjzme27kyth4rzrocwvz574aa = Read.TypeOf<
+	typeof SharedD7f5kzoyl77oqd73upny4bdmtlehjzme27kyth4rzrocwvz574aa
+>
+
+export const SharedD7f5kzoyl77oqd73upny4bdmtlehjzme27kyth4rzrocwvz574aa = Read.object(
 	(object) => ({
 		_tag: Read.member(object, "_tag", Read.literal("refused")),
 		message: Read.member(object, "message", Read.string),
@@ -2059,8 +2308,12 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 			"refused",
 			Read.object(
 				(object) => ({
-					kind: Read.member(object, "kind", Read.enumeration(["every", "first", "some", "above"])),
-					laws: Read.member(
+					kind: Read.member(
+						object,
+						"kind",
+						Read.enumeration(["every", "first", "some", "above", "missing"])
+					),
+					laws: Read.optionalMember(
 						object,
 						"laws",
 						Read.allOf(
@@ -2102,7 +2355,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedOz4ltz6k5z5lvpu7rl4cz27r4b4ddzphqxwg4fi6spkr4urgropa
+							Shared4dwr5u3u7z4udgibxkhibob7vu7dwrsc7zaqd2ikln2vymr6mola
 						)
 					}),
 					false
@@ -2114,7 +2367,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							Shared23kygnamf5tar2vy62sfmarraqi7dex5id5n6qkkpwnfe6yutkqq
+							SharedVgn54jyn4ydkfe2dlbxyr4s3yh4vukitxd74khfqt6iywra6ru4q
 						)
 					}),
 					false
@@ -2126,7 +2379,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedKytbvonrgqssn57soiqxcage4kb2o4kdgdolfbe7bwdvxrnstkvq
+							SharedEmvvn2rlwj2oew3h5dcwkeqt7tsaiv7e6bzixomdnaznij4jwo4a
 						)
 					}),
 					false
@@ -2138,7 +2391,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							Shared2lq6fs6ostj2pa2tcucy54bgrbwfoui5u5xmg3leutdqaklwnowq
+							SharedA3zpejv7yfes5v3xfsdjh3rtv32ylx7q6otnvaapwzvjibo5cqxa
 						)
 					}),
 					false
@@ -2150,7 +2403,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedMidtv2f7mdpfdnnew4ljkgguedsf5vkqpx2oculkvkpj57rowv5a
+							Shared53olzkdq3hfbl2gtzt35bjazxqwoiixlahaho2vabzg4gnoyo23a
 						)
 					}),
 					false
@@ -2162,7 +2415,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedMkyto47bl7gwekrhwevi6636gkbtgqo55jzkfndetx5dynsnl3qa
+							Shared67i5qu6kiq3pfrehosmebzm46ma43nap76em4y3liapuw3uw6wlq
 						)
 					}),
 					false
@@ -2174,7 +2427,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedGpq4ycxrqpsqjass4rpqrfvsk7xzl44fpd6ziciz4swet5rhgapq
+							SharedPmdoymfq5fdomcsfdfloofkge6p3e63alcqdz5cvlcwxrtlaxg4a
 						)
 					}),
 					false
@@ -2186,7 +2439,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedLovvihp6avc2oxehrcxkhoz6kcujp55dy4bwh7o5giqssnf5o7gq
+							SharedWm6mosr5dhxjneiwo4s23unbx46zxv6fr4v4u3ctfqdxucf6wk7a
 						)
 					}),
 					false
@@ -2198,7 +2451,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedZfara5x4hsykrkqilp4ifyfny4uq727v2hge4ofeqd2fd5u4crtq
+							SharedSiu2kezv3fzmro2ghoek6o67xtynaxmmqq3lqdsokxoc6o3oz5cq
 						)
 					}),
 					false
@@ -2210,7 +2463,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedZbqzgmwgcq2g2nocu6pw63qph4ch6lslkfrsodwv2xpf2nsa3maq
+							SharedHxuudfpadrxkvv77e76hvil3tirzqmvkjjo4jguuhd4sfuryyn6a
 						)
 					}),
 					false
@@ -2222,7 +2475,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							Shared2yg2l6pm62wjbf35hamow6qvy7rgeortezwdlrjxmj5ybsd5mk4a
+							SharedOhrjqquf2wjdqyfbfnhx4pwp4bs5etnzqp3b3wxnbcgziq32twsa
 						)
 					}),
 					false
@@ -2234,7 +2487,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedU4jaxq7bz4b22ex7a5ijfnh7yw5zad5ldbf7o7fnodwi5b7rzhqa
+							Shared53sxw2xo5qnintvwkp4oayai3fss26ecyvnalym44ywp45kj3y2q
 						)
 					}),
 					false
@@ -2246,7 +2499,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedKaxmaxuc23dfcjghuqsnu4crybcbw764sefxmjdv3mqweeoxitrq
+							SharedW3nktnsetsh5kw2buypa3imf32pqkaxlitbk46df2ljikzse55sq
 						)
 					}),
 					false
@@ -2258,7 +2511,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedGpq4ycxrqpsqjass4rpqrfvsk7xzl44fpd6ziciz4swet5rhgapq
+							SharedPmdoymfq5fdomcsfdfloofkge6p3e63alcqdz5cvlcwxrtlaxg4a
 						)
 					}),
 					false
@@ -2270,7 +2523,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							Shared4eou6k65d4nqxdneevzyiuoqrvxtaxj5fb2xfyhe77jq4oxhczmq
+							Shared6dvffrk67sfgvi7pzqiw7blyhgo77ig2c3gmdjdbpna2fzeceuiq
 						)
 					}),
 					false
@@ -2282,7 +2535,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							Shared5f2hfai5cirwxv44pm5dsvrisgeepeoizcx4a5fjja52sc3crvkq
+							SharedV6azrsi5ie2khpcvhyxvig4p2szudvi7dpnvafsfeqghzofnytlq
 						)
 					}),
 					false
@@ -2294,7 +2547,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedDxcux5bmlz5au7lruu5ki4yeuablavig5q4bqyvlkrowdy5cdzcq
+							SharedWwc2gydcfjn23lm4y2rmqsdxzfexw5lglldhm4qyt3hqw37rl5qa
 						)
 					}),
 					false
@@ -2306,7 +2559,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedZigjtkuhqim5ty6nc6c2tmr2autojqenphfwrlao54z4xl6hw2oa
+							SharedH6zbqptjk5tutkhp427j672ylhsun5mb6uicymtfabneutinygqq
 						)
 					}),
 					false
@@ -2318,7 +2571,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedBzoml6fisxrpjlii6ixurz3r5py2cgztaqsmsz4zdxvcekkrsvjq
+							SharedVfc6mdh6wxklmfwkpqquuddrj4aez2nbvwhwexe2a3ygd4jt2aea
 						)
 					}),
 					false
@@ -2330,7 +2583,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							Shared2lq6fs6ostj2pa2tcucy54bgrbwfoui5u5xmg3leutdqaklwnowq
+							SharedG2cu2kdenc6ha5nryjkqleaxqddahgoovqush7jdzqxea6eoci5a
 						)
 					}),
 					false
@@ -2342,7 +2595,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedA6ibch6n6lxdrqbbnexnjr7pjftmtwsl46wnvvpzbjlzxfkpyrpa
+							SharedOoaf5zjywvj6qqdexvlct3wocgh6gy4jp7m2rx3unmuliyn4qpyq
 						)
 					}),
 					false
@@ -2354,7 +2607,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedH7dprjiss5peqfbhrlcuf4qycmnjjetikhjxki3viz3opwia7nma
+							SharedFhif23lzqeozfyv7gqrxjr7tqx4k7x466qhtatb4kr4p7mgpyu2a
 						)
 					}),
 					false
@@ -2366,7 +2619,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedK5cclqidvn4bno7k3jtfkqnfkis6l5zsba2xamf6mjyy5q7ndm7q
+							SharedUc4fjomtvkeoomjgh4slr27v55scergvte3qo7gngvstmohncssa
 						)
 					}),
 					false
@@ -2378,7 +2631,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedRe56zzcno5xvhi4vf4mzfdzfs5d25waksygnsqlbu6drrmpgvtwq
+							SharedJj54up2h3efv26kjijn2jczddoa7dzrjifnldxaw3m3op7ablibq
 						)
 					}),
 					false
@@ -2390,7 +2643,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedGpq4ycxrqpsqjass4rpqrfvsk7xzl44fpd6ziciz4swet5rhgapq
+							SharedPmdoymfq5fdomcsfdfloofkge6p3e63alcqdz5cvlcwxrtlaxg4a
 						)
 					}),
 					false
@@ -2421,7 +2674,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedOz4ltz6k5z5lvpu7rl4cz27r4b4ddzphqxwg4fi6spkr4urgropa
+							Shared4dwr5u3u7z4udgibxkhibob7vu7dwrsc7zaqd2ikln2vymr6mola
 						)
 					}),
 					false
@@ -2457,7 +2710,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							Shared23kygnamf5tar2vy62sfmarraqi7dex5id5n6qkkpwnfe6yutkqq
+							SharedVgn54jyn4ydkfe2dlbxyr4s3yh4vukitxd74khfqt6iywra6ru4q
 						)
 					}),
 					false
@@ -2493,7 +2746,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedKytbvonrgqssn57soiqxcage4kb2o4kdgdolfbe7bwdvxrnstkvq
+							SharedEmvvn2rlwj2oew3h5dcwkeqt7tsaiv7e6bzixomdnaznij4jwo4a
 						)
 					}),
 					false
@@ -2510,7 +2763,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							Shared2lq6fs6ostj2pa2tcucy54bgrbwfoui5u5xmg3leutdqaklwnowq
+							SharedA3zpejv7yfes5v3xfsdjh3rtv32ylx7q6otnvaapwzvjibo5cqxa
 						)
 					}),
 					false
@@ -2571,7 +2824,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedMidtv2f7mdpfdnnew4ljkgguedsf5vkqpx2oculkvkpj57rowv5a
+							Shared53olzkdq3hfbl2gtzt35bjazxqwoiixlahaho2vabzg4gnoyo23a
 						)
 					}),
 					false
@@ -2612,7 +2865,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedMkyto47bl7gwekrhwevi6636gkbtgqo55jzkfndetx5dynsnl3qa
+							Shared67i5qu6kiq3pfrehosmebzm46ma43nap76em4y3liapuw3uw6wlq
 						)
 					}),
 					false
@@ -2629,7 +2882,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedGpq4ycxrqpsqjass4rpqrfvsk7xzl44fpd6ziciz4swet5rhgapq
+							SharedPmdoymfq5fdomcsfdfloofkge6p3e63alcqdz5cvlcwxrtlaxg4a
 						)
 					}),
 					false
@@ -2670,7 +2923,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedLovvihp6avc2oxehrcxkhoz6kcujp55dy4bwh7o5giqssnf5o7gq
+							SharedWm6mosr5dhxjneiwo4s23unbx46zxv6fr4v4u3ctfqdxucf6wk7a
 						)
 					}),
 					false
@@ -2711,7 +2964,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedZfara5x4hsykrkqilp4ifyfny4uq727v2hge4ofeqd2fd5u4crtq
+							SharedSiu2kezv3fzmro2ghoek6o67xtynaxmmqq3lqdsokxoc6o3oz5cq
 						)
 					}),
 					false
@@ -2757,7 +3010,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedZbqzgmwgcq2g2nocu6pw63qph4ch6lslkfrsodwv2xpf2nsa3maq
+							SharedHxuudfpadrxkvv77e76hvil3tirzqmvkjjo4jguuhd4sfuryyn6a
 						)
 					}),
 					false
@@ -2793,7 +3046,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							Shared2yg2l6pm62wjbf35hamow6qvy7rgeortezwdlrjxmj5ybsd5mk4a
+							SharedOhrjqquf2wjdqyfbfnhx4pwp4bs5etnzqp3b3wxnbcgziq32twsa
 						)
 					}),
 					false
@@ -2849,7 +3102,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedU4jaxq7bz4b22ex7a5ijfnh7yw5zad5ldbf7o7fnodwi5b7rzhqa
+							Shared53sxw2xo5qnintvwkp4oayai3fss26ecyvnalym44ywp45kj3y2q
 						)
 					}),
 					false
@@ -2895,7 +3148,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedKaxmaxuc23dfcjghuqsnu4crybcbw764sefxmjdv3mqweeoxitrq
+							SharedW3nktnsetsh5kw2buypa3imf32pqkaxlitbk46df2ljikzse55sq
 						)
 					}),
 					false
@@ -2912,7 +3165,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedGpq4ycxrqpsqjass4rpqrfvsk7xzl44fpd6ziciz4swet5rhgapq
+							SharedPmdoymfq5fdomcsfdfloofkge6p3e63alcqdz5cvlcwxrtlaxg4a
 						)
 					}),
 					false
@@ -2988,7 +3241,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							Shared4eou6k65d4nqxdneevzyiuoqrvxtaxj5fb2xfyhe77jq4oxhczmq
+							Shared6dvffrk67sfgvi7pzqiw7blyhgo77ig2c3gmdjdbpna2fzeceuiq
 						)
 					}),
 					false
@@ -3039,7 +3292,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							Shared5f2hfai5cirwxv44pm5dsvrisgeepeoizcx4a5fjja52sc3crvkq
+							SharedV6azrsi5ie2khpcvhyxvig4p2szudvi7dpnvafsfeqghzofnytlq
 						)
 					}),
 					false
@@ -3090,7 +3343,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedDxcux5bmlz5au7lruu5ki4yeuablavig5q4bqyvlkrowdy5cdzcq
+							SharedWwc2gydcfjn23lm4y2rmqsdxzfexw5lglldhm4qyt3hqw37rl5qa
 						)
 					}),
 					false
@@ -3126,7 +3379,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedZigjtkuhqim5ty6nc6c2tmr2autojqenphfwrlao54z4xl6hw2oa
+							SharedH6zbqptjk5tutkhp427j672ylhsun5mb6uicymtfabneutinygqq
 						)
 					}),
 					false
@@ -3167,7 +3420,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedBzoml6fisxrpjlii6ixurz3r5py2cgztaqsmsz4zdxvcekkrsvjq
+							SharedVfc6mdh6wxklmfwkpqquuddrj4aez2nbvwhwexe2a3ygd4jt2aea
 						)
 					}),
 					false
@@ -3184,7 +3437,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							Shared2lq6fs6ostj2pa2tcucy54bgrbwfoui5u5xmg3leutdqaklwnowq
+							SharedG2cu2kdenc6ha5nryjkqleaxqddahgoovqush7jdzqxea6eoci5a
 						)
 					}),
 					false
@@ -3215,7 +3468,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedA6ibch6n6lxdrqbbnexnjr7pjftmtwsl46wnvvpzbjlzxfkpyrpa
+							SharedOoaf5zjywvj6qqdexvlct3wocgh6gy4jp7m2rx3unmuliyn4qpyq
 						)
 					}),
 					false
@@ -3246,7 +3499,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedH7dprjiss5peqfbhrlcuf4qycmnjjetikhjxki3viz3opwia7nma
+							SharedFhif23lzqeozfyv7gqrxjr7tqx4k7x466qhtatb4kr4p7mgpyu2a
 						)
 					}),
 					false
@@ -3282,7 +3535,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedK5cclqidvn4bno7k3jtfkqnfkis6l5zsba2xamf6mjyy5q7ndm7q
+							SharedUc4fjomtvkeoomjgh4slr27v55scergvte3qo7gngvstmohncssa
 						)
 					}),
 					false
@@ -3313,7 +3566,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedRe56zzcno5xvhi4vf4mzfdzfs5d25waksygnsqlbu6drrmpgvtwq
+							SharedJj54up2h3efv26kjijn2jczddoa7dzrjifnldxaw3m3op7ablibq
 						)
 					}),
 					false
@@ -3330,7 +3583,7 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 						values: Read.member(
 							object,
 							"values",
-							SharedGpq4ycxrqpsqjass4rpqrfvsk7xzl44fpd6ziciz4swet5rhgapq
+							SharedPmdoymfq5fdomcsfdfloofkge6p3e63alcqdz5cvlcwxrtlaxg4a
 						)
 					}),
 					false
@@ -3341,264 +3594,11 @@ export const Shared64lu2veskqaxktah474nzxxioy7pjqxuxdaualqnbozscieeqvdq = Read.o
 	false
 )
 
-export type Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda = Read.TypeOf<
-	typeof Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+export type SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa = Read.TypeOf<
+	typeof SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
 >
 
-export const Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda = Read.string
-
-export type Shared76cpercxgujv2nbwt64jeljcp5nrh2aofdnqr4gmd7khc733yciq = Read.TypeOf<
-	typeof Shared76cpercxgujv2nbwt64jeljcp5nrh2aofdnqr4gmd7khc733yciq
->
-
-export const Shared76cpercxgujv2nbwt64jeljcp5nrh2aofdnqr4gmd7khc733yciq = Read.array(
-	Read.object(
-		(object) => ({
-			edition: Read.member(
-				object,
-				"edition",
-				Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-			),
-			to: Read.member(object, "to", Shared7i6an4msxyst4kh6l4ma4mwiyq4dzfvkevcfqla4nz43zczo44yq)
-		}),
-		false
-	)
-)
-
-export type Shared7i6an4msxyst4kh6l4ma4mwiyq4dzfvkevcfqla4nz43zczo44yq = Read.TypeOf<
-	typeof Shared7i6an4msxyst4kh6l4ma4mwiyq4dzfvkevcfqla4nz43zczo44yq
->
-
-export const Shared7i6an4msxyst4kh6l4ma4mwiyq4dzfvkevcfqla4nz43zczo44yq = Read.allOf(Read.string, [
-	Read.maxLength(320)
-])
-
-export type SharedA3up4foocckkiha5arwcywfmigyocrc4nhgdvs4zjpc6labba7ha = Read.TypeOf<
-	typeof SharedA3up4foocckkiha5arwcywfmigyocrc4nhgdvs4zjpc6labba7ha
->
-
-export const SharedA3up4foocckkiha5arwcywfmigyocrc4nhgdvs4zjpc6labba7ha = Read.object(
-	(object) => ({
-		_tag: Read.member(object, "_tag", Read.literal("failed")),
-		message: Read.member(object, "message", Read.string),
-		retry: Read.member(object, "retry", Read.literal("never"))
-	}),
-	false
-)
-
-export type SharedA6ibch6n6lxdrqbbnexnjr7pjftmtwsl46wnvvpzbjlzxfkpyrpa = Read.TypeOf<
-	typeof SharedA6ibch6n6lxdrqbbnexnjr7pjftmtwsl46wnvvpzbjlzxfkpyrpa
->
-
-export const SharedA6ibch6n6lxdrqbbnexnjr7pjftmtwsl46wnvvpzbjlzxfkpyrpa = Read.object(
-	(object) => ({
-		edition: Read.optionalMember(
-			object,
-			"edition",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		to: Read.optionalMember(
-			object,
-			"to",
-			Shared7i6an4msxyst4kh6l4ma4mwiyq4dzfvkevcfqla4nz43zczo44yq
-		)
-	}),
-	false
-)
-
-export type SharedAvszflmzuctja72fhwugn75sqctgmoycmejgxqgccu3we6lquqsa = Read.TypeOf<
-	typeof SharedAvszflmzuctja72fhwugn75sqctgmoycmejgxqgccu3we6lquqsa
->
-
-export const SharedAvszflmzuctja72fhwugn75sqctgmoycmejgxqgccu3we6lquqsa = Read.object(
-	(object) => ({
-		asOf: Read.optionalMember(object, "asOf", Read.enumeration(["clock", "place", "call"])),
-		character: Read.optionalMember(
-			object,
-			"character",
-			Read.enumeration(["clock", "place", "call"])
-		),
-		dollars: Read.optionalMember(object, "dollars", Read.enumeration(["clock", "place", "call"])),
-		year: Read.optionalMember(object, "year", Read.enumeration(["clock", "place", "call"]))
-	}),
-	false
-)
-
-export type SharedAyqrvcaubs6dpsjk5553dssw7ual65v7sedwsgoqlxye6tjqsldq = Read.TypeOf<
-	typeof SharedAyqrvcaubs6dpsjk5553dssw7ual65v7sedwsgoqlxye6tjqsldq
->
-
-export const SharedAyqrvcaubs6dpsjk5553dssw7ual65v7sedwsgoqlxye6tjqsldq = Read.array(
-	Read.object(
-		(object) => ({
-			asOf: Read.member(object, "asOf", Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa),
-			dollars: Read.member(
-				object,
-				"dollars",
-				SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
-			),
-			year: Read.member(
-				object,
-				"year",
-				Read.allOf(Read.integer, [Read.maximum(2147483647), Read.minimum(-2147483648)])
-			)
-		}),
-		false
-	)
-)
-
-export type SharedBxpdeb7rqernteaxtmwn4qhimhxxqfvbw4ad27hovqsojtmqajna = Read.TypeOf<
-	typeof SharedBxpdeb7rqernteaxtmwn4qhimhxxqfvbw4ad27hovqsojtmqajna
->
-
-export const SharedBxpdeb7rqernteaxtmwn4qhimhxxqfvbw4ad27hovqsojtmqajna = Read.array(
-	Read.object(
-		(object) => ({
-			edition: Read.member(
-				object,
-				"edition",
-				Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-			),
-			slippageCeiling: Read.member(
-				object,
-				"slippageCeiling",
-				SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
-			)
-		}),
-		false
-	)
-)
-
-export type SharedBzoml6fisxrpjlii6ixurz3r5py2cgztaqsmsz4zdxvcekkrsvjq = Read.TypeOf<
-	typeof SharedBzoml6fisxrpjlii6ixurz3r5py2cgztaqsmsz4zdxvcekkrsvjq
->
-
-export const SharedBzoml6fisxrpjlii6ixurz3r5py2cgztaqsmsz4zdxvcekkrsvjq = Read.object(
-	(object) => ({
-		cik: Read.optionalMember(
-			object,
-			"cik",
-			SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
-		),
-		concepts: Read.optionalMember(
-			object,
-			"concepts",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		edition: Read.optionalMember(
-			object,
-			"edition",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		sentence: Read.optionalMember(
-			object,
-			"sentence",
-			SharedQdamuste7ijh3iicgizdnr4qrne52hjfur635iz6fp5mcqnzymcq
-		)
-	}),
-	false
-)
-
-export type SharedD2fveznstw2ynri2tr7ojhncaxjsdaqy3c4fc5kwennkpstcaaqq = Read.TypeOf<
-	typeof SharedD2fveznstw2ynri2tr7ojhncaxjsdaqy3c4fc5kwennkpstcaaqq
->
-
-export const SharedD2fveznstw2ynri2tr7ojhncaxjsdaqy3c4fc5kwennkpstcaaqq = Read.object(
-	(object) => ({
-		_tag: Read.member(object, "_tag", Read.literal("transport")),
-		message: Read.member(object, "message", Read.string),
-		retry: Read.member(object, "retry", Read.literal("safe"))
-	}),
-	false
-)
-
-export type SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq = Read.TypeOf<
-	typeof SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
->
-
-export const SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq = Read.string
-
-export type SharedD3swpguzw4fs57t5h5622m6whwtziblsww4icwzdmena3cbh3kwq = Read.TypeOf<
-	typeof SharedD3swpguzw4fs57t5h5622m6whwtziblsww4icwzdmena3cbh3kwq
->
-
-export const SharedD3swpguzw4fs57t5h5622m6whwtziblsww4icwzdmena3cbh3kwq = Read.object(
-	(object) => ({
-		_tag: Read.member(object, "_tag", Read.literal("unavailable")),
-		message: Read.member(object, "message", Read.string),
-		reason: Read.member(
-			object,
-			"reason",
-			Read.object(
-				(object) => ({
-					_tag: Read.member(
-						object,
-						"_tag",
-						Read.enumeration([
-							"connectionRefused",
-							"hostUnreachable",
-							"hostUnresolved",
-							"timedOut",
-							"connectionClosed",
-							"serverDown",
-							"loginConnectionLimit",
-							"tooManyConnections",
-							"providerUnavailable",
-							"layerReleased",
-							"verifierUnavailable",
-							"sessionLost",
-							"slotInvalidated",
-							"leaderFailed"
-						])
-					)
-				}),
-				false
-			)
-		),
-		retry: Read.member(object, "retry", Read.literal("safe"))
-	}),
-	false
-)
-
-export type SharedDxcux5bmlz5au7lruu5ki4yeuablavig5q4bqyvlkrowdy5cdzcq = Read.TypeOf<
-	typeof SharedDxcux5bmlz5au7lruu5ki4yeuablavig5q4bqyvlkrowdy5cdzcq
->
-
-export const SharedDxcux5bmlz5au7lruu5ki4yeuablavig5q4bqyvlkrowdy5cdzcq = Read.object(
-	(object) => ({
-		edition: Read.optionalMember(
-			object,
-			"edition",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		maxMembershipChangesPerWeek: Read.optionalMember(
-			object,
-			"maxMembershipChangesPerWeek",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		maxSaleShare: Read.optionalMember(
-			object,
-			"maxSaleShare",
-			SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
-		),
-		maxSoldShare: Read.optionalMember(
-			object,
-			"maxSoldShare",
-			SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
-		),
-		maxSpread: Read.optionalMember(
-			object,
-			"maxSpread",
-			SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
-		),
-		quoteFreshnessSeconds: Read.optionalMember(
-			object,
-			"quoteFreshnessSeconds",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		)
-	}),
-	false
-)
+export const SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa = Read.string
 
 export type SharedE2cuntds4jfuy77l4mmtehwqfy5jlqltohdf5bcugmspxzzs6xua = Read.TypeOf<
 	typeof SharedE2cuntds4jfuy77l4mmtehwqfy5jlqltohdf5bcugmspxzzs6xua
@@ -3634,11 +3634,36 @@ export const SharedE2cuntds4jfuy77l4mmtehwqfy5jlqltohdf5bcugmspxzzs6xua = Read.o
 	false
 )
 
-export type SharedGpq4ycxrqpsqjass4rpqrfvsk7xzl44fpd6ziciz4swet5rhgapq = Read.TypeOf<
-	typeof SharedGpq4ycxrqpsqjass4rpqrfvsk7xzl44fpd6ziciz4swet5rhgapq
+export type SharedEmvvn2rlwj2oew3h5dcwkeqt7tsaiv7e6bzixomdnaznij4jwo4a = Read.TypeOf<
+	typeof SharedEmvvn2rlwj2oew3h5dcwkeqt7tsaiv7e6bzixomdnaznij4jwo4a
 >
 
-export const SharedGpq4ycxrqpsqjass4rpqrfvsk7xzl44fpd6ziciz4swet5rhgapq = Read.object(
+export const SharedEmvvn2rlwj2oew3h5dcwkeqt7tsaiv7e6bzixomdnaznij4jwo4a = Read.object(
+	(object) => ({
+		cik: Read.optionalMember(
+			object,
+			"cik",
+			SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
+		),
+		edition: Read.optionalMember(
+			object,
+			"edition",
+			Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
+		),
+		ticker: Read.optionalMember(
+			object,
+			"ticker",
+			SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
+		)
+	}),
+	false
+)
+
+export type SharedFhif23lzqeozfyv7gqrxjr7tqx4k7x466qhtatb4kr4p7mgpyu2a = Read.TypeOf<
+	typeof SharedFhif23lzqeozfyv7gqrxjr7tqx4k7x466qhtatb4kr4p7mgpyu2a
+>
+
+export const SharedFhif23lzqeozfyv7gqrxjr7tqx4k7x466qhtatb4kr4p7mgpyu2a = Read.object(
 	(object) => ({
 		asOf: Read.optionalMember(
 			object,
@@ -3648,42 +3673,62 @@ export const SharedGpq4ycxrqpsqjass4rpqrfvsk7xzl44fpd6ziciz4swet5rhgapq = Read.o
 		dollars: Read.optionalMember(
 			object,
 			"dollars",
-			SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+			SharedW4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da
+		)
+	}),
+	false
+)
+
+export type SharedG2cu2kdenc6ha5nryjkqleaxqddahgoovqush7jdzqxea6eoci5a = Read.TypeOf<
+	typeof SharedG2cu2kdenc6ha5nryjkqleaxqddahgoovqush7jdzqxea6eoci5a
+>
+
+export const SharedG2cu2kdenc6ha5nryjkqleaxqddahgoovqush7jdzqxea6eoci5a = Read.object(
+	(object) => ({
+		asOf: Read.optionalMember(
+			object,
+			"asOf",
+			Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa
+		),
+		character: Read.optionalMember(object, "character", Read.enumeration(["short", "long"])),
+		dollars: Read.optionalMember(
+			object,
+			"dollars",
+			SharedR5qx6i4hzqvglr3rnzfpacqdcj5a43jp5nglbm43g4dbrvhazrkq
 		),
 		year: Read.optionalMember(
 			object,
 			"year",
-			Read.allOf(Read.integer, [Read.maximum(2147483647), Read.minimum(-2147483648)])
+			Shared5rifwbt4qc2sqf3q4kj5lopyjc62v5j3hot2zmckuntr6d6t47nq
 		)
 	}),
 	false
 )
 
-export type SharedH7dprjiss5peqfbhrlcuf4qycmnjjetikhjxki3viz3opwia7nma = Read.TypeOf<
-	typeof SharedH7dprjiss5peqfbhrlcuf4qycmnjjetikhjxki3viz3opwia7nma
+export type SharedH6zbqptjk5tutkhp427j672ylhsun5mb6uicymtfabneutinygqq = Read.TypeOf<
+	typeof SharedH6zbqptjk5tutkhp427j672ylhsun5mb6uicymtfabneutinygqq
 >
 
-export const SharedH7dprjiss5peqfbhrlcuf4qycmnjjetikhjxki3viz3opwia7nma = Read.object(
+export const SharedH6zbqptjk5tutkhp427j672ylhsun5mb6uicymtfabneutinygqq = Read.object(
 	(object) => ({
-		asOf: Read.optionalMember(
+		cik: Read.optionalMember(
 			object,
-			"asOf",
-			Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa
+			"cik",
+			SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
 		),
-		dollars: Read.optionalMember(
+		concept: Read.optionalMember(
 			object,
-			"dollars",
-			SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+			"concept",
+			SharedIlvcaecilt7wnu22k2gbph63lvgk2uev5yxburqiec2iagfty5ma
+		),
+		edition: Read.optionalMember(
+			object,
+			"edition",
+			Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 		)
 	}),
 	false
 )
-
-export type SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa = Read.TypeOf<
-	typeof SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
->
-
-export const SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa = Read.string
 
 export type SharedHsu62pzf53bmizrtbyk5lqcpqubusq4j34kbetzvujk3gz7ycfma = Read.TypeOf<
 	typeof SharedHsu62pzf53bmizrtbyk5lqcpqubusq4j34kbetzvujk3gz7ycfma
@@ -3705,43 +3750,96 @@ export const SharedHsu62pzf53bmizrtbyk5lqcpqubusq4j34kbetzvujk3gz7ycfma = Read.o
 	false
 )
 
-export type SharedIbp6giw4m7pxhkklp274xrd7uwtdgvuknjt36ocuz55gaoul7boq = Read.TypeOf<
-	typeof SharedIbp6giw4m7pxhkklp274xrd7uwtdgvuknjt36ocuz55gaoul7boq
+export type SharedHuqyxyc5rrabyxkqven6daixhat444e2qv7rre325g4cefgommsq = Read.TypeOf<
+	typeof SharedHuqyxyc5rrabyxkqven6daixhat444e2qv7rre325g4cefgommsq
 >
 
-export const SharedIbp6giw4m7pxhkklp274xrd7uwtdgvuknjt36ocuz55gaoul7boq = Read.array(
-	Read.object(
-		(object) => ({
-			asOf: Read.member(object, "asOf", Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa),
-			dollars: Read.member(
-				object,
-				"dollars",
-				SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+export const SharedHuqyxyc5rrabyxkqven6daixhat444e2qv7rre325g4cefgommsq = Read.object(
+	(object) => ({
+		_tag: Read.member(object, "_tag", Read.literal("unavailable")),
+		message: Read.member(object, "message", Read.string),
+		reason: Read.member(
+			object,
+			"reason",
+			Read.object(
+				(object) => ({
+					_tag: Read.member(
+						object,
+						"_tag",
+						Read.enumeration([
+							"connectionRefused",
+							"hostUnreachable",
+							"hostUnresolved",
+							"timedOut",
+							"connectionClosed",
+							"serverDown",
+							"tooManyConnections",
+							"providerUnavailable",
+							"layerReleased",
+							"verifierUnavailable",
+							"sessionLost",
+							"slotInvalidated",
+							"leaderFailed"
+						])
+					)
+				}),
+				false
 			)
-		}),
-		false
-	)
+		),
+		retry: Read.member(object, "retry", Read.literal("safe"))
+	}),
+	false
 )
 
-export type SharedIfdnjnxteoiv6bv62j4n7zlh4ceu7hnt7xpuuyzjbigk4qnzocoa = Read.TypeOf<
-	typeof SharedIfdnjnxteoiv6bv62j4n7zlh4ceu7hnt7xpuuyzjbigk4qnzocoa
+export type SharedHxuudfpadrxkvv77e76hvil3tirzqmvkjjo4jguuhd4sfuryyn6a = Read.TypeOf<
+	typeof SharedHxuudfpadrxkvv77e76hvil3tirzqmvkjjo4jguuhd4sfuryyn6a
 >
 
-export const SharedIfdnjnxteoiv6bv62j4n7zlh4ceu7hnt7xpuuyzjbigk4qnzocoa = Read.array(
+export const SharedHxuudfpadrxkvv77e76hvil3tirzqmvkjjo4jguuhd4sfuryyn6a = Read.object(
+	(object) => ({
+		asOf: Read.optionalMember(
+			object,
+			"asOf",
+			Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa
+		),
+		edition: Read.optionalMember(
+			object,
+			"edition",
+			Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
+		),
+		reason: Read.optionalMember(
+			object,
+			"reason",
+			SharedQdamuste7ijh3iicgizdnr4qrne52hjfur635iz6fp5mcqnzymcq
+		),
+		shares: Read.optionalMember(
+			object,
+			"shares",
+			SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
+		),
+		ticker: Read.optionalMember(
+			object,
+			"ticker",
+			SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
+		)
+	}),
+	false
+)
+
+export type SharedIear7uqqvganl2lqo7n65uka7m6w7i4hwn3kd226kv3qgipqm5uq = Read.TypeOf<
+	typeof SharedIear7uqqvganl2lqo7n65uka7m6w7i4hwn3kd226kv3qgipqm5uq
+>
+
+export const SharedIear7uqqvganl2lqo7n65uka7m6w7i4hwn3kd226kv3qgipqm5uq = Read.array(
 	Read.object(
 		(object) => ({
 			asOf: Read.member(object, "asOf", Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa),
-			character: Read.member(object, "character", Read.enumeration(["short", "long"])),
 			dollars: Read.member(
 				object,
 				"dollars",
-				SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+				SharedW4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da
 			),
-			year: Read.member(
-				object,
-				"year",
-				Read.allOf(Read.integer, [Read.maximum(2147483647), Read.minimum(-2147483648)])
-			)
+			year: Read.member(object, "year", Shared5rifwbt4qc2sqf3q4kj5lopyjc62v5j3hot2zmckuntr6d6t47nq)
 		}),
 		false
 	)
@@ -3753,169 +3851,44 @@ export type SharedIlvcaecilt7wnu22k2gbph63lvgk2uev5yxburqiec2iagfty5ma = Read.Ty
 
 export const SharedIlvcaecilt7wnu22k2gbph63lvgk2uev5yxburqiec2iagfty5ma = Read.string
 
-export type SharedK5cclqidvn4bno7k3jtfkqnfkis6l5zsba2xamf6mjyy5q7ndm7q = Read.TypeOf<
-	typeof SharedK5cclqidvn4bno7k3jtfkqnfkis6l5zsba2xamf6mjyy5q7ndm7q
+export type SharedJj54up2h3efv26kjijn2jczddoa7dzrjifnldxaw3m3op7ablibq = Read.TypeOf<
+	typeof SharedJj54up2h3efv26kjijn2jczddoa7dzrjifnldxaw3m3op7ablibq
 >
 
-export const SharedK5cclqidvn4bno7k3jtfkqnfkis6l5zsba2xamf6mjyy5q7ndm7q = Read.object(
+export const SharedJj54up2h3efv26kjijn2jczddoa7dzrjifnldxaw3m3op7ablibq = Read.object(
 	(object) => ({
 		edition: Read.optionalMember(
 			object,
 			"edition",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+			Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 		),
-		from: Read.optionalMember(
-			object,
-			"from",
-			Shared7i6an4msxyst4kh6l4ma4mwiyq4dzfvkevcfqla4nz43zczo44yq
-		),
-		recipients: Read.optionalMember(
-			object,
-			"recipients",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		)
+		live: Read.optionalMember(object, "live", Read.boolean)
 	}),
 	false
 )
 
-export type SharedKaxmaxuc23dfcjghuqsnu4crybcbw764sefxmjdv3mqweeoxitrq = Read.TypeOf<
-	typeof SharedKaxmaxuc23dfcjghuqsnu4crybcbw764sefxmjdv3mqweeoxitrq
+export type SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq = Read.TypeOf<
+	typeof SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
 >
 
-export const SharedKaxmaxuc23dfcjghuqsnu4crybcbw764sefxmjdv3mqweeoxitrq = Read.object(
-	(object) => ({
-		cik: Read.optionalMember(
-			object,
-			"cik",
-			SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
-		),
-		dollars: Read.optionalMember(
-			object,
-			"dollars",
-			SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
-		),
-		ipo: Read.optionalMember(
-			object,
-			"ipo",
-			Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa
-		),
-		made: Read.optionalMember(
-			object,
-			"made",
-			Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa
-		),
-		ticker: Read.optionalMember(
-			object,
-			"ticker",
-			SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
-		)
-	}),
-	false
-)
+export const SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq = Read.string
 
-export type SharedKytbvonrgqssn57soiqxcage4kb2o4kdgdolfbe7bwdvxrnstkvq = Read.TypeOf<
-	typeof SharedKytbvonrgqssn57soiqxcage4kb2o4kdgdolfbe7bwdvxrnstkvq
+export type SharedMdanitt7i25xr2uhxuatflhcphwz7hmten5fbqdel75cqq4lj6eq = Read.TypeOf<
+	typeof SharedMdanitt7i25xr2uhxuatflhcphwz7hmten5fbqdel75cqq4lj6eq
 >
 
-export const SharedKytbvonrgqssn57soiqxcage4kb2o4kdgdolfbe7bwdvxrnstkvq = Read.object(
-	(object) => ({
-		cik: Read.optionalMember(
-			object,
-			"cik",
-			SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
-		),
-		edition: Read.optionalMember(
-			object,
-			"edition",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		ticker: Read.optionalMember(
-			object,
-			"ticker",
-			SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
-		)
-	}),
-	false
-)
-
-export type SharedLovvihp6avc2oxehrcxkhoz6kcujp55dy4bwh7o5giqssnf5o7gq = Read.TypeOf<
-	typeof SharedLovvihp6avc2oxehrcxkhoz6kcujp55dy4bwh7o5giqssnf5o7gq
->
-
-export const SharedLovvihp6avc2oxehrcxkhoz6kcujp55dy4bwh7o5giqssnf5o7gq = Read.object(
-	(object) => ({
-		edition: Read.optionalMember(
-			object,
-			"edition",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		from: Read.optionalMember(
-			object,
-			"from",
-			Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa
-		),
-		made: Read.optionalMember(
-			object,
-			"made",
-			Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa
-		),
-		note: Read.optionalMember(
-			object,
-			"note",
-			SharedQdamuste7ijh3iicgizdnr4qrne52hjfur635iz6fp5mcqnzymcq
-		)
-	}),
-	false
-)
-
-export type SharedMidtv2f7mdpfdnnew4ljkgguedsf5vkqpx2oculkvkpj57rowv5a = Read.TypeOf<
-	typeof SharedMidtv2f7mdpfdnnew4ljkgguedsf5vkqpx2oculkvkpj57rowv5a
->
-
-export const SharedMidtv2f7mdpfdnnew4ljkgguedsf5vkqpx2oculkvkpj57rowv5a = Read.object(
-	(object) => ({
-		basisValue: Read.optionalMember(
-			object,
-			"basisValue",
-			SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
-		),
-		carryDiscount: Read.optionalMember(
-			object,
-			"carryDiscount",
-			SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
-		),
-		cliffFrom: Read.optionalMember(
-			object,
-			"cliffFrom",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		covarianceWindow: Read.optionalMember(
-			object,
-			"covarianceWindow",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		edition: Read.optionalMember(
-			object,
-			"edition",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		gainFlow: Read.optionalMember(
-			object,
-			"gainFlow",
-			SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
-		),
-		gamma: Read.optionalMember(
-			object,
-			"gamma",
-			SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
-		),
-		kappa: Read.optionalMember(
-			object,
-			"kappa",
-			SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
-		)
-	}),
-	false
+export const SharedMdanitt7i25xr2uhxuatflhcphwz7hmten5fbqdel75cqq4lj6eq = Read.array(
+	Read.object(
+		(object) => ({
+			edition: Read.member(
+				object,
+				"edition",
+				Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
+			),
+			live: Read.member(object, "live", Read.boolean)
+		}),
+		false
+	)
 )
 
 export type SharedMkct36aq7i5mycbkniu5wknlpwmrtkooqgsdbpaik2xwlvmrpqaa = Read.TypeOf<
@@ -3923,36 +3896,6 @@ export type SharedMkct36aq7i5mycbkniu5wknlpwmrtkooqgsdbpaik2xwlvmrpqaa = Read.Ty
 >
 
 export const SharedMkct36aq7i5mycbkniu5wknlpwmrtkooqgsdbpaik2xwlvmrpqaa = Read.string
-
-export type SharedMkyto47bl7gwekrhwevi6636gkbtgqo55jzkfndetx5dynsnl3qa = Read.TypeOf<
-	typeof SharedMkyto47bl7gwekrhwevi6636gkbtgqo55jzkfndetx5dynsnl3qa
->
-
-export const SharedMkyto47bl7gwekrhwevi6636gkbtgqo55jzkfndetx5dynsnl3qa = Read.object(
-	(object) => ({
-		edition: Read.optionalMember(
-			object,
-			"edition",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		ordinaryPerReceipt: Read.optionalMember(
-			object,
-			"ordinaryPerReceipt",
-			SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
-		),
-		reason: Read.optionalMember(
-			object,
-			"reason",
-			SharedQdamuste7ijh3iicgizdnr4qrne52hjfur635iz6fp5mcqnzymcq
-		),
-		ticker: Read.optionalMember(
-			object,
-			"ticker",
-			SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
-		)
-	}),
-	false
-)
 
 export type SharedNobbqbx4akjnrmgfrgshari6kt6otj7ki26h3l52vruat6i5vuhq = Read.TypeOf<
 	typeof SharedNobbqbx4akjnrmgfrgshari6kt6otj7ki26h3l52vruat6i5vuhq
@@ -3970,11 +3913,371 @@ export const SharedNobbqbx4akjnrmgfrgshari6kt6otj7ki26h3l52vruat6i5vuhq = Read.o
 	false
 )
 
-export type SharedNvhfceecsnygawyf3d7mgtzgfjxglqnwhvrwwnrar54itktotr4a = Read.TypeOf<
-	typeof SharedNvhfceecsnygawyf3d7mgtzgfjxglqnwhvrwwnrar54itktotr4a
+export type SharedOhrjqquf2wjdqyfbfnhx4pwp4bs5etnzqp3b3wxnbcgziq32twsa = Read.TypeOf<
+	typeof SharedOhrjqquf2wjdqyfbfnhx4pwp4bs5etnzqp3b3wxnbcgziq32twsa
 >
 
-export const SharedNvhfceecsnygawyf3d7mgtzgfjxglqnwhvrwwnrar54itktotr4a = Read.object(
+export const SharedOhrjqquf2wjdqyfbfnhx4pwp4bs5etnzqp3b3wxnbcgziq32twsa = Read.object(
+	(object) => ({
+		cik: Read.optionalMember(
+			object,
+			"cik",
+			SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
+		),
+		edition: Read.optionalMember(
+			object,
+			"edition",
+			Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
+		),
+		primaryTicker: Read.optionalMember(
+			object,
+			"primaryTicker",
+			SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
+		)
+	}),
+	false
+)
+
+export type SharedOoaf5zjywvj6qqdexvlct3wocgh6gy4jp7m2rx3unmuliyn4qpyq = Read.TypeOf<
+	typeof SharedOoaf5zjywvj6qqdexvlct3wocgh6gy4jp7m2rx3unmuliyn4qpyq
+>
+
+export const SharedOoaf5zjywvj6qqdexvlct3wocgh6gy4jp7m2rx3unmuliyn4qpyq = Read.object(
+	(object) => ({
+		edition: Read.optionalMember(
+			object,
+			"edition",
+			Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
+		),
+		to: Read.optionalMember(
+			object,
+			"to",
+			Shared7i6an4msxyst4kh6l4ma4mwiyq4dzfvkevcfqla4nz43zczo44yq
+		)
+	}),
+	false
+)
+
+export type SharedP6bt4co5fevuvhv45vzc543sebb4nrfkr3wjv3rmpwpammpr3opa = Read.TypeOf<
+	typeof SharedP6bt4co5fevuvhv45vzc543sebb4nrfkr3wjv3rmpwpammpr3opa
+>
+
+export const SharedP6bt4co5fevuvhv45vzc543sebb4nrfkr3wjv3rmpwpammpr3opa = Read.string
+
+export type SharedPmdoymfq5fdomcsfdfloofkge6p3e63alcqdz5cvlcwxrtlaxg4a = Read.TypeOf<
+	typeof SharedPmdoymfq5fdomcsfdfloofkge6p3e63alcqdz5cvlcwxrtlaxg4a
+>
+
+export const SharedPmdoymfq5fdomcsfdfloofkge6p3e63alcqdz5cvlcwxrtlaxg4a = Read.object(
+	(object) => ({
+		asOf: Read.optionalMember(
+			object,
+			"asOf",
+			Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa
+		),
+		dollars: Read.optionalMember(
+			object,
+			"dollars",
+			SharedW4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da
+		),
+		year: Read.optionalMember(
+			object,
+			"year",
+			Shared5rifwbt4qc2sqf3q4kj5lopyjc62v5j3hot2zmckuntr6d6t47nq
+		)
+	}),
+	false
+)
+
+export type SharedPwg5hrjtrrrbm4uvumlrz4uit3x5sqsthdyiabgy3j2nl52rie2a = Read.TypeOf<
+	typeof SharedPwg5hrjtrrrbm4uvumlrz4uit3x5sqsthdyiabgy3j2nl52rie2a
+>
+
+export const SharedPwg5hrjtrrrbm4uvumlrz4uit3x5sqsthdyiabgy3j2nl52rie2a = Read.object(
+	(object) => ({
+		_tag: Read.member(object, "_tag", Read.literal("credentialRefused")),
+		message: Read.member(object, "message", Read.string),
+		reason: Read.member(
+			object,
+			"reason",
+			Read.object(
+				(object) => ({
+					_tag: Read.member(
+						object,
+						"_tag",
+						Read.enumeration([
+							"providerRefused",
+							"passwordRefused",
+							"loginRefused",
+							"tlsUnverified",
+							"driverRefused"
+						])
+					)
+				}),
+				false
+			)
+		),
+		retry: Read.member(object, "retry", Read.literal("never"))
+	}),
+	false
+)
+
+export type SharedQbnov3mjni7sr32w73r4q7ponozzm5zq5rpftkbzo5iqpcc2qqka = Read.TypeOf<
+	typeof SharedQbnov3mjni7sr32w73r4q7ponozzm5zq5rpftkbzo5iqpcc2qqka
+>
+
+export const SharedQbnov3mjni7sr32w73r4q7ponozzm5zq5rpftkbzo5iqpcc2qqka = Read.object(
+	(object) => ({
+		_tag: Read.member(object, "_tag", Read.literal("stale")),
+		message: Read.member(object, "message", Read.string),
+		reason: Read.member(
+			object,
+			"reason",
+			Read.object(
+				(object) => ({
+					_tag: Read.member(
+						object,
+						"_tag",
+						Read.enumeration(["migrating", "migrated", "wireOther"])
+					)
+				}),
+				false
+			)
+		),
+		retry: Read.member(object, "retry", Read.literal("never"))
+	}),
+	false
+)
+
+export type SharedQdamuste7ijh3iicgizdnr4qrne52hjfur635iz6fp5mcqnzymcq = Read.TypeOf<
+	typeof SharedQdamuste7ijh3iicgizdnr4qrne52hjfur635iz6fp5mcqnzymcq
+>
+
+export const SharedQdamuste7ijh3iicgizdnr4qrne52hjfur635iz6fp5mcqnzymcq = Read.allOf(Read.string, [
+	Read.maxLength(4000)
+])
+
+export type SharedR5qx6i4hzqvglr3rnzfpacqdcj5a43jp5nglbm43g4dbrvhazrkq = Read.TypeOf<
+	typeof SharedR5qx6i4hzqvglr3rnzfpacqdcj5a43jp5nglbm43g4dbrvhazrkq
+>
+
+export const SharedR5qx6i4hzqvglr3rnzfpacqdcj5a43jp5nglbm43g4dbrvhazrkq = Read.string
+
+export type SharedR6ozbdam6ce2eorq3fezxw7daojybvqwrelazd2sd7jv4q2m72pa = Read.TypeOf<
+	typeof SharedR6ozbdam6ce2eorq3fezxw7daojybvqwrelazd2sd7jv4q2m72pa
+>
+
+export const SharedR6ozbdam6ce2eorq3fezxw7daojybvqwrelazd2sd7jv4q2m72pa = Read.array(
+	Read.object(
+		(object) => ({
+			edition: Read.member(
+				object,
+				"edition",
+				Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
+			),
+			to: Read.member(object, "to", Shared7i6an4msxyst4kh6l4ma4mwiyq4dzfvkevcfqla4nz43zczo44yq)
+		}),
+		false
+	)
+)
+
+export type SharedSiu2kezv3fzmro2ghoek6o67xtynaxmmqq3lqdsokxoc6o3oz5cq = Read.TypeOf<
+	typeof SharedSiu2kezv3fzmro2ghoek6o67xtynaxmmqq3lqdsokxoc6o3oz5cq
+>
+
+export const SharedSiu2kezv3fzmro2ghoek6o67xtynaxmmqq3lqdsokxoc6o3oz5cq = Read.object(
+	(object) => ({
+		edition: Read.optionalMember(
+			object,
+			"edition",
+			Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
+		),
+		intensity: Read.optionalMember(
+			object,
+			"intensity",
+			SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
+		),
+		reason: Read.optionalMember(
+			object,
+			"reason",
+			SharedQdamuste7ijh3iicgizdnr4qrne52hjfur635iz6fp5mcqnzymcq
+		),
+		ticker: Read.optionalMember(
+			object,
+			"ticker",
+			SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
+		)
+	}),
+	false
+)
+
+export type SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a = Read.TypeOf<
+	typeof SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
+>
+
+export const SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a = Read.string
+
+export type SharedUc4fjomtvkeoomjgh4slr27v55scergvte3qo7gngvstmohncssa = Read.TypeOf<
+	typeof SharedUc4fjomtvkeoomjgh4slr27v55scergvte3qo7gngvstmohncssa
+>
+
+export const SharedUc4fjomtvkeoomjgh4slr27v55scergvte3qo7gngvstmohncssa = Read.object(
+	(object) => ({
+		edition: Read.optionalMember(
+			object,
+			"edition",
+			Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
+		),
+		from: Read.optionalMember(
+			object,
+			"from",
+			Shared7i6an4msxyst4kh6l4ma4mwiyq4dzfvkevcfqla4nz43zczo44yq
+		),
+		recipients: Read.optionalMember(
+			object,
+			"recipients",
+			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+		)
+	}),
+	false
+)
+
+export type SharedUqfpj3vj36eahsuezy53pgnluepzpxtmk7gzjmgggbwbhtz32q7q = Read.TypeOf<
+	typeof SharedUqfpj3vj36eahsuezy53pgnluepzpxtmk7gzjmgggbwbhtz32q7q
+>
+
+export const SharedUqfpj3vj36eahsuezy53pgnluepzpxtmk7gzjmgggbwbhtz32q7q = Read.object(
+	(object) => ({
+		added: Read.member(object, "added", SharedMkct36aq7i5mycbkniu5wknlpwmrtkooqgsdbpaik2xwlvmrpqaa),
+		deleted: Read.member(
+			object,
+			"deleted",
+			SharedMkct36aq7i5mycbkniu5wknlpwmrtkooqgsdbpaik2xwlvmrpqaa
+		),
+		put: Read.member(object, "put", SharedMkct36aq7i5mycbkniu5wknlpwmrtkooqgsdbpaik2xwlvmrpqaa)
+	}),
+	false
+)
+
+export type SharedUxo63cwv2uoaby5axs435pbsq53ldo3fuokkhfj63wcnmhd6g3za = Read.TypeOf<
+	typeof SharedUxo63cwv2uoaby5axs435pbsq53ldo3fuokkhfj63wcnmhd6g3za
+>
+
+export const SharedUxo63cwv2uoaby5axs435pbsq53ldo3fuokkhfj63wcnmhd6g3za = Read.array(
+	Read.object(
+		(object) => ({
+			asOf: Read.member(object, "asOf", Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa),
+			dollars: Read.member(
+				object,
+				"dollars",
+				SharedW4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da
+			),
+			year: Read.member(object, "year", Shared5rifwbt4qc2sqf3q4kj5lopyjc62v5j3hot2zmckuntr6d6t47nq)
+		}),
+		false
+	)
+)
+
+export type SharedV6azrsi5ie2khpcvhyxvig4p2szudvi7dpnvafsfeqghzofnytlq = Read.TypeOf<
+	typeof SharedV6azrsi5ie2khpcvhyxvig4p2szudvi7dpnvafsfeqghzofnytlq
+>
+
+export const SharedV6azrsi5ie2khpcvhyxvig4p2szudvi7dpnvafsfeqghzofnytlq = Read.object(
+	(object) => ({
+		cik: Read.optionalMember(
+			object,
+			"cik",
+			SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
+		),
+		edition: Read.optionalMember(
+			object,
+			"edition",
+			Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
+		),
+		intensity: Read.optionalMember(
+			object,
+			"intensity",
+			SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
+		),
+		price: Read.optionalMember(
+			object,
+			"price",
+			SharedP6bt4co5fevuvhv45vzc543sebb4nrfkr3wjv3rmpwpammpr3opa
+		),
+		shares: Read.optionalMember(
+			object,
+			"shares",
+			SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
+		),
+		ticker: Read.optionalMember(
+			object,
+			"ticker",
+			SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
+		)
+	}),
+	false
+)
+
+export type SharedVfc6mdh6wxklmfwkpqquuddrj4aez2nbvwhwexe2a3ygd4jt2aea = Read.TypeOf<
+	typeof SharedVfc6mdh6wxklmfwkpqquuddrj4aez2nbvwhwexe2a3ygd4jt2aea
+>
+
+export const SharedVfc6mdh6wxklmfwkpqquuddrj4aez2nbvwhwexe2a3ygd4jt2aea = Read.object(
+	(object) => ({
+		cik: Read.optionalMember(
+			object,
+			"cik",
+			SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
+		),
+		concepts: Read.optionalMember(
+			object,
+			"concepts",
+			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+		),
+		edition: Read.optionalMember(
+			object,
+			"edition",
+			Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
+		),
+		sentence: Read.optionalMember(
+			object,
+			"sentence",
+			SharedQdamuste7ijh3iicgizdnr4qrne52hjfur635iz6fp5mcqnzymcq
+		)
+	}),
+	false
+)
+
+export type SharedVgn54jyn4ydkfe2dlbxyr4s3yh4vukitxd74khfqt6iywra6ru4q = Read.TypeOf<
+	typeof SharedVgn54jyn4ydkfe2dlbxyr4s3yh4vukitxd74khfqt6iywra6ru4q
+>
+
+export const SharedVgn54jyn4ydkfe2dlbxyr4s3yh4vukitxd74khfqt6iywra6ru4q = Read.object(
+	(object) => ({
+		cik: Read.optionalMember(
+			object,
+			"cik",
+			SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
+		),
+		edition: Read.optionalMember(
+			object,
+			"edition",
+			Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
+		),
+		of: Read.optionalMember(
+			object,
+			"of",
+			SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
+		)
+	}),
+	false
+)
+
+export type SharedVhy34fdrkxxfe7li6sxbv7puxznqooskywoivgecdau2hfncwmna = Read.TypeOf<
+	typeof SharedVhy34fdrkxxfe7li6sxbv7puxznqooskywoivgecdau2hfncwmna
+>
+
+export const SharedVhy34fdrkxxfe7li6sxbv7puxznqooskywoivgecdau2hfncwmna = Read.object(
 	(object) => ({
 		_tag: Read.member(object, "_tag", Read.literal("input")),
 		message: Read.member(object, "message", Read.string),
@@ -4056,6 +4359,7 @@ export const SharedNvhfceecsnygawyf3d7mgtzgfjxglqnwhvrwwnrar54itktotr4a = Read.o
 								"textNul",
 								"textSurrogate",
 								"textNotNfc",
+								"textBytes",
 								"byteaType",
 								"byteaLength",
 								"byteaCollision",
@@ -4255,235 +4559,115 @@ export const SharedNvhfceecsnygawyf3d7mgtzgfjxglqnwhvrwwnrar54itktotr4a = Read.o
 	false
 )
 
-export type SharedOz4ltz6k5z5lvpu7rl4cz27r4b4ddzphqxwg4fi6spkr4urgropa = Read.TypeOf<
-	typeof SharedOz4ltz6k5z5lvpu7rl4cz27r4b4ddzphqxwg4fi6spkr4urgropa
+export type SharedW3nktnsetsh5kw2buypa3imf32pqkaxlitbk46df2ljikzse55sq = Read.TypeOf<
+	typeof SharedW3nktnsetsh5kw2buypa3imf32pqkaxlitbk46df2ljikzse55sq
 >
 
-export const SharedOz4ltz6k5z5lvpu7rl4cz27r4b4ddzphqxwg4fi6spkr4urgropa = Read.object(
+export const SharedW3nktnsetsh5kw2buypa3imf32pqkaxlitbk46df2ljikzse55sq = Read.object(
 	(object) => ({
-		edition: Read.optionalMember(
+		cik: Read.optionalMember(
 			object,
-			"edition",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+			"cik",
+			SharedTzxbteod5lchn5qjnxm5uodd4qxxmlpzrxqm7i6t2t7dhynldd5a
 		),
-		slippageCeiling: Read.optionalMember(
+		dollars: Read.optionalMember(
 			object,
-			"slippageCeiling",
-			SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
+			"dollars",
+			SharedD5h63m32mbd6zzx4g5ntf4mejoenqb32gmr4asjupqxvlp4drbia
+		),
+		ipo: Read.optionalMember(
+			object,
+			"ipo",
+			Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa
+		),
+		made: Read.optionalMember(
+			object,
+			"made",
+			Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa
+		),
+		ticker: Read.optionalMember(
+			object,
+			"ticker",
+			SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
 		)
 	}),
 	false
 )
 
-export type SharedPwg5hrjtrrrbm4uvumlrz4uit3x5sqsthdyiabgy3j2nl52rie2a = Read.TypeOf<
-	typeof SharedPwg5hrjtrrrbm4uvumlrz4uit3x5sqsthdyiabgy3j2nl52rie2a
+export type SharedW4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da = Read.TypeOf<
+	typeof SharedW4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da
 >
 
-export const SharedPwg5hrjtrrrbm4uvumlrz4uit3x5sqsthdyiabgy3j2nl52rie2a = Read.object(
-	(object) => ({
-		_tag: Read.member(object, "_tag", Read.literal("credentialRefused")),
-		message: Read.member(object, "message", Read.string),
-		reason: Read.member(
-			object,
-			"reason",
-			Read.object(
-				(object) => ({
-					_tag: Read.member(
-						object,
-						"_tag",
-						Read.enumeration([
-							"providerRefused",
-							"passwordRefused",
-							"loginRefused",
-							"tlsUnverified",
-							"driverRefused"
-						])
-					)
-				}),
-				false
-			)
-		),
-		retry: Read.member(object, "retry", Read.literal("never"))
-	}),
-	false
-)
+export const SharedW4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da = Read.string
 
-export type SharedQbnov3mjni7sr32w73r4q7ponozzm5zq5rpftkbzo5iqpcc2qqka = Read.TypeOf<
-	typeof SharedQbnov3mjni7sr32w73r4q7ponozzm5zq5rpftkbzo5iqpcc2qqka
+export type SharedWm6mosr5dhxjneiwo4s23unbx46zxv6fr4v4u3ctfqdxucf6wk7a = Read.TypeOf<
+	typeof SharedWm6mosr5dhxjneiwo4s23unbx46zxv6fr4v4u3ctfqdxucf6wk7a
 >
 
-export const SharedQbnov3mjni7sr32w73r4q7ponozzm5zq5rpftkbzo5iqpcc2qqka = Read.object(
-	(object) => ({
-		_tag: Read.member(object, "_tag", Read.literal("stale")),
-		message: Read.member(object, "message", Read.string),
-		reason: Read.member(
-			object,
-			"reason",
-			Read.object(
-				(object) => ({
-					_tag: Read.member(
-						object,
-						"_tag",
-						Read.enumeration(["migrating", "migrated", "wireOther"])
-					)
-				}),
-				false
-			)
-		),
-		retry: Read.member(object, "retry", Read.literal("never"))
-	}),
-	false
-)
-
-export type SharedQdamuste7ijh3iicgizdnr4qrne52hjfur635iz6fp5mcqnzymcq = Read.TypeOf<
-	typeof SharedQdamuste7ijh3iicgizdnr4qrne52hjfur635iz6fp5mcqnzymcq
->
-
-export const SharedQdamuste7ijh3iicgizdnr4qrne52hjfur635iz6fp5mcqnzymcq = Read.allOf(Read.string, [
-	Read.maxLength(4000)
-])
-
-export type SharedRe56zzcno5xvhi4vf4mzfdzfs5d25waksygnsqlbu6drrmpgvtwq = Read.TypeOf<
-	typeof SharedRe56zzcno5xvhi4vf4mzfdzfs5d25waksygnsqlbu6drrmpgvtwq
->
-
-export const SharedRe56zzcno5xvhi4vf4mzfdzfs5d25waksygnsqlbu6drrmpgvtwq = Read.object(
+export const SharedWm6mosr5dhxjneiwo4s23unbx46zxv6fr4v4u3ctfqdxucf6wk7a = Read.object(
 	(object) => ({
 		edition: Read.optionalMember(
 			object,
 			"edition",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+			Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 		),
-		live: Read.optionalMember(object, "live", Read.boolean)
-	}),
-	false
-)
-
-export type SharedSrln373drsa7bvaupfqb4vcalwexearvn375lzpjjhdu54ajxpmq = Read.TypeOf<
-	typeof SharedSrln373drsa7bvaupfqb4vcalwexearvn375lzpjjhdu54ajxpmq
->
-
-export const SharedSrln373drsa7bvaupfqb4vcalwexearvn375lzpjjhdu54ajxpmq = Read.array(
-	Read.object(
-		(object) => ({
-			asOf: Read.member(object, "asOf", Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa),
-			character: Read.member(object, "character", Read.enumeration(["short", "long"])),
-			dollars: Read.member(
-				object,
-				"dollars",
-				SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
-			),
-			year: Read.member(
-				object,
-				"year",
-				Read.allOf(Read.integer, [Read.maximum(2147483647), Read.minimum(-2147483648)])
-			)
-		}),
-		false
-	)
-)
-
-export type SharedT2zoxhxz2dwzugcs2didwgfawppcvw7g44o33gqvm6tpzcxk6viq = Read.TypeOf<
-	typeof SharedT2zoxhxz2dwzugcs2didwgfawppcvw7g44o33gqvm6tpzcxk6viq
->
-
-export const SharedT2zoxhxz2dwzugcs2didwgfawppcvw7g44o33gqvm6tpzcxk6viq = Read.array(
-	Read.object(
-		(object) => ({
-			edition: Read.member(
-				object,
-				"edition",
-				Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-			),
-			live: Read.member(object, "live", Read.boolean)
-		}),
-		false
-	)
-)
-
-export type SharedU4jaxq7bz4b22ex7a5ijfnh7yw5zad5ldbf7o7fnodwi5b7rzhqa = Read.TypeOf<
-	typeof SharedU4jaxq7bz4b22ex7a5ijfnh7yw5zad5ldbf7o7fnodwi5b7rzhqa
->
-
-export const SharedU4jaxq7bz4b22ex7a5ijfnh7yw5zad5ldbf7o7fnodwi5b7rzhqa = Read.object(
-	(object) => ({
-		buffer: Read.optionalMember(
+		from: Read.optionalMember(
 			object,
-			"buffer",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+			"from",
+			Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa
 		),
-		edition: Read.optionalMember(
+		made: Read.optionalMember(
 			object,
-			"edition",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
+			"made",
+			Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa
 		),
-		enter: Read.optionalMember(
+		note: Read.optionalMember(
 			object,
-			"enter",
-			SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
-		),
-		persist: Read.optionalMember(
-			object,
-			"persist",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		rankWindow: Read.optionalMember(
-			object,
-			"rankWindow",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		size: Read.optionalMember(
-			object,
-			"size",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		stay: Read.optionalMember(
-			object,
-			"stay",
-			SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
+			"note",
+			SharedQdamuste7ijh3iicgizdnr4qrne52hjfur635iz6fp5mcqnzymcq
 		)
 	}),
 	false
 )
 
-export type SharedUqfpj3vj36eahsuezy53pgnluepzpxtmk7gzjmgggbwbhtz32q7q = Read.TypeOf<
-	typeof SharedUqfpj3vj36eahsuezy53pgnluepzpxtmk7gzjmgggbwbhtz32q7q
+export type SharedWwc2gydcfjn23lm4y2rmqsdxzfexw5lglldhm4qyt3hqw37rl5qa = Read.TypeOf<
+	typeof SharedWwc2gydcfjn23lm4y2rmqsdxzfexw5lglldhm4qyt3hqw37rl5qa
 >
 
-export const SharedUqfpj3vj36eahsuezy53pgnluepzpxtmk7gzjmgggbwbhtz32q7q = Read.object(
+export const SharedWwc2gydcfjn23lm4y2rmqsdxzfexw5lglldhm4qyt3hqw37rl5qa = Read.object(
 	(object) => ({
-		added: Read.member(object, "added", SharedMkct36aq7i5mycbkniu5wknlpwmrtkooqgsdbpaik2xwlvmrpqaa),
-		deleted: Read.member(
+		edition: Read.optionalMember(
 			object,
-			"deleted",
-			SharedMkct36aq7i5mycbkniu5wknlpwmrtkooqgsdbpaik2xwlvmrpqaa
+			"edition",
+			Shared7t5ejp65kwh7mgvyk433u54mjnxgwstsosj3h5ddzmt6yh3s2p6a
 		),
-		put: Read.member(object, "put", SharedMkct36aq7i5mycbkniu5wknlpwmrtkooqgsdbpaik2xwlvmrpqaa)
+		maxMembershipChangesPerWeek: Read.optionalMember(
+			object,
+			"maxMembershipChangesPerWeek",
+			SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
+		),
+		maxSaleShare: Read.optionalMember(
+			object,
+			"maxSaleShare",
+			SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
+		),
+		maxSoldShare: Read.optionalMember(
+			object,
+			"maxSoldShare",
+			SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
+		),
+		maxSpread: Read.optionalMember(
+			object,
+			"maxSpread",
+			SharedKxtb4z7bzp4yp2qt2k3e26lew7f254oqoztm6arlaxxqwuip5ruq
+		),
+		quoteFreshnessSeconds: Read.optionalMember(
+			object,
+			"quoteFreshnessSeconds",
+			SharedDfwg4swoueejwlkunszygmy2rnqbykamo6htuvfqqohoirx3ttwa
+		)
 	}),
 	false
-)
-
-export type SharedW246z7yirkygo42rvejiwqkykrdnpiknupqqkuvo6qzjfzguuvza = Read.TypeOf<
-	typeof SharedW246z7yirkygo42rvejiwqkykrdnpiknupqqkuvo6qzjfzguuvza
->
-
-export const SharedW246z7yirkygo42rvejiwqkykrdnpiknupqqkuvo6qzjfzguuvza = Read.array(
-	Read.object(
-		(object) => ({
-			asOf: Read.member(object, "asOf", Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa),
-			dollars: Read.member(
-				object,
-				"dollars",
-				SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
-			),
-			year: Read.member(
-				object,
-				"year",
-				Read.allOf(Read.integer, [Read.maximum(2147483647), Read.minimum(-2147483648)])
-			)
-		}),
-		false
-	)
 )
 
 export type SharedWycryyddna4jnnk4yxvszpbksrtngz6a63qtbgegzmp5nxlr4xwq = Read.TypeOf<
@@ -4499,11 +4683,29 @@ export const SharedWycryyddna4jnnk4yxvszpbksrtngz6a63qtbgegzmp5nxlr4xwq = Read.o
 	false
 )
 
-export type SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq = Read.TypeOf<
-	typeof SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
+export type SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia = Read.TypeOf<
+	typeof SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia
 >
 
-export const SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq = Read.string
+export const SharedXyurvnxhqhegf64zazpmz3yijbveayp43sqz7thnxc3k26mcibia = Read.string
+
+export type SharedYl5dgru3lhhglwkuwer2isybug3kp4ahm47xdr4taooqfsvx76kq = Read.TypeOf<
+	typeof SharedYl5dgru3lhhglwkuwer2isybug3kp4ahm47xdr4taooqfsvx76kq
+>
+
+export const SharedYl5dgru3lhhglwkuwer2isybug3kp4ahm47xdr4taooqfsvx76kq = Read.array(
+	Read.object(
+		(object) => ({
+			asOf: Read.member(object, "asOf", Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa),
+			dollars: Read.member(
+				object,
+				"dollars",
+				SharedW4oajt642axyf5jklsajyvoqxp4ldgvmiolf2kgqnxna2hi662da
+			)
+		}),
+		false
+	)
+)
 
 export type SharedZ67ozf62d7rutnlbzija5xdh3p5rbc7why6s5nfqweiomigjtekq = Read.TypeOf<
 	typeof SharedZ67ozf62d7rutnlbzija5xdh3p5rbc7why6s5nfqweiomigjtekq
@@ -4517,99 +4719,3 @@ export const SharedZ67ozf62d7rutnlbzija5xdh3p5rbc7why6s5nfqweiomigjtekq = Read.o
 	}),
 	false
 )
-
-export type SharedZbqzgmwgcq2g2nocu6pw63qph4ch6lslkfrsodwv2xpf2nsa3maq = Read.TypeOf<
-	typeof SharedZbqzgmwgcq2g2nocu6pw63qph4ch6lslkfrsodwv2xpf2nsa3maq
->
-
-export const SharedZbqzgmwgcq2g2nocu6pw63qph4ch6lslkfrsodwv2xpf2nsa3maq = Read.object(
-	(object) => ({
-		asOf: Read.optionalMember(
-			object,
-			"asOf",
-			Shared5x6li7xvgablch3hsw5u5nvt2to3pszrnc3u2xeged2lky4ri2fa
-		),
-		edition: Read.optionalMember(
-			object,
-			"edition",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		reason: Read.optionalMember(
-			object,
-			"reason",
-			SharedQdamuste7ijh3iicgizdnr4qrne52hjfur635iz6fp5mcqnzymcq
-		),
-		shares: Read.optionalMember(
-			object,
-			"shares",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		ticker: Read.optionalMember(
-			object,
-			"ticker",
-			SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
-		)
-	}),
-	false
-)
-
-export type SharedZfara5x4hsykrkqilp4ifyfny4uq727v2hge4ofeqd2fd5u4crtq = Read.TypeOf<
-	typeof SharedZfara5x4hsykrkqilp4ifyfny4uq727v2hge4ofeqd2fd5u4crtq
->
-
-export const SharedZfara5x4hsykrkqilp4ifyfny4uq727v2hge4ofeqd2fd5u4crtq = Read.object(
-	(object) => ({
-		edition: Read.optionalMember(
-			object,
-			"edition",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		),
-		intensity: Read.optionalMember(
-			object,
-			"intensity",
-			SharedD3ogj7ts2qkulux5ib6zgqkruhnqulytol4ibbgybq5yk4ta4ysq
-		),
-		reason: Read.optionalMember(
-			object,
-			"reason",
-			SharedQdamuste7ijh3iicgizdnr4qrne52hjfur635iz6fp5mcqnzymcq
-		),
-		ticker: Read.optionalMember(
-			object,
-			"ticker",
-			SharedXvtwlukdsgrwpojmzzbycwgne7gdkqkwdybaewot5pwgrx6soonq
-		)
-	}),
-	false
-)
-
-export type SharedZigjtkuhqim5ty6nc6c2tmr2autojqenphfwrlao54z4xl6hw2oa = Read.TypeOf<
-	typeof SharedZigjtkuhqim5ty6nc6c2tmr2autojqenphfwrlao54z4xl6hw2oa
->
-
-export const SharedZigjtkuhqim5ty6nc6c2tmr2autojqenphfwrlao54z4xl6hw2oa = Read.object(
-	(object) => ({
-		cik: Read.optionalMember(
-			object,
-			"cik",
-			SharedHqzpwzz45zialr3vlnjz7ej7kzii7cldpiyq3gh6jdqg6zufxfaa
-		),
-		concept: Read.optionalMember(
-			object,
-			"concept",
-			SharedIlvcaecilt7wnu22k2gbph63lvgk2uev5yxburqiec2iagfty5ma
-		),
-		edition: Read.optionalMember(
-			object,
-			"edition",
-			Shared6ar7yxolnxn7agpliwe62odjwpdxhawz5a66diumg5gpltic4bda
-		)
-	}),
-	false
-)
-
-export type SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq = Read.TypeOf<
-	typeof SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq
->
-
-export const SharedZqmpzqxl5l24d3nbeo5ypsodxrfttvrvji6qaroqutmh2zowbhdq = Read.string

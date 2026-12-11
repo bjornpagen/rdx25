@@ -231,7 +231,7 @@ export const Config = g.schema(
 	],
 	[
 		g.series(Edition),
-		g.unit.sealed("EditionUnit", { edition: EditionNo }),
+		g.unit.sealed("EditionUnit", { edition: EditionNo }, "keyed"),
 		g.check("EditionGoverns", Edition, (e) => g.Logic.ge(e.from, e.made)),
 		g.mirrors(g.on(Trading, "edition"), g.on(Edition, "edition")),
 		g.mirrors(g.on(Decision, "edition"), g.on(Edition, "edition")),

@@ -17,7 +17,8 @@ import {
 	Layer,
 	Option,
 	Order,
-	type Redacted
+	type Redacted,
+	Result
 } from "effect"
 import { FetchHttpClient } from "effect/http"
 import pgDriver from "pg"
@@ -70,18 +71,7 @@ export type LedgerVia =
 /** Where a login reaches the ledger: the way in, and the database. */
 export type LedgerConnection = Readonly<{ via: LedgerVia; database: string }>
 
-/**
- * The sessions the owner's and the refresh's pools hold: one, since an owner's command and a refresh run their reads
- * and their writes one after another.
- *
- * @limitKind derived
- * @owner the ledger's runtime (packages/ledger/src/ledger.ts)
- * @unit sessions
- * @scope one owner's command's or one refresh's pool on the ledger
- * @derivation every call either program makes waits for the one before it, so a second session would never be used
- * @from the owner's commands (owner.ts) and the refresh's one write (ingest.ts)
- */
-export const POOL_SESSIONS = 1
+const BOT_SLA = Result.getOrThrow(gRuntime.Sla.parse("30 seconds"))
 
 /**
  * Where a login's sessions go and how they sign in: the cluster's socket, signed in by peer; or the gate's WebSocket
@@ -119,14 +109,14 @@ export const connectionOf = (
 	}
 }
 
-/** The bot's database layer over the ledger: its login's served workload, in a pool of the sessions the bot holds. */
-export const botLayer = (connection: LedgerConnection, sessions: number) =>
+/** The bot's database layer over the ledger: its login's served workload, one instance. */
+export const botLayer = (connection: LedgerConnection) =>
 	connectionOf(connection).pipe(
 		Effect.map((reached) =>
 			gRuntime.DbLayer.make({
 				...reached,
 				login: Bot,
-				pool: { kind: "kept", max: sessions }
+				pool: { kind: "kept", instances: 1 }
 			})
 		),
 		Layer.unwrap
@@ -419,153 +409,159 @@ const whole = <A>(read: Iterable<A>): A => Option.getOrThrow(Arr.head(Arr.fromIt
  * Begins a run of a trading day: the run at the clock's instant, which names the run in every claim it holds and in its
  * outcome.
  */
-export const begin = Effect.fn("rdx25.ledger.begin")(function* (day: Day) {
-	const at = yield* now
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	yield* db.workload.begin.once({
-		params: {},
-		facts: { insert: { Run: [{ at, day: calendarOf(day) }] } }
-	})
-	return at
-}, Effect.scoped)
+export const begin = Effect.fn("rdx25.ledger.begin")(
+	function* (day: Day) {
+		const at = yield* now
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		yield* db.workload.begin.once({
+			params: {},
+			facts: { insert: { Run: [{ at, day: calendarOf(day) }] } }
+		})
+		return at
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /** Records what a run came to. */
-export const finish = Effect.fn("rdx25.ledger.finish")(function* (
-	run: bigint,
-	outcome: RunOutcome
-) {
-	const at = instantOf(run)
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	return yield* db.workload.finish
-		.once({
-			params: {},
-			facts: {
-				insert: {
-					Finished: [
-						{
-							at,
-							outcome:
-								outcome.kind === "crashed"
-									? { tag: outcome.kind, stage: outcome.stage }
-									: { tag: outcome.kind }
-						}
-					]
+export const finish = Effect.fn("rdx25.ledger.finish")(
+	function* (run: bigint, outcome: RunOutcome) {
+		const at = instantOf(run)
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		return yield* db.workload.finish
+			.once({
+				params: {},
+				facts: {
+					insert: {
+						Finished: [
+							{
+								at,
+								outcome:
+									outcome.kind === "crashed"
+										? { tag: outcome.kind, stage: outcome.stage }
+										: { tag: outcome.kind }
+							}
+						]
+					}
 				}
-			}
-		})
-		.pipe(Effect.map(writtenOf), Effect.catchTags(refusals))
-}, Effect.scoped)
+			})
+			.pipe(Effect.map(writtenOf), Effect.catchTags(refusals))
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /**
  * Writes a trading day decided, whole, in the one transaction that founds it (§1.3): its header, each issuer's
  * standing, the targets, the gates that held it, and its purchases and sales with every part and the lots each names.
  * A day is decided once: a run that finds it decided resumes it.
  */
-export const decide = Effect.fn("rdx25.ledger.decide")(function* (
-	run: bigint,
-	decided: DecidedDay
-) {
-	const at = instantOf(run)
-	const day = tradingDay(decided.day)
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	return yield* db.workload.decide
-		.once({
-			params: {},
-			facts: {
-				insert: {
-					Decided: [
-						{
-							day,
-							at,
-							edition: editionOf(decided.edition),
-							refresh: refreshDayOf(calendarOf(decided.refresh)),
-							total: decided.total.pipe(numericOf, holdingOf),
-							solve: decided.solve,
-							verdict: decided.verdict
-						}
-					],
-					Stood: Arr.map(decided.membership.standings, ([cik, standing]) => ({
-						day,
-						cik: cikOf(cik),
-						standing: standingRow(standing)
-					})),
-					Target: Arr.map(decided.targets, ([cik, weight]) => ({
-						day,
-						cik: cikOf(cik),
-						weight: fractionOf(numericOfNumber(weight, FRACTION_SCALE))
-					})),
-					Held: Arr.map(decided.held, (held) => ({ day, gate: held.gate, line: held.line })),
-					Purchase: Arr.map(decided.purchases, (purchase) => ({
-						day,
-						cik: cikOf(purchase.cik),
-						dollars: purchase.dollars.pipe(numericOf, dollarsOf),
-						mid: purchase.mid.pipe(numericOf, priceOf)
-					})),
-					Sale: Arr.map(decided.sales, (sale) => ({
-						day,
-						cik: cikOf(sale.cik),
-						reason: sale.reason,
-						mid: sale.mid.pipe(numericOf, priceOf)
-					})),
-					Part: Arr.flatMap(decided.sales, (sale) =>
-						Arr.map(sale.parts, (_, part) => ({ day, cik: cikOf(sale.cik), part: BigInt(part) }))
-					),
-					Names: Arr.flatMap(decided.sales, (sale) =>
-						Arr.flatMap(sale.parts, (names, part) =>
-							Arr.map(names, (named) => ({
+export const decide = Effect.fn("rdx25.ledger.decide")(
+	function* (run: bigint, decided: DecidedDay) {
+		const at = instantOf(run)
+		const day = tradingDay(decided.day)
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		return yield* db.workload.decide
+			.once({
+				params: {},
+				facts: {
+					insert: {
+						Decided: [
+							{
 								day,
-								cik: cikOf(sale.cik),
-								part: BigInt(part),
-								lot: named.lot,
-								shares: named.shares.pipe(numericOf, sharesOf)
-							}))
-						)
-					),
-					Paired: Arr.flatMap(decided.sales, (sale) =>
-						Arr.flatMap(sale.parts, (names, part) =>
-							Arr.flatMap(names, (named) =>
-								Option.fromUndefinedOr(decided.pairing.get(named.lot)).pipe(
-									Option.map((brokerLot) => ({
-										day,
-										cik: cikOf(sale.cik),
-										part: BigInt(part),
-										lot: named.lot,
-										brokerLot
-									})),
-									Option.toArray
+								at,
+								edition: editionOf(decided.edition),
+								refresh: refreshDayOf(calendarOf(decided.refresh)),
+								total: decided.total.pipe(numericOf, holdingOf),
+								solve: decided.solve,
+								verdict: decided.verdict
+							}
+						],
+						Stood: Arr.map(decided.membership.standings, ([cik, standing]) => ({
+							day,
+							cik: cikOf(cik),
+							standing: standingRow(standing)
+						})),
+						Target: Arr.map(decided.targets, ([cik, weight]) => ({
+							day,
+							cik: cikOf(cik),
+							weight: fractionOf(numericOfNumber(weight, FRACTION_SCALE))
+						})),
+						Held: Arr.map(decided.held, (held) => ({ day, gate: held.gate, line: held.line })),
+						Purchase: Arr.map(decided.purchases, (purchase) => ({
+							day,
+							cik: cikOf(purchase.cik),
+							dollars: purchase.dollars.pipe(numericOf, dollarsOf),
+							mid: purchase.mid.pipe(numericOf, priceOf)
+						})),
+						Sale: Arr.map(decided.sales, (sale) => ({
+							day,
+							cik: cikOf(sale.cik),
+							reason: sale.reason,
+							mid: sale.mid.pipe(numericOf, priceOf)
+						})),
+						Part: Arr.flatMap(decided.sales, (sale) =>
+							Arr.map(sale.parts, (_, part) => ({ day, cik: cikOf(sale.cik), part: BigInt(part) }))
+						),
+						Names: Arr.flatMap(decided.sales, (sale) =>
+							Arr.flatMap(sale.parts, (names, part) =>
+								Arr.map(names, (named) => ({
+									day,
+									cik: cikOf(sale.cik),
+									part: BigInt(part),
+									lot: named.lot,
+									shares: named.shares.pipe(numericOf, sharesOf)
+								}))
+							)
+						),
+						Paired: Arr.flatMap(decided.sales, (sale) =>
+							Arr.flatMap(sale.parts, (names, part) =>
+								Arr.flatMap(names, (named) =>
+									Option.fromUndefinedOr(decided.pairing.get(named.lot)).pipe(
+										Option.map((brokerLot) => ({
+											day,
+											cik: cikOf(sale.cik),
+											part: BigInt(part),
+											lot: named.lot,
+											brokerLot
+										})),
+										Option.toArray
+									)
 								)
 							)
 						)
-					)
+					}
 				}
-			}
-		})
-		.pipe(Effect.map(writtenOf), Effect.catchTags(refusals))
-}, Effect.scoped)
+			})
+			.pipe(Effect.map(writtenOf), Effect.catchTags(refusals))
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /**
  * Claims one order of a decided day for the run at `holder` before it goes out: the first claim of a part holds it, and
  * every later one meets it. Whether this run holds it: the holder the ledger read back is this run.
  */
-export const claim = Effect.fn("rdx25.ledger.claim")(function* (
-	run: bigint,
-	on: Day,
-	key: PartKey
-) {
-	const holder = instantOf(run)
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const params = {
-		on: tradingDay(on),
-		cik: cikOf(key.cik),
-		side: key.side,
-		part: BigInt(key.part)
-	}
-	const claimed = yield* db.workload.claim.once({
-		params,
-		facts: { insert: { Claim: [{ ...params, holder }] } }
-	})
-	return Arr.some(Arr.fromIterable(claimed.reads.claim), (row) => row.holder === holder)
-}, Effect.scoped)
+export const claim = Effect.fn("rdx25.ledger.claim")(
+	function* (run: bigint, on: Day, key: PartKey) {
+		const holder = instantOf(run)
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		const params = {
+			on: tradingDay(on),
+			cik: cikOf(key.cik),
+			side: key.side,
+			part: BigInt(key.part)
+		}
+		const claimed = yield* db.workload.claim.once({
+			params,
+			facts: { insert: { Claim: [{ ...params, holder }] } }
+		})
+		return Arr.some(Arr.fromIterable(claimed.reads.claim), (row) => row.holder === holder)
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /** What the broker made of one claimed part: an order placed, an approval raised, or a refusal. */
 export type Answer =
@@ -574,64 +570,73 @@ export type Answer =
 	| Readonly<{ kind: "refused"; refusal: Refusal }>
 
 /** Records what the broker made of claimed parts, each as it answered. */
-export const answer = Effect.fn("rdx25.ledger.answer")(function* (
-	on: Day,
-	answers: ReadonlyArray<readonly [PartKey, Answer]>
-) {
-	const placeOf = (key: PartKey) => ({
-		on: tradingDay(on),
-		cik: cikOf(key.cik),
-		side: key.side,
-		part: BigInt(key.part)
-	})
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	return yield* db.workload.answer
-		.once({
-			params: {},
-			facts: {
-				insert: {
-					Placed: Arr.flatMap(answers, ([key, answered]) =>
-						answered.kind === "placed" ? [{ order: answered.order, ...placeOf(key) }] : []
-					),
-					Awaiting: Arr.flatMap(answers, ([key, answered]) =>
-						answered.kind === "awaiting" ? [{ approval: answered.approval, ...placeOf(key) }] : []
-					),
-					Refused: Arr.flatMap(answers, ([key, answered]) =>
-						answered.kind === "refused" ? [{ ...placeOf(key), refusal: answered.refusal }] : []
-					)
-				}
-			}
+export const answer = Effect.fn("rdx25.ledger.answer")(
+	function* (on: Day, answers: ReadonlyArray<readonly [PartKey, Answer]>) {
+		const placeOf = (key: PartKey) => ({
+			on: tradingDay(on),
+			cik: cikOf(key.cik),
+			side: key.side,
+			part: BigInt(key.part)
 		})
-		.pipe(Effect.map(writtenOf), Effect.catchTags(refusals))
-}, Effect.scoped)
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		return yield* db.workload.answer
+			.once({
+				params: {},
+				facts: {
+					insert: {
+						Placed: Arr.flatMap(answers, ([key, answered]) =>
+							answered.kind === "placed" ? [{ order: answered.order, ...placeOf(key) }] : []
+						),
+						Awaiting: Arr.flatMap(answers, ([key, answered]) =>
+							answered.kind === "awaiting" ? [{ approval: answered.approval, ...placeOf(key) }] : []
+						),
+						Refused: Arr.flatMap(answers, ([key, answered]) =>
+							answered.kind === "refused" ? [{ ...placeOf(key), refusal: answered.refusal }] : []
+						)
+					}
+				}
+			})
+			.pipe(Effect.map(writtenOf), Effect.catchTags(refusals))
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /**
  * Appends one tick of events to the log (§6.1), at the clock's instant: its events numbered from 0 in the order given,
  * each event's detail row, the issuers they name, the lots its purchases and adoptions open and the lots its sales
  * relieve. An append of no event writes nothing.
  */
-export const record = Effect.fn("rdx25.ledger.record")(function* (events: ReadonlyArray<Recorded>) {
-	if (!Arr.isReadonlyArrayNonEmpty(events)) {
-		return { kind: "unchanged" } satisfies Written
-	}
-	const at = yield* now
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	return yield* db.workload.record
-		.once({ params: {}, facts: { insert: recordRowsOf(at, events) } })
-		.pipe(Effect.map(writtenOf), Effect.catchTags(refusals))
-}, Effect.scoped)
+export const record = Effect.fn("rdx25.ledger.record")(
+	function* (events: ReadonlyArray<Recorded>) {
+		if (!Arr.isReadonlyArrayNonEmpty(events)) {
+			return { kind: "unchanged" } satisfies Written
+		}
+		const at = yield* now
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		return yield* db.workload.record
+			.once({ params: {}, facts: { insert: recordRowsOf(at, events) } })
+			.pipe(Effect.map(writtenOf), Effect.catchTags(refusals))
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /** Records an email sent for a trading day, at the clock's instant. */
-export const mailed = Effect.fn("rdx25.ledger.mailed")(function* (on: Day, mail: Mail) {
-	const at = yield* now
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	return yield* db.workload.mail
-		.once({
-			params: {},
-			facts: { insert: { Mailed: [{ on: tradingDay(on), mail, at }] } }
-		})
-		.pipe(Effect.map(writtenOf), Effect.catchTags(refusals))
-}, Effect.scoped)
+export const mailed = Effect.fn("rdx25.ledger.mailed")(
+	function* (on: Day, mail: Mail) {
+		const at = yield* now
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		return yield* db.workload.mail
+			.once({
+				params: {},
+				facts: { insert: { Mailed: [{ on: tradingDay(on), mail, at }] } }
+			})
+			.pipe(Effect.map(writtenOf), Effect.catchTags(refusals))
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /**
  * A sale's reliefs as the log holds them: at least one, which the sale's count of its lots and SaleRelievesLots hold,
@@ -653,90 +658,95 @@ const byPlace = Order.combine(
 )
 
 /** The whole log in the order recorded (its ticks' instants, then each tick's numbering), in one snapshot. */
-export const history = Effect.fn("rdx25.ledger.history")(function* () {
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const read = yield* db.workload.history.once()
-	const log = whole(read)
-	const placed = [
-		...Arr.map(log.bought, (row) => ({
-			tick: row.tick,
-			seq: row.seq,
-			event: {
-				kind: "Bought",
-				lot: LotId.make(row.lot),
-				day: dayOfCalendar(row.day),
-				cik: Cik.make(row.cik),
-				shares: decimalOf(row.shares),
-				price: decimalOf(row.price),
-				notional: decimalOf(row.notional),
-				fees: decimalOf(row.fees)
-			} satisfies Recorded
-		})),
-		...Arr.map(log.sold, (row) => ({
-			tick: row.tick,
-			seq: row.seq,
-			event: {
-				kind: "Sold",
-				order: row.order,
-				day: dayOfEpoch(row.day),
-				cik: Cik.make(row.cik),
-				price: decimalOf(row.price),
-				notional: decimalOf(row.notional),
-				fees: decimalOf(row.fees),
-				lots: reliefsOf(row.reliefs)
-			} satisfies Recorded
-		})),
-		...Arr.map(log.adopted, (row) => ({
-			tick: row.tick,
-			seq: row.seq,
-			event: {
-				kind: "Adopted",
-				lot: LotId.make(row.lot),
-				acquired: dayOfCalendar(row.acquired),
-				cik: Cik.make(row.cik),
-				shares: decimalOf(row.shares),
-				cost: decimalOf(row.cost)
-			} satisfies Recorded
-		})),
-		...Arr.map(log.splits, (row) => ({
-			tick: row.tick,
-			seq: row.seq,
-			event: {
-				kind: "Split",
-				day: dayOfCalendar(row.day),
-				cik: Cik.make(row.cik),
-				issued: row.issued,
-				surrendered: row.surrendered
-			} satisfies Recorded
-		}))
-	]
-	return Arr.map(Arr.sort(placed, byPlace), ({ event }): Recorded => event)
-}, Effect.scoped)
+export const history = Effect.fn("rdx25.ledger.history")(
+	function* () {
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		const read = yield* db.workload.history.once()
+		const log = whole(read)
+		const placed = [
+			...Arr.map(log.bought, (row) => ({
+				tick: row.tick,
+				seq: row.seq,
+				event: {
+					kind: "Bought",
+					lot: LotId.make(row.lot),
+					day: dayOfCalendar(row.day),
+					cik: Cik.make(row.cik),
+					shares: decimalOf(row.shares),
+					price: decimalOf(row.price),
+					notional: decimalOf(row.notional),
+					fees: decimalOf(row.fees)
+				} satisfies Recorded
+			})),
+			...Arr.map(log.sold, (row) => ({
+				tick: row.tick,
+				seq: row.seq,
+				event: {
+					kind: "Sold",
+					order: row.order,
+					day: dayOfEpoch(row.day),
+					cik: Cik.make(row.cik),
+					price: decimalOf(row.price),
+					notional: decimalOf(row.notional),
+					fees: decimalOf(row.fees),
+					lots: reliefsOf(row.reliefs)
+				} satisfies Recorded
+			})),
+			...Arr.map(log.adopted, (row) => ({
+				tick: row.tick,
+				seq: row.seq,
+				event: {
+					kind: "Adopted",
+					lot: LotId.make(row.lot),
+					acquired: dayOfCalendar(row.acquired),
+					cik: Cik.make(row.cik),
+					shares: decimalOf(row.shares),
+					cost: decimalOf(row.cost)
+				} satisfies Recorded
+			})),
+			...Arr.map(log.splits, (row) => ({
+				tick: row.tick,
+				seq: row.seq,
+				event: {
+					kind: "Split",
+					day: dayOfCalendar(row.day),
+					cik: Cik.make(row.cik),
+					issued: row.issued,
+					surrendered: row.surrendered
+				} satisfies Recorded
+			}))
+		]
+		return Arr.map(Arr.sort(placed, byPlace), ({ event }): Recorded => event)
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /**
  * The latest `count` decided days through `through`, newest first, each day's standings in name order: what the
  * next trading day carries and the week the §8 gate counts membership changes over.
  */
-export const memberships = Effect.fn("rdx25.ledger.memberships")(function* (
-	through: Day,
-	count: number
-) {
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const rows = yield* db.workload.memberships.once({
-		params: { through: tradingDay(through), count },
-		facts: {}
-	})
-	return Arr.map(Arr.fromIterable(rows), (row): Membership => ({
-		day: dayOfEpoch(row.day),
-		standings: Arr.sort(
-			Arr.map(row.standings, (stood): readonly [Cik, Standing] => [
-				Cik.make(stood.cik),
-				standingOf(stood.standing)
-			]),
-			byName
-		)
-	}))
-}, Effect.scoped)
+export const memberships = Effect.fn("rdx25.ledger.memberships")(
+	function* (through: Day, count: number) {
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		const rows = yield* db.workload.memberships.once({
+			params: { through: tradingDay(through), count },
+			facts: {}
+		})
+		return Arr.map(Arr.fromIterable(rows), (row): Membership => ({
+			day: dayOfEpoch(row.day),
+			standings: Arr.sort(
+				Arr.map(row.standings, (stood): readonly [Cik, Standing] => [
+					Cik.make(stood.cik),
+					standingOf(stood.standing)
+				]),
+				byName
+			)
+		}))
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /** One claim of a day's part: the part, and the run that holds it. */
 export type Claimed = Readonly<{ key: PartKey; holder: bigint }>
@@ -761,114 +771,118 @@ const partKeyOf = (row: Readonly<{ cik: string; side: Side; part: bigint }>): Pa
 })
 
 /** A trading day whole, as the ledger holds it, in one snapshot. */
-export const day = Effect.fn("rdx25.ledger.day")(function* (on: Day) {
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const at = tradingDay(on)
-	const answered = yield* db.workload.day.once({
-		params: {
-			"decided.day": at,
-			"stood.day": at,
-			"targets.day": at,
-			"held.day": at,
-			"purchases.day": at,
-			"sales.day": at,
-			"parts.day": at,
-			"names.day": at,
-			"paired.day": at,
-			"claims.day": at,
-			"placed.day": at,
-			"awaiting.day": at,
-			"refused.day": at,
-			"mailed.day": at
-		},
-		facts: {}
-	})
-	const read = whole(answered)
-	const decided = Option.map(Arr.head(read.decided), (header): DecidedDay => ({
-		day: on,
-		edition: header.edition,
-		refresh: dayOfCalendar(header.refresh),
-		total: decimalOf(header.total),
-		solve: header.solve,
-		verdict: header.verdict,
-		membership: {
+export const day = Effect.fn("rdx25.ledger.day")(
+	function* (on: Day) {
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		const at = tradingDay(on)
+		const answered = yield* db.workload.day.once({
+			params: {
+				"decided.day": at,
+				"stood.day": at,
+				"targets.day": at,
+				"held.day": at,
+				"purchases.day": at,
+				"sales.day": at,
+				"parts.day": at,
+				"names.day": at,
+				"paired.day": at,
+				"claims.day": at,
+				"placed.day": at,
+				"awaiting.day": at,
+				"refused.day": at,
+				"mailed.day": at
+			},
+			facts: {}
+		})
+		const read = whole(answered)
+		const decided = Option.map(Arr.head(read.decided), (header): DecidedDay => ({
 			day: on,
-			standings: Arr.sort(
-				Arr.map(read.stood, (row): readonly [Cik, Standing] => [
-					Cik.make(row.cik),
-					standingOf(row.standing)
-				]),
-				byName
-			)
-		},
-		targets: Arr.map(
-			read.targets,
-			(row) => [Cik.make(row.cik), Number(row.weight.toString())] as const
-		),
-		held: Arr.map(read.held, (row) => ({ gate: row.gate, line: row.line })),
-		purchases: Arr.map(read.purchases, (row) => ({
-			cik: Cik.make(row.cik),
-			dollars: decimalOf(row.dollars),
-			mid: decimalOf(row.mid)
-		})),
-		sales: Arr.map(read.sales, (sale) => ({
-			cik: Cik.make(sale.cik),
-			reason: sale.reason,
-			mid: decimalOf(sale.mid),
-			parts: Option.getOrThrow(
-				Option.liftPredicate(
-					Arr.map(
-						Arr.sort(
-							Arr.filter(read.parts, (part) => part.cik === sale.cik),
-							byPart
-						),
-						(part) =>
-							Option.getOrThrow(
-								Option.liftPredicate(
-									Arr.map(
-										Arr.sort(
-											Arr.filter(
-												read.names,
-												(named) => named.cik === sale.cik && named.part === part.part
-											),
-											byLot
-										),
-										(named): Relief => ({
-											lot: LotId.make(named.lot),
-											shares: decimalOf(named.shares)
-										})
-									),
-									Arr.isReadonlyArrayNonEmpty<Relief>
-								)
-							)
-					),
-					Arr.isReadonlyArrayNonEmpty<Arr.NonEmptyReadonlyArray<Relief>>
+			edition: header.edition,
+			refresh: dayOfCalendar(header.refresh),
+			total: decimalOf(header.total),
+			solve: header.solve,
+			verdict: header.verdict,
+			membership: {
+				day: on,
+				standings: Arr.sort(
+					Arr.map(read.stood, (row): readonly [Cik, Standing] => [
+						Cik.make(row.cik),
+						standingOf(row.standing)
+					]),
+					byName
 				)
-			)
-		})),
-		pairing: new Map(Arr.map(read.paired, (row) => [LotId.make(row.lot), row.brokerLot] as const))
-	}))
-	const kept: DayRecord = {
-		decided,
-		claims: Arr.map(read.claims, (row) => ({ key: partKeyOf(row), holder: row.holder })),
-		answers: [
-			...Arr.map(
-				read.placed,
-				(row) => [partKeyOf(row), { kind: "placed", order: row.order }] as const
+			},
+			targets: Arr.map(
+				read.targets,
+				(row) => [Cik.make(row.cik), Number(row.weight.toString())] as const
 			),
-			...Arr.map(
-				read.awaiting,
-				(row) => [partKeyOf(row), { kind: "awaiting", approval: row.approval }] as const
-			),
-			...Arr.map(
-				read.refused,
-				(row) => [partKeyOf(row), { kind: "refused", refusal: row.refusal }] as const
-			)
-		],
-		mailed: Arr.map(read.mailed, (row) => row.mail)
-	}
-	return kept
-}, Effect.scoped)
+			held: Arr.map(read.held, (row) => ({ gate: row.gate, line: row.line })),
+			purchases: Arr.map(read.purchases, (row) => ({
+				cik: Cik.make(row.cik),
+				dollars: decimalOf(row.dollars),
+				mid: decimalOf(row.mid)
+			})),
+			sales: Arr.map(read.sales, (sale) => ({
+				cik: Cik.make(sale.cik),
+				reason: sale.reason,
+				mid: decimalOf(sale.mid),
+				parts: Option.getOrThrow(
+					Option.liftPredicate(
+						Arr.map(
+							Arr.sort(
+								Arr.filter(read.parts, (part) => part.cik === sale.cik),
+								byPart
+							),
+							(part) =>
+								Option.getOrThrow(
+									Option.liftPredicate(
+										Arr.map(
+											Arr.sort(
+												Arr.filter(
+													read.names,
+													(named) => named.cik === sale.cik && named.part === part.part
+												),
+												byLot
+											),
+											(named): Relief => ({
+												lot: LotId.make(named.lot),
+												shares: decimalOf(named.shares)
+											})
+										),
+										Arr.isReadonlyArrayNonEmpty<Relief>
+									)
+								)
+						),
+						Arr.isReadonlyArrayNonEmpty<Arr.NonEmptyReadonlyArray<Relief>>
+					)
+				)
+			})),
+			pairing: new Map(Arr.map(read.paired, (row) => [LotId.make(row.lot), row.brokerLot] as const))
+		}))
+		const kept: DayRecord = {
+			decided,
+			claims: Arr.map(read.claims, (row) => ({ key: partKeyOf(row), holder: row.holder })),
+			answers: [
+				...Arr.map(
+					read.placed,
+					(row) => [partKeyOf(row), { kind: "placed", order: row.order }] as const
+				),
+				...Arr.map(
+					read.awaiting,
+					(row) => [partKeyOf(row), { kind: "awaiting", approval: row.approval }] as const
+				),
+				...Arr.map(
+					read.refused,
+					(row) => [partKeyOf(row), { kind: "refused", refusal: row.refusal }] as const
+				)
+			],
+			mailed: Arr.map(read.mailed, (row) => row.mail)
+		}
+		return kept
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /**
  * A sale's part the broker placed whose fill the log does not hold yet: its order, its day and key, and the lots it
@@ -882,46 +896,60 @@ export type Unrecorded = Readonly<{
 }>
 
 /** Every placed part of a sale whose fill the log does not hold yet, whichever run sent it. */
-export const unrecorded = Effect.fn("rdx25.ledger.unrecorded")(function* () {
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const rows = yield* db.workload.unrecorded.once()
-	return Arr.map(Arr.fromIterable(rows), (row): Unrecorded => ({
-		order: row.order,
-		on: dayOfEpoch(row.day),
-		key: { cik: Cik.make(row.cik), side: "sell", part: Number(row.part) },
-		names: reliefsOf(row.names)
-	}))
-}, Effect.scoped)
+export const unrecorded = Effect.fn("rdx25.ledger.unrecorded")(
+	function* () {
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		const rows = yield* db.workload.unrecorded.once()
+		return Arr.map(Arr.fromIterable(rows), (row): Unrecorded => ({
+			order: row.order,
+			on: dayOfEpoch(row.day),
+			key: { cik: Cik.make(row.cik), side: "sell", part: Number(row.part) },
+			names: reliefsOf(row.names)
+		}))
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /** An approval raised for a claimed part that no order placed from it answers yet. */
 export type Pending = Readonly<{ approval: string; on: Day; key: PartKey }>
 
 /** Every approval raised that no order answers yet. */
-export const awaiting = Effect.fn("rdx25.ledger.awaiting")(function* () {
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const rows = yield* db.workload.awaiting.once()
-	return Arr.map(Arr.fromIterable(rows), (row): Pending => ({
-		approval: row.approval,
-		on: dayOfEpoch(row.day),
-		key: partKeyOf(row)
-	}))
-}, Effect.scoped)
+export const awaiting = Effect.fn("rdx25.ledger.awaiting")(
+	function* () {
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		const rows = yield* db.workload.awaiting.once()
+		return Arr.map(Arr.fromIterable(rows), (row): Pending => ({
+			approval: row.approval,
+			on: dayOfEpoch(row.day),
+			key: partKeyOf(row)
+		}))
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /** A run as the ledger holds it: its instant, its day, and what it came to, where it recorded that. */
 export type Run = Readonly<{ at: bigint; day: Day; outcome: Option.Option<RunOutcome> }>
 
 /** Every run since a day. */
-export const runs = Effect.fn("rdx25.ledger.runs")(function* (since: Day) {
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const rows = yield* db.workload.runs.once({ params: { since: calendarOf(since) }, facts: {} })
-	return Arr.map(Arr.fromIterable(rows), (row): Run => ({
-		at: row.at,
-		day: dayOfEpoch(row.day),
-		outcome: Option.map(Arr.head(row.finished), ({ outcome }): RunOutcome =>
-			outcome.tag === "crashed" ? { kind: "crashed", stage: outcome.stage } : { kind: outcome.tag }
-		)
-	}))
-}, Effect.scoped)
+export const runs = Effect.fn("rdx25.ledger.runs")(
+	function* (since: Day) {
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		const rows = yield* db.workload.runs.once({ params: { since: calendarOf(since) }, facts: {} })
+		return Arr.map(Arr.fromIterable(rows), (row): Run => ({
+			at: row.at,
+			day: dayOfEpoch(row.day),
+			outcome: Option.map(Arr.head(row.finished), ({ outcome }): RunOutcome =>
+				outcome.tag === "crashed"
+					? { kind: "crashed", stage: outcome.stage }
+					: { kind: outcome.tag }
+			)
+		}))
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /** A decided day's account total, its solve and its verdict. */
 export type Total = Readonly<{
@@ -932,81 +960,105 @@ export type Total = Readonly<{
 }>
 
 /** Every decided day's total since a day: the series the digest's returns read. */
-export const totals = Effect.fn("rdx25.ledger.totals")(function* (since: Day) {
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const rows = yield* db.workload.totals.once({ params: { since: tradingDay(since) }, facts: {} })
-	return Arr.map(Arr.fromIterable(rows), (row): Total => ({
-		day: dayOfEpoch(row.day),
-		total: decimalOf(row.total),
-		solve: row.solve,
-		verdict: row.verdict
-	}))
-}, Effect.scoped)
+export const totals = Effect.fn("rdx25.ledger.totals")(
+	function* (since: Day) {
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		const rows = yield* db.workload.totals.once({ params: { since: tradingDay(since) }, facts: {} })
+		return Arr.map(Arr.fromIterable(rows), (row): Total => ({
+			day: dayOfEpoch(row.day),
+			total: decimalOf(row.total),
+			solve: row.solve,
+			verdict: row.verdict
+		}))
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /** Every edition's header, in the order made. */
-export const editions = Effect.fn("rdx25.ledger.editions")(function* () {
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const answered = yield* db.workload.editions.once()
-	const read = whole(answered)
-	return Arr.map(read.editions, headerOf)
-}, Effect.scoped)
+export const editions = Effect.fn("rdx25.ledger.editions")(
+	function* () {
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		const answered = yield* db.workload.editions.once()
+		const read = whole(answered)
+		return Arr.map(read.editions, headerOf)
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /** One edition whole, under its header. */
-export const edition = Effect.fn("rdx25.ledger.edition")(function* (header: EditionHeader) {
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const answered = yield* db.workload.edition.once({
-		params: editionParams(header.edition),
-		facts: {}
-	})
-	const read = whole(answered)
-	const configuration: Configuration = configurationOf(
-		{
-			edition: header.edition,
-			made: calendarOf(header.made),
-			from: calendarOf(header.from),
-			note: header.note
-		},
-		read
-	)
-	return configuration
-}, Effect.scoped)
+export const edition = Effect.fn("rdx25.ledger.edition")(
+	function* (header: EditionHeader) {
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		const answered = yield* db.workload.edition.once({
+			params: editionParams(header.edition),
+			facts: {}
+		})
+		const read = whole(answered)
+		const configuration: Configuration = configurationOf(
+			{
+				edition: header.edition,
+				made: calendarOf(header.made),
+				from: calendarOf(header.from),
+				note: header.note
+			},
+			read
+		)
+		return configuration
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /** Every fact the owner stated, and every IPO request. */
-export const facts = Effect.fn("rdx25.ledger.facts")(function* () {
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const answered = yield* db.workload.facts.once()
-	const read: Facts = factsOf(whole(answered))
-	return read
-}, Effect.scoped)
+export const facts = Effect.fn("rdx25.ledger.facts")(
+	function* () {
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		const answered = yield* db.workload.facts.once()
+		const read: Facts = factsOf(whole(answered))
+		return read
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /** Every refresh's day, oldest first. */
-export const refreshes = Effect.fn("rdx25.ledger.refreshes")(function* () {
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const answered = yield* db.workload.refreshes.once()
-	const read = whole(answered)
-	return Arr.sort(
-		Arr.map(read.refreshes, (row) => dayOfCalendar(row.refresh)),
-		Order.Number
-	)
-}, Effect.scoped)
+export const refreshes = Effect.fn("rdx25.ledger.refreshes")(
+	function* () {
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		const answered = yield* db.workload.refreshes.once()
+		const read = whole(answered)
+		return Arr.sort(
+			Arr.map(read.refreshes, (row) => dayOfCalendar(row.refresh)),
+			Order.Number
+		)
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /**
  * One refresh's entire compact universe observation snapshot in a single query: cover counts, weighted counts,
  * and annual R&D intensities for every candidate of that refresh.
  */
-export const refreshSnapshot = Effect.fn("rdx25.ledger.refreshSnapshot")(function* (refresh: Day) {
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const refreshDay = refreshDayOf(calendarOf(refresh))
-	const answered = yield* db.workload.refreshSnapshot.once({
-		params: {
-			"covers.refresh": refreshDay,
-			"weighteds.refresh": refreshDay,
-			"intensities.refresh": refreshDay
-		},
-		facts: {}
-	})
-	return whole(answered)
-}, Effect.scoped)
+export const refreshSnapshot = Effect.fn("rdx25.ledger.refreshSnapshot")(
+	function* (refresh: Day) {
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		const refreshDay = refreshDayOf(calendarOf(refresh))
+		const answered = yield* db.workload.refreshSnapshot.once({
+			params: {
+				"covers.refresh": refreshDay,
+				"weighteds.refresh": refreshDay,
+				"intensities.refresh": refreshDay
+			},
+			facts: {}
+		})
+		return whole(answered)
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /** The servers the bot holds a grant from: the broker alone. */
 const SERVERS = ["robinhood"] as const
@@ -1030,40 +1082,48 @@ export type Grant = Readonly<{
  * The broker's grant, if a consent was ever kept. The broker is the one server the roster holds, so the grant read is
  * its grant, and every secret and scope read is that grant's.
  */
-export const heldGrant = Effect.fn("rdx25.ledger.heldGrant")(function* () {
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	const answered = yield* db.workload.grants.once()
-	const read = whole(answered)
-	return Option.map(Arr.head(read.grants), (row): Grant => ({
-		issuer: row.issuer,
-		client: row.client,
-		secret: Option.map(Arr.head(read.secrets), (secret) => secret.secret),
-		refresh: row.refresh,
-		scopes: Arr.map(read.scopes, (scope) => scope.scope)
-	}))
-}, Effect.scoped)
+export const heldGrant = Effect.fn("rdx25.ledger.heldGrant")(
+	function* () {
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		const answered = yield* db.workload.grants.once()
+		const read = whole(answered)
+		return Option.map(Arr.head(read.grants), (row): Grant => ({
+			issuer: row.issuer,
+			client: row.client,
+			secret: Option.map(Arr.head(read.secrets), (secret) => secret.secret),
+			refresh: row.refresh,
+			scopes: Arr.map(read.scopes, (scope) => scope.scope)
+		}))
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /** Keeps a server's grant: the one a consent or a refresh left replaces the one before it, whole. */
-export const grant = Effect.fn("rdx25.ledger.grant")(function* (server: Server, kept: Grant) {
-	const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-	return yield* db.workload.grant
-		.once({
-			params: { server },
-			facts: {
-				put: {
-					Grant: [{ server, issuer: kept.issuer, client: kept.client, refresh: kept.refresh }]
-				},
-				insert: {
-					ClientSecret: kept.secret.pipe(
-						Option.toArray,
-						Arr.map((secret) => ({ server, secret }))
-					),
-					GrantedScope: Arr.map(kept.scopes, (scope) => ({ server, scope }))
+export const grant = Effect.fn("rdx25.ledger.grant")(
+	function* (server: Server, kept: Grant) {
+		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		return yield* db.workload.grant
+			.once({
+				params: { server },
+				facts: {
+					put: {
+						Grant: [{ server, issuer: kept.issuer, client: kept.client, refresh: kept.refresh }]
+					},
+					insert: {
+						ClientSecret: kept.secret.pipe(
+							Option.toArray,
+							Arr.map((secret) => ({ server, secret }))
+						),
+						GrantedScope: Arr.map(kept.scopes, (scope) => ({ server, scope }))
+					}
 				}
-			}
-		})
-		.pipe(Effect.map(writtenOf), Effect.catchTags(refusals))
-}, Effect.scoped)
+			})
+			.pipe(Effect.map(writtenOf), Effect.catchTags(refusals))
+	},
+	Effect.scoped,
+	gRuntime.Deadline.provide(BOT_SLA)
+)
 
 /**
  * The fold's view of a recorded event (core's LedgerEvent), every amount exact: a purchase opens its lot at its whole

@@ -113,7 +113,7 @@ export const Sec = g.schema.extend(
 	"Sec",
 	[Taxonomy, Refresh, Fetched, CoverCount, WeightedCount, AnnualIntensity, Spanned, Stated],
 	[
-		g.unit.sealed("RefreshUnit", { refresh: RefreshDay }),
+		g.unit.sealed("RefreshUnit", { refresh: RefreshDay }, "keyed"),
 		g.counted(g.on(Fetched, "refresh"), g.fin(Refresh, "fetched")),
 		g.contained(g.on(CoverCount, "refresh", "cik"), g.on(Fetched, "refresh", "cik")),
 		g.contained(g.on(WeightedCount, "refresh", "cik"), g.on(Fetched, "refresh", "cik")),

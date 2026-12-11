@@ -254,6 +254,7 @@ const facts = g.query(Account).reads(
  */
 export const Owner = g.login(Account, "owner", [Editor], {
 	connections: 4,
+	sla: { millis: 30_000 },
 	workload: [
 		g.workload(Editor, {
 			edit,
@@ -327,6 +328,7 @@ const refreshSnapshot = g.query(Sec).reads({
 /** The refresh's login: it reads the configuration's editions and writes SEC's facts, a refresh at a time. */
 export const Refreshing = g.login(Sec, "refresh", [Refresher], {
 	connections: 2,
+	sla: { millis: 60_000 },
 	workload: [
 		g.workload(Refresher, {
 			refresh: oneRefresh,
@@ -693,6 +695,7 @@ const grants = g.query(Desk).reads(
  */
 export const Bot = g.login(Desk, "bot", [Keeper], {
 	connections: 6,
+	sla: { millis: 30_000 },
 	workload: [
 		g.workload(Keeper, {
 			begin,

@@ -7,8 +7,8 @@
 		},
 		{
 			"path": "generation-report.json",
-			"sha256": "479d186f39abaa73a782fb6961a64836562617066053ff17d0e2ab631aa315bd",
-			"size": 17811
+			"sha256": "4c4bca24e2b9967c519524dbfe7586a9ebd063174f6d578b1880398f12b0d67d",
+			"size": 20361
 		},
 		{
 			"path": "package.json",
@@ -17,7 +17,7 @@
 		},
 		{
 			"path": "src/api/editor.ts",
-			"sha256": "34e68ca919c23f9d2b26e668271b5d6d11d866d5de8fc0558ded074fc37f3725",
+			"sha256": "4566fef445c34c2768dabd93b32ba1a1b8430cd63f1649c080c0698f676ab03b",
 			"size": 11582
 		},
 		{
@@ -37,7 +37,7 @@
 		},
 		{
 			"path": "src/cli/editor.ts",
-			"sha256": "36b380661466c7840c4384397a1b427bc56dde7b66dc57ddf827d502709e195f",
+			"sha256": "4b9083d7f3ae9bc9e96596a33721d024c6d61159375ad2e639a6e8684863225e",
 			"size": 21902
 		},
 		{
@@ -52,8 +52,8 @@
 		},
 		{
 			"path": "src/domain/schemas.ts",
-			"sha256": "3e0dc580dfeb899f55e3566b9c12320d1a1f3af72fa813b3a789a57b823a8dd4",
-			"size": 157143
+			"sha256": "c20cf476a45e45eacacbc371787a5355b4ac7c6ccf6d87dc6c796d11c6b007a9",
+			"size": 161218
 		},
 		{
 			"path": "src/main.ts",
@@ -137,8 +137,8 @@
 		},
 		{
 			"path": "src/runtime/serialize.ts",
-			"sha256": "c64f95d8a3bef34c4a04886eb7fffaa98030deedf433df7375aff7e65828a339",
-			"size": 84948
+			"sha256": "aa96be95c4db2f14d63efe59415679f57def8a2ce1eb3ba4ddb484e57f3f8fef",
+			"size": 86597
 		},
 		{
 			"path": "src/runtime/sse.ts",

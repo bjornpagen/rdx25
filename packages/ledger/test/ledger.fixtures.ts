@@ -73,7 +73,6 @@ import {
 	type DecidedDay,
 	type DecidedSale,
 	type PartKey,
-	POOL_SESSIONS,
 	type Recorded,
 	type RunOutcome,
 	type Standing,
@@ -1539,7 +1538,9 @@ export const lawsOf = (broken: g.BrokenLaws): ReadonlyArray<g.Law> =>
 	Arr.map(
 		broken.kind === "above"
 			? [...broken.above, ...("laws" in broken ? broken.laws : [])]
-			: broken.laws,
+			: "laws" in broken
+				? broken.laws
+				: [],
 		(refused) => (refused.law.kind === "above" ? refused.law.law : refused.law)
 	)
 
@@ -1853,7 +1854,7 @@ const contextsOf = (member: PgMember, installation: Installation, database: stri
 				}
 			},
 			database,
-			pool: { kind: "kept" as const, max: POOL_SESSIONS },
+			pool: { kind: "kept" as const, instances: 1 },
 			roleSpace: { kind: "prefixed" as const, prefix: installation.rolePrefix }
 		}
 		return Effect.mapError(

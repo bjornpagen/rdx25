@@ -325,7 +325,7 @@ export const Desk = g.schema.extend(
 				g.Logic.ge(g.Type.base(d.day), g.Type.base(d.refresh))
 			)
 		),
-		g.unit.sealed("DayUnit", { day: TradingDay }),
+		g.unit.sealed("DayUnit", { day: TradingDay }, "keyed"),
 		g.contained(g.on(Finished, "at"), g.on(Run, "at")),
 		g.counted(g.on(Stood, "day"), g.fin(Decided, "standings")),
 		g.counted(g.on(Purchase, "day"), g.fin(Decided, "purchases")),
@@ -363,7 +363,7 @@ export const Desk = g.schema.extend(
 		),
 		g.contained(g.on(Account.relations.Sold, "order"), g.on(Placed, "order")),
 		g.race(Claim),
-		g.unit("GrantUnit", { server: g.closedId(Server) }),
+		g.unit("GrantUnit", { server: g.closedId(Server) }, "keyed"),
 		g.mutable(Grant),
 		g.mutable(ClientSecret),
 		g.mutable(GrantedScope),

@@ -568,8 +568,8 @@ export const answersReadBack = property.explore(answersGen, {
 		},
 		{
 			file: "packages/ledger/src/ledger.ts",
-			original: "approval: row.approval,\n\t\ton: dayOfEpoch(row.day),",
-			replacement: "approval: row.approval,\n\t\ton: dayOfEpoch(row.day + 1),",
+			original: "approval: row.approval,\n\t\t\ton: dayOfEpoch(row.day),",
+			replacement: "approval: row.approval,\n\t\t\ton: dayOfEpoch(row.day + 1),",
 			why: "A waiting approval reads back on the next day, so the run looks for its order on a day that sent none."
 		},
 		{

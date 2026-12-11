@@ -33,7 +33,7 @@ const program = Effect.scoped(
 	Effect.gen(function* () {
 		const env = yield* ownerEnvironment
 		const port = yield* Config.Port("RDX25_HTTP_PORT").pipe(Config.withDefault(DEFAULT_PORT))
-		const layers = yield* Layer.build(ownerLayer(env.ledger, 2))
+		const layers = yield* Layer.build(ownerLayer(env.ledger))
 		const handler = yield* Effect.provide(ownerHttpHandler(HEARTBEAT_MS), layers)
 		const serverLayer = NodeHttpServer.layer(createServer, { host: "127.0.0.1", port })
 		const serverServices = yield* Layer.build(serverLayer)

@@ -103,6 +103,8 @@ const lawsOf = (broken: Broken) => {
 			return broken.laws
 		case "above":
 			return broken.own === "every" ? [...broken.above, ...broken.laws] : broken.above
+		case "missing":
+			return []
 	}
 }
 
@@ -129,25 +131,12 @@ export const refusalOf = (written: Written): Option.Option<string> => {
 
 const failed = (cause: unknown) => LedgerFailed.make({ message: Formatter.format(cause) })
 
-/**
- * The sessions the bot's pool holds: the universe snapshot is one single query, while claims and broker answers run
- * concurrently across a trading day's orders. Four sessions handle concurrent order claims without holding excess
- * cluster slots.
- *
- * @limitKind derived
- * @owner the bot's ledger store (packages/bot/src/store.ts)
- * @unit sessions
- * @scope one run's pool on the ledger as the bot's login: a Worker invocation's, or an owner's command's
- * @derivation liveUniverse reads the entire universe in one query (refreshSnapshot), leaving concurrent order claims/answers as the only parallel DB traffic; 4 slots bound connection footprint well within Desk.bot's CONNECTION LIMIT
- * @from the single-query refreshSnapshot read (universe.ts) and concurrent order placement (act.ts)
- */
-const BOT_SESSIONS = 4
-/** The ledger where the connection reaches it, through the bot's login, in a pool of BOT_SESSIONS sessions. */
+/** The ledger where the connection reaches it, through the bot's login. */
 export const ledgerStoreLive = (connection: LedgerConnection) =>
 	Layer.effect(
 		LedgerStore,
 		Effect.gen(function* () {
-			const context = yield* Layer.build(botLayer(connection, BOT_SESSIONS))
+			const context = yield* Layer.build(botLayer(connection))
 			const run = <A, E>(call: Effect.Effect<A, E, Layer.Success<ReturnType<typeof botLayer>>>) =>
 				call.pipe(Effect.provide(context), Effect.mapError(failed))
 			return LedgerStore.of({

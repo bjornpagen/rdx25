@@ -42,7 +42,7 @@ export const edit = Command.make(
 			{
 				location: "header",
 				pointer: "/paths/~1owner~1editor~1edit/post/parameters/0",
-				value: '"ed5e4172cda383e9d7fbc0204abda0e417dc17996e6f8dbdfb0ca276d1d9fabd"',
+				value: '"a405577d2850c8dfc9b38314a167664a017d39ed6740a30ed7413bf17f1bc87a"',
 				wireName: "grizzle-wire"
 			},
 			{
@@ -74,7 +74,7 @@ export const edit = Command.make(
 			["RESPONSES", "200 text/event-stream. Non-2xx exits 1 (401/403 exit 3)"],
 			[
 				"CONSTANTS",
-				'header grizzle-wire = "ed5e4172cda383e9d7fbc0204abda0e417dc17996e6f8dbdfb0ca276d1d9fabd"; body /params = {}'
+				'header grizzle-wire = "a405577d2850c8dfc9b38314a167664a017d39ed6740a30ed7413bf17f1bc87a"; body /params = {}'
 			]
 		]
 	})
@@ -197,7 +197,7 @@ export const edition = Command.make(
 			{
 				location: "header",
 				pointer: "/paths/~1owner~1editor~1edition/post/parameters/0",
-				value: '"0b2748fa34c9d487889ef7151ff36152d285f1ea74f6692fbadfe1f80f0aea6a"',
+				value: '"d6858810cc3b6dbf02b154192e7c5a64e24d32efdb8da221ad5f14e6245586cc"',
 				wireName: "grizzle-wire"
 			},
 			{
@@ -343,7 +343,7 @@ export const edition = Command.make(
 			["RESPONSES", "200 text/event-stream. Non-2xx exits 1 (401/403 exit 3)"],
 			[
 				"CONSTANTS",
-				'header grizzle-wire = "0b2748fa34c9d487889ef7151ff36152d285f1ea74f6692fbadfe1f80f0aea6a"; body /facts = {}'
+				'header grizzle-wire = "d6858810cc3b6dbf02b154192e7c5a64e24d32efdb8da221ad5f14e6245586cc"; body /facts = {}'
 			]
 		]
 	})
@@ -373,7 +373,7 @@ export const editions = Command.make(
 			{
 				location: "header",
 				pointer: "/paths/~1owner~1editor~1editions/post/parameters/0",
-				value: '"24c2e93397d99f6dc35746bc87030e1ae31d50a024aa3232c97abf644d9d6a4e"',
+				value: '"94e6fb1add43aefdad57f9a24f7e200dbd1a9610b9c2183d421ac28bb348c77b"',
 				wireName: "grizzle-wire"
 			},
 			{
@@ -404,7 +404,7 @@ export const editions = Command.make(
 			["RESPONSES", "200 text/event-stream. Non-2xx exits 1 (401/403 exit 3)"],
 			[
 				"CONSTANTS",
-				'header grizzle-wire = "24c2e93397d99f6dc35746bc87030e1ae31d50a024aa3232c97abf644d9d6a4e"; body /facts = {}; body /params = {}'
+				'header grizzle-wire = "94e6fb1add43aefdad57f9a24f7e200dbd1a9610b9c2183d421ac28bb348c77b"; body /facts = {}; body /params = {}'
 			]
 		]
 	})
@@ -434,7 +434,7 @@ export const facts = Command.make(
 			{
 				location: "header",
 				pointer: "/paths/~1owner~1editor~1facts/post/parameters/0",
-				value: '"954ce00678a7012b566b1c8144b95ddeddca7d2acc35a61418e7f66601d393f8"',
+				value: '"efbb7549e5fb19e0a34368d816c1b4c75070ab8af2957805593af677d7e86c80"',
 				wireName: "grizzle-wire"
 			},
 			{
@@ -465,7 +465,7 @@ export const facts = Command.make(
 			["RESPONSES", "200 text/event-stream. Non-2xx exits 1 (401/403 exit 3)"],
 			[
 				"CONSTANTS",
-				'header grizzle-wire = "954ce00678a7012b566b1c8144b95ddeddca7d2acc35a61418e7f66601d393f8"; body /facts = {}; body /params = {}'
+				'header grizzle-wire = "efbb7549e5fb19e0a34368d816c1b4c75070ab8af2957805593af677d7e86c80"; body /facts = {}; body /params = {}'
 			]
 		]
 	})
@@ -506,7 +506,7 @@ export const state = Command.make(
 			{
 				location: "header",
 				pointer: "/paths/~1owner~1editor~1state/post/parameters/0",
-				value: '"9cf3cfb6cdcdac2dd38f74b3721f2c15a4a050bf857ddd4b18f77335f51271cc"',
+				value: '"e302c3746bd2afb309ae32b77774471da1bc503057ece752d6c328390844db31"',
 				wireName: "grizzle-wire"
 			},
 			{
@@ -538,7 +538,7 @@ export const state = Command.make(
 			["RESPONSES", "200 text/event-stream. Non-2xx exits 1 (401/403 exit 3)"],
 			[
 				"CONSTANTS",
-				'header grizzle-wire = "9cf3cfb6cdcdac2dd38f74b3721f2c15a4a050bf857ddd4b18f77335f51271cc"; body /params = {}'
+				'header grizzle-wire = "e302c3746bd2afb309ae32b77774471da1bc503057ece752d6c328390844db31"; body /params = {}'
 			]
 		]
 	})
