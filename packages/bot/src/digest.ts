@@ -304,9 +304,7 @@ export const digest = Effect.gen(function* () {
 		Effect.andThen(store.mailed(world.day, "digest")),
 		Effect.andThen(Effect.log(`digest ${isoOf(world.day)} (${cadence.value}): sent`)),
 		Effect.catchTag("GmailFailed", (error) =>
-			Effect.logError(
-				`digest ${isoOf(world.day)} (${cadence.value}) email failed (${error.step}: ${error.message}): ${rendered.subject}\n${rendered.text}`
-			)
+			Effect.logError(`digest ${isoOf(world.day)} (${cadence.value}) email failed at ${error.step}`)
 		)
 	)
 })

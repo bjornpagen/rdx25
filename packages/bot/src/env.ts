@@ -9,10 +9,7 @@ export type OwnerEnvironment = Readonly<{ ledger: LedgerConnection }>
 /** What a Worker reads: the ledger through cloudflare-gate's door under its gate secret, and its way out for email. */
 export type WorkerEnvironment = Readonly<{ ledger: LedgerConnection; gmail: GmailRoute }>
 
-/**
- * The Cloudflare `oidc_tokens` binding (`GOOGLE_OIDC`) from the Worker's raw runtime bindings, absent while Cloudflare
- * gives the account none: the Worker still runs and trades, and only its email fails.
- */
+/** A missing Cloudflare OIDC binding must fail mail delivery without interrupting the day's ledger work. */
 const oidcBindingOf = (bindings: unknown): Option.Option<OidcTokenBinding> => {
 	const candidate =
 		typeof bindings === "object" && bindings !== null && "GOOGLE_OIDC" in bindings

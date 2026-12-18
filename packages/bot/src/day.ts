@@ -599,9 +599,7 @@ export const runDay = Effect.fn("rdx25.bot.day")(function* (settings: Settings, 
 						yield* mailer.send(settings.email.from, settings.email.to, rendered).pipe(
 							Effect.andThen(store.mailed(world.day, "tick")),
 							Effect.catchTag("GmailFailed", (error) =>
-								Effect.logError(
-									`tick ${isoOf(world.day)} email failed (${error.step}: ${error.message}): ${rendered.subject}\n${rendered.text}`
-								)
+								Effect.logError(`tick ${isoOf(world.day)} email failed at ${error.step}`)
 							)
 						)
 					})

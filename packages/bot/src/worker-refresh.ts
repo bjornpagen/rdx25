@@ -45,9 +45,7 @@ const refreshJob = Effect.gen(function* () {
 		.send(email.from, email.to, rendered)
 		.pipe(
 			Effect.catchTag("GmailFailed", (error) =>
-				Effect.logError(
-					`refresh review email failed (${error.step}: ${error.message}): ${rendered.subject}\n${rendered.text}`
-				)
+				Effect.logError(`refresh review email failed at ${error.step}`)
 			)
 		)
 }).pipe(Effect.tapCause((cause) => Effect.logError("the refresh failed", cause)))
