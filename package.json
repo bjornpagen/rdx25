@@ -30,7 +30,7 @@
 		"typecheck": "toolchain-typecheck",
 		"workspace-gate": "workspace-gate",
 		"oxlint": "toolchain-oxlint-root",
-		"format": "oxfmt --check --disable-nested-config .",
+		"format": "oxfmt --check --disable-nested-config . && node packages/ledger/scripts/generate-cli.ts --check",
 		"dead-code": "fallow dead-code",
 		"architecture": "fallow architecture",
 		"dedupe": "pnpm dedupe --check --prefer-offline"

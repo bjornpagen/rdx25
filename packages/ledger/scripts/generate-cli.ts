@@ -3,6 +3,8 @@ import * as NodeServices from "@effect/platform-node/NodeServices"
 import { Console, Effect, Path } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/process"
 
+const check = process.argv.includes("--check")
+
 const program = Effect.scoped(
 	Effect.gen(function* () {
 		const path = yield* Path.Path
@@ -21,7 +23,7 @@ const program = Effect.scoped(
 		const proc = yield* spawner.spawn(
 			ChildProcess.make(
 				process.execPath,
-				[bin, "generate", spec, "--config", config, "--out", out],
+				[bin, "generate", spec, "--config", config, "--out", out, ...(check ? ["--check"] : [])],
 				{
 					cwd: root,
 					stdout: "inherit",
@@ -33,7 +35,9 @@ const program = Effect.scoped(
 		if (code !== 0) {
 			return yield* Effect.fail(`grizzle-cli-generator exited ${String(code)}`)
 		}
-		yield* Console.log("Generated @rdx25/cli from owner.json")
+		yield* Console.log(
+			check ? "Verified @rdx25/cli against owner.json" : "Generated @rdx25/cli from owner.json"
+		)
 	})
 )
 

@@ -21,6 +21,7 @@
 		".claude/**",
 		"vendor/**",
 		"packages/backtest/history/**",
+		"packages/cli/**",
 		"packages/ledger/migrations/**"
 	]
 }
