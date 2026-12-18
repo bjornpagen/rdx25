@@ -1,0 +1,1 @@
+CREATE TABLE "rdx25_next"."Finished" ("at" int8 CONSTRAINT "at__not_null" NOT NULL, "outcome" "rdx25_next"."Outcome" CONSTRAINT "outcome__not_null" NOT NULL, CONSTRAINT "Finished__pkey" PRIMARY KEY ("at"), CONSTRAINT "at__predicate__check" CHECK ("at" >= 0::int8)) USING heap;

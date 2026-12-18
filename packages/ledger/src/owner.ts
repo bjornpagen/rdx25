@@ -1,77 +1,46 @@
-import * as gHttp from "@bjornpagen/grizzle/http"
-import * as gRuntime from "@bjornpagen/grizzle/runtime"
-import { Array as Arr, Effect, Layer, Option, Result } from "effect"
+import * as gRun from "@bjornpagen/grizzle/run"
+import { Array as Arr, Effect } from "effect"
 import {
 	type Configuration,
 	configurationOf,
 	type EditionHeader,
-	editionParams,
 	editionRowsOf,
 	headerOf
 } from "#configuration.ts"
 import { type Facts, factsOf } from "#facts.ts"
-import { balanceOf, cikOf, dollarsOf, holdingOf, taxYearOf, tickerOf } from "#keys.ts"
-import { connectionOf, type LedgerConnection, refusals, writtenOf } from "#ledger.ts"
-import Owner from "#migrations/config/served/owner.ts"
-import { calendarOf, numericOf } from "#wire.ts"
+import { loginLayer, type LedgerConnection, refusals, writtenOf } from "#ledger.ts"
+import * as T from "#logins.schema.g.js"
+import { numericOf } from "#wire.ts"
 
-const OWNER_SLA = Result.getOrThrow(gRuntime.Sla.parse("30 seconds"))
+export const ownerLayer = (connection: LedgerConnection) => loginLayer(T.owner, connection)
+const editor = gRun.principal(T.owner.roles.editor, {})
 
-/** The owner's database layer over the ledger: the owner's login, one instance. */
-export const ownerLayer = (connection: LedgerConnection) =>
-	connectionOf(connection).pipe(
-		Effect.map((reached) =>
-			gRuntime.DbLayer.make({
-				...reached,
-				login: Owner,
-				pool: { kind: "kept", instances: 1 }
-			})
-		),
-		Layer.unwrap
-	)
-
-/**
- * Grizzle HTTP/SSE fetch handler serving the `Owner` login for the Grizzle-generated `@rdx25/cli` (`rdx25`).
- * Every read is `g.answered(...)`, so zero LiveSource / replication slot is needed.
- */
-export const ownerHttpHandler = (heartbeatMs: number) =>
-	gHttp.httpHandler({ logins: [Owner], heartbeatMs, sla: OWNER_SLA })
-
-/** The one answer a read of the whole of something delivers. */
-const whole = <A>(read: Iterable<A>): A => Option.getOrThrow(Arr.head(Arr.fromIterable(read)))
-
-/** Every edition's header, in the order made. */
 export const editions = Effect.fn("rdx25.owner.editions")(
 	function* () {
-		const db = yield* gRuntime.Db.open(Owner.roles.editor, {})
-		const answered = yield* db.workload.editions.once()
-		return Arr.map(whole(answered).editions, headerOf)
+		const answered = yield* gRun.snapshot(T.editions, {}, editor)
+		return Arr.map(answered.editions, headerOf)
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(OWNER_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /** One edition whole, under its header. */
 export const edition = Effect.fn("rdx25.owner.edition")(
 	function* (header: EditionHeader) {
-		const db = yield* gRuntime.Db.open(Owner.roles.editor, {})
-		const answered = yield* db.workload.edition.once({
-			params: editionParams(header.edition),
-			facts: {}
-		})
+		const answered = yield* gRun.snapshot(T.oneEdition, { edition: header.edition }, editor)
 		const configuration: Configuration = configurationOf(
 			{
 				edition: header.edition,
-				made: calendarOf(header.made),
-				from: calendarOf(header.from),
+				made: header.made,
+				from: header.from,
 				note: header.note
 			},
-			whole(answered)
+			answered
 		)
 		return configuration
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(OWNER_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /**
@@ -80,72 +49,68 @@ export const edition = Effect.fn("rdx25.owner.edition")(
  */
 export const edit = Effect.fn("rdx25.owner.edit")(
 	function* (configuration: Configuration) {
-		const db = yield* gRuntime.Db.open(Owner.roles.editor, {})
-		return yield* db.workload.edit
-			.once({ params: {}, facts: { insert: editionRowsOf(configuration) } })
+		return yield* gRun
+			.write(T.edit, editionRowsOf(configuration), editor)
 			.pipe(Effect.map(writtenOf), Effect.catchTags(refusals))
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(OWNER_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /** Every fact the owner stated, and every IPO request. */
 export const facts = Effect.fn("rdx25.owner.facts")(
 	function* () {
-		const db = yield* gRuntime.Db.open(Owner.roles.editor, {})
-		const answered = yield* db.workload.facts.once()
-		const read: Facts = factsOf(whole(answered))
+		const answered = yield* gRun.snapshot(T.facts, {}, editor)
+		const read: Facts = factsOf(answered)
 		return read
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(OWNER_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /** Appends facts the owner states, each as of its day, and IPO requests made, as stated, in one transaction. */
 export const state = Effect.fn("rdx25.owner.state")(
 	function* (stated: Facts) {
 		const year = (row: Facts["lastYearTax"][number]) => ({
-			year: taxYearOf(row.year),
-			asOf: calendarOf(row.asOf),
-			dollars: row.dollars.pipe(numericOf, holdingOf)
+			year: row.year,
+			asOf: row.asOf,
+			dollars: row.dollars.pipe(numericOf)
 		})
-		const db = yield* gRuntime.Db.open(Owner.roles.editor, {})
-		return yield* db.workload.state
-			.once({
-				params: {},
-				facts: {
-					insert: {
-						LastYearTax: Arr.map(stated.lastYearTax, year),
-						Withheld: Arr.map(stated.withheld, year),
-						CarriedIn: Arr.map(stated.carriedIn, (row) => ({
-							year: taxYearOf(row.year),
-							character: row.character,
-							asOf: calendarOf(row.asOf),
-							dollars: row.dollars.pipe(numericOf, holdingOf)
-						})),
-						RealizedOutside: Arr.map(stated.realizedOutside, (row) => ({
-							year: taxYearOf(row.year),
-							character: row.character,
-							asOf: calendarOf(row.asOf),
-							dollars: row.dollars.pipe(numericOf, balanceOf)
-						})),
-						Dividends: Arr.map(stated.dividends, year),
-						Roth: Arr.map(stated.roth, (row) => ({
-							asOf: calendarOf(row.asOf),
-							dollars: row.dollars.pipe(numericOf, holdingOf)
-						})),
-						IpoRequest: Arr.map(stated.requests, (request) => ({
-							cik: cikOf(request.cik),
-							made: calendarOf(request.made),
-							ticker: tickerOf(request.ticker),
-							dollars: request.dollars.pipe(numericOf, dollarsOf),
-							ipo: calendarOf(request.ipo)
-						}))
-					}
-				}
-			})
+		return yield* gRun
+			.write(
+				T.state,
+				{
+					lastYearTax: Arr.map(stated.lastYearTax, year),
+					withheld: Arr.map(stated.withheld, year),
+					carriedIn: Arr.map(stated.carriedIn, (row) => ({
+						year: row.year,
+						character: row.character,
+						asOf: row.asOf,
+						dollars: row.dollars.pipe(numericOf)
+					})),
+					realizedOutside: Arr.map(stated.realizedOutside, (row) => ({
+						year: row.year,
+						character: row.character,
+						asOf: row.asOf,
+						dollars: row.dollars.pipe(numericOf)
+					})),
+					dividends: Arr.map(stated.dividends, year),
+					roth: Arr.map(stated.roth, (row) => ({
+						asOf: row.asOf,
+						dollars: row.dollars.pipe(numericOf)
+					})),
+					ipoRequest: Arr.map(stated.requests, (request) => ({
+						cik: request.cik,
+						made: request.made,
+						ticker: request.ticker,
+						dollars: request.dollars.pipe(numericOf),
+						ipo: request.ipo
+					}))
+				},
+				editor
+			)
 			.pipe(Effect.map(writtenOf), Effect.catchTags(refusals))
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(OWNER_SLA)
+	gRun.Deadline.within("30 seconds")
 )

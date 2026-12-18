@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_account"."Event" ENABLE ROW LEVEL SECURITY;

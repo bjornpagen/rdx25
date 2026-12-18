@@ -1,0 +1,1 @@
+CREATE TYPE "__grizzle__rdx25_next".t__yusv7t2diw4v2qrenuf2ibftoxr6g2tgpnpour2hpuscnv5pbsua AS ("edition" "rdx25_config"."EditionNo", "maxMembershipChangesPerWeek" "rdx25_config"."Count", "maxSaleShare" "rdx25_config"."Fraction", "maxSoldShare" "rdx25_config"."Fraction", "maxSpread" "rdx25_config"."Fraction", "quoteFreshnessSeconds" "rdx25_config"."Count");

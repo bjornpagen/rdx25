@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_account"."IpoRequest" ENABLE ROW LEVEL SECURITY;

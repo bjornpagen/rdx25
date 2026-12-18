@@ -32,17 +32,17 @@ Robinhood Trading MCP ◄─── 15:30 ET rdx25-tick Worker ──────
 
 ## Architecture & Packages
 
-| Package             | Responsibility                                                                                                                                                                                                                                                                                             |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/core`     | Pure Effect-data strategy core (no IO, clock, or randomness): index rules, Ledoit–Wolf covariance, Cholesky factorization, Schedule D & carryover lot pricing, Clarabel QP construction, wash-sale lot fold, slippage audit.                                                                               |
-| `packages/qp`       | Rust `clarabel` solver compiled to `qp.wasm` (`wasm32-wasip1`) with a thin TypeScript WASI loader shared identically by Node and Cloudflare Workers.                                                                                                                                                       |
-| `packages/ledger`   | Four-schema PostgreSQL 19 ledger compiled with [`@bjornpagen/grizzle`](https://github.com/bjornpagen/grizzle) (`config`, `sec`, `account`, `desk`): immutable append-only tables, row-level security, three scoped logins (`desk__bot`, `account__owner`, `sec__refresh`), and a WebSocket gate transport. |
-| `packages/adapters` | Robinhood Trading MCP client (OAuth 2.0 DCR + PKCE, schema-checked wire payloads), streaming SEC EDGAR XBRL companyfacts reader, and Gmail WIF mailer.                                                                                                                                                     |
-| `packages/bot`      | `rdx25-tick` and `rdx25-refresh` Cloudflare Workers, AES-256-GCM grant sealing, safety gates, digests, and operator CLIs (`owner.ts`, `auth.ts`, `adopt.ts`, `record-split.ts`, `report-shadow.ts`).                                                                                                       |
-| `packages/emails`   | React Email templates (`Tick`, `Digest`, `Alert`, `Refresh`) composed from [`@bjornpagen/email`](https://github.com/bjornpagen/email), bundled via esbuild for Workers and Node.                                                                                                                           |
-| `packages/backtest` | 10-year historical replay (`2016–2026`) over frozen market inputs (`history/inputs/`) plus optimality, KKT, and metamorphic property tests against the live WASM solver.                                                                                                                                   |
-| `packages/sim`      | Full end-to-end simulation running the real daily bot against a schema-checked simulated Robinhood broker (fills, approvals, faults, crashes, half-days, IRA buys) and an in-memory ledger.                                                                                                                |
-| `packages/json`     | Streaming JSON selector for large SEC XBRL payloads and total JSON serializer.                                                                                                                                                                                                                             |
+| Package             | Responsibility                                                                                                                                                                                                               |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/core`     | Pure Effect-data strategy core (no IO, clock, or randomness): index rules, Ledoit–Wolf covariance, Cholesky factorization, Schedule D & carryover lot pricing, Clarabel QP construction, wash-sale lot fold, slippage audit. |
+| `packages/qp`       | Rust `clarabel` solver compiled to `qp.wasm` (`wasm32-wasip1`) with a thin TypeScript WASI loader shared identically by Node and Cloudflare Workers.                                                                         |
+| `packages/ledger`   | Grizzle Next installation across `rdx25_config`, `rdx25_sec`, `rdx25_account` and `rdx25_next`. The owner, refresh and bot logins have separate programs.                                                                    |
+| `packages/adapters` | Robinhood Trading MCP client (OAuth 2.0 DCR + PKCE, schema-checked wire payloads), streaming SEC EDGAR XBRL companyfacts reader, and Gmail WIF mailer.                                                                       |
+| `packages/bot`      | `rdx25-tick` and `rdx25-refresh` Cloudflare Workers, AES-256-GCM grant sealing, safety gates, digests, and operator CLIs (`auth.ts`, `adopt.ts`, `record-split.ts`, `report-shadow.ts`).                                     |
+| `packages/emails`   | React Email templates (`Tick`, `Digest`, `Alert`, `Refresh`) composed from [`@bjornpagen/email`](https://github.com/bjornpagen/email), bundled via esbuild for Workers and Node.                                             |
+| `packages/backtest` | 10-year historical replay (`2016–2026`) over frozen market inputs (`history/inputs/`) plus optimality, KKT, and metamorphic property tests against the live WASM solver.                                                     |
+| `packages/sim`      | Full end-to-end simulation running the real daily bot against a schema-checked simulated Robinhood broker (fills, approvals, faults, crashes, half-days, IRA buys) and an in-memory ledger.                                  |
+| `packages/json`     | Streaming JSON selector for large SEC XBRL payloads and total JSON serializer.                                                                                                                                               |
 
 Submodules: [`vendor/toolchain`](https://github.com/bjornpagen/toolchain) (property/mutation test runner & custom `oxlint` rules), [`vendor/grizzle`](https://github.com/bjornpagen/grizzle) (PostgreSQL 19 relational compiler), and [`vendor/email`](https://github.com/bjornpagen/email) (shared React Email primitives).
 
@@ -63,17 +63,38 @@ Every package is verified with choice-stream property tests, mutation ("kill") c
 
 ## Commands
 
-| Command                                                                   | Purpose                                                                                                   |
-| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `pnpm install`                                                            | Install dependencies and patch Effect's TypeScript language service                                       |
-| `pnpm build:qp`                                                           | Compile `packages/qp/crate` to `packages/qp/qp.wasm` (`wasm32-wasip1`, release)                           |
-| `pnpm types`                                                              | Incremental typecheck across all packages (`@effect/tsgo`)                                                |
-| `pnpm check`                                                              | Full static gate: typecheck, `oxlint`, `oxfmt`, `fallow` dead-code & architecture, workspace gate, dedupe |
-| `pnpm check:full`                                                         | Uncached full-program static gate (`--incremental false`)                                                 |
-| `pnpm test`                                                               | Run all property and mutation suites across the workspace                                                 |
-| `pnpm --filter @rdx25/sim report`                                         | Replay the full 10-year history through both the backtest and the live bot path                           |
-| `pnpm --filter @rdx25/ledger generate \| migrate \| drift`                | Draft, apply, and verify PostgreSQL 19 migrations via `grizzle`                                           |
-| `pnpm --filter @rdx25/bot owner show \| editions \| set \| add \| fact …` | Inspect and update ledger configuration editions and operator facts                                       |
+| Command                                  | Purpose                                                                                                   |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `pnpm install`                           | Install dependencies and patch Effect's TypeScript language service                                       |
+| `pnpm build:qp`                          | Compile `packages/qp/crate` to `packages/qp/qp.wasm` (`wasm32-wasip1`, release)                           |
+| `pnpm types`                             | Incremental typecheck across all packages (`@effect/tsgo`)                                                |
+| `pnpm check`                             | Full static gate: typecheck, `oxlint`, `oxfmt`, `fallow` dead-code & architecture, workspace gate, dedupe |
+| `pnpm check:full`                        | Uncached full-program static gate (`--incremental false`)                                                 |
+| `pnpm test`                              | Run all property and mutation suites across the workspace                                                 |
+| `pnpm --filter @rdx25/sim report`        | Replay the full 10-year history through both the backtest and the live bot path                           |
+| `pnpm --filter @rdx25/ledger generate`   | Generate the native clients and administrator module                                                      |
+| `pnpm --filter @rdx25/ledger migrations` | Verify all generated artifacts against the installed compiler                                             |
+
+## Ledger operations
+
+After the crossing, the bot uses `l__rdx25_next__bot`, refresh uses `l__rdx25_next__refresh` and the local editor uses `l__rdx25_next__owner`. The two Workers reach the database through Gate. The editor connects to the private PostgreSQL socket.
+
+With `RDX25_LEDGER_SOCKET` set to the socket directory, this read-only check prints the number of published editions.
+
+```sh
+cd packages/ledger
+node --input-type=module <<'JS'
+import { Effect } from "effect"
+import { editions, ownerLayer } from "./src/owner.ts"
+const directory = process.env.RDX25_LEDGER_SOCKET
+if (!directory) throw new Error("Set RDX25_LEDGER_SOCKET")
+const db = ownerLayer({via: {kind: "socket", directory, port: 5432}, database: "rdx25"})
+const headers = await Effect.runPromise(editions().pipe(Effect.provide(db)))
+console.log(headers.length)
+JS
+```
+
+Use [owner.ts](packages/ledger/src/owner.ts) for typed operations. Read a whole configuration with `edition(header)` and publish an authorized replacement with `edit(configuration)`. Use `facts()` and `state` for owner facts. A refusal leaves the transaction unchanged. Reconcile any unknown commit before attempting another write.
 
 ## License
 

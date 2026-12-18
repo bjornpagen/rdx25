@@ -1,0 +1,1 @@
+GRANT SELECT ("live") ON TABLE "rdx25_config"."Trading" TO "w__rdx25_next__editor";

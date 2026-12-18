@@ -1,0 +1,10 @@
+GRANT "rdx25_next__internals" TO CURRENT_USER WITH INHERIT TRUE, SET TRUE;
+GRANT CREATE ON SCHEMA "__grizzle__rdx25_next" TO "rdx25_next__internals";
+CREATE FUNCTION "__grizzle__rdx25_next".cache_probe_bump() RETURNS int8 LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = on SET plan_cache_mode = force_generic_plan SET pg_plan_advice.advice = '' SET TimeZone = 'UTC' SET DateStyle = 'ISO, YMD' SET IntervalStyle = 'postgres' SET extra_float_digits = 1 AS E'UPDATE "__grizzle__rdx25_next".cache_probe AS g__0 SET n = g__0.n + 1 RETURNING g__0.n AS n';
+REVOKE ALL ON FUNCTION "__grizzle__rdx25_next".cache_probe_bump() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION "__grizzle__rdx25_next".cache_probe_bump() TO "l__rdx25_next__refresh";
+GRANT EXECUTE ON FUNCTION "__grizzle__rdx25_next".cache_probe_bump() TO "l__rdx25_next__owner";
+GRANT EXECUTE ON FUNCTION "__grizzle__rdx25_next".cache_probe_bump() TO "l__rdx25_next__bot";
+ALTER FUNCTION "__grizzle__rdx25_next".cache_probe_bump() OWNER TO "rdx25_next__internals";
+REVOKE CREATE ON SCHEMA "__grizzle__rdx25_next" FROM "rdx25_next__internals";
+REVOKE "rdx25_next__internals" FROM CURRENT_USER;

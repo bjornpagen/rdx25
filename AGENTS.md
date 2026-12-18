@@ -40,7 +40,7 @@ or worked around.
   Clarabel's standard form and returns a status and a primal vector.
 - **Zero config.** Configuration that restates a library's default is deleted. A fact picks a variant instead of
   a knob: a socket directory present means the cluster's socket, a gate secret the gate's door. Every setting, the strategy's numbers included, lives
-  in the ledger as an edition of the configuration, which the owner edits through `pnpm --filter @rdx25/bot owner`;
+  in the ledger as an edition of the configuration, which the owner edits through `packages/ledger/src/owner.ts`;
   a run reads the edition in force on its day once. The environment holds only how to reach things and their secrets.
 - **Libraries as they are meant to be used.** Prefer what Effect, grizzle and the MCP SDK already do over a
   home-rolled version; when in doubt, go with what Effect does.
@@ -54,8 +54,8 @@ TypeScript, except the two with a build step:
   standard form, the side lock, the sweep, the named lots, the broker's minimum), the lot fold, wash sales, schedule D
   with its carryover by character, and the execution audit.
 - `packages/qp`: the clarabel crate (`crate/`) built to WebAssembly for `wasm32-wasip1`, its loader and its types.
-- `packages/ledger`: the grizzle schema in four levels, each its own PostgreSQL schema: `config` (the configuration's
-  editions), `sec` (SEC filings each refresh read), `account` (the owner's facts and the event log) and `desk` (each
+- `packages/ledger`: the grizzle schema in four levels, each its own PostgreSQL schema: `rdx25_config` (the configuration's
+  editions), `rdx25_sec` (SEC filings each refresh read), `rdx25_account` (the owner's facts and the event log) and `rdx25_next` (each
   run, decision, claim, answer and email); the three logins (the bot's, the owner's, the refresh's), their workload
   queries and the migrations.
 - `packages/adapters`: the Robinhood MCP client and its OAuth, and SEC filings.

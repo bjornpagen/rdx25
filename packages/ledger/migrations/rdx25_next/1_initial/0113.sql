@@ -1,0 +1,1 @@
+CREATE TYPE "__grizzle__rdx25_next".t__t2w5xx3m7qwthq2u45pcbhm67yqdn2d4bmguf52i2f4wjv7ahdoa AS ("edition" "rdx25_config"."EditionNo", "ordinaryPerReceipt" "rdx25_config"."Factor", "reason" text, "ticker" "rdx25_config"."Ticker");

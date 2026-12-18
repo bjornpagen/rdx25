@@ -73,7 +73,6 @@ import {
 	grantedAnswers,
 	grantedOrder,
 	inForceApart,
-	lawsOf,
 	ledgerNeed,
 	logGen,
 	namesOf,
@@ -191,8 +190,8 @@ export const logReadsBack = property.explore(logGen, {
 		},
 		{
 			file: "packages/ledger/src/ledger.ts",
-			original: "cost: event.cost.pipe(numericOf, dollarsOf)",
-			replacement: "cost: event.shares.pipe(numericOf, dollarsOf)",
+			original: "cost: event.cost.pipe(numericOf)",
+			replacement: "cost: event.shares.pipe(numericOf)",
 			why: "An adopted lot is stored at its shares for its cost, so its basis is wrong."
 		}
 	]
@@ -295,8 +294,8 @@ export const decidedDaysReadBack = property.explore(daysGen, {
 	kills: [
 		{
 			file: "packages/ledger/src/ledger.ts",
-			original: "\t\t: { tag: standing.kind, days: streakOf(BigInt(standing.days)) }",
-			replacement: "\t\t: { tag: standing.kind, days: streakOf(BigInt(standing.days + 1)) }",
+			original: "\t\t: { tag: standing.kind, days: BigInt(standing.days) }",
+			replacement: "\t\t: { tag: standing.kind, days: BigInt(standing.days + 1) }",
 			why: "A streak is written a day longer than it ran, so an issuer joins or leaves the index a day early."
 		},
 		{
@@ -307,8 +306,8 @@ export const decidedDaysReadBack = property.explore(daysGen, {
 		},
 		{
 			file: "packages/ledger/src/ledger.ts",
-			original: "weight: fractionOf(numericOfNumber(weight, FRACTION_SCALE))",
-			replacement: "weight: fractionOf(numericOfNumber(weight, 4))",
+			original: "weight: numericOfNumber(weight, FRACTION_SCALE)",
+			replacement: "weight: numericOfNumber(weight, 4)",
 			why: "A target weight is stored to four places, so the day's targets read back otherwise than decided."
 		},
 		{
@@ -321,8 +320,8 @@ export const decidedDaysReadBack = property.explore(daysGen, {
 		},
 		{
 			file: "packages/ledger/src/ledger.ts",
-			original: "\t\t\t\t\t\t\t\tOption.fromUndefinedOr(decided.pairing.get(named.lot)).pipe(",
-			replacement: "\t\t\t\t\t\t\t\tOption.none().pipe(",
+			original: "\t\t\t\t\t\t\tOption.fromUndefinedOr(decided.pairing.get(named.lot)).pipe(",
+			replacement: "\t\t\t\t\t\t\tOption.none().pipe(",
 			why: "A day's lots are stored unpaired, so its sales name no broker lot and go out under the broker's default."
 		}
 	]
@@ -419,9 +418,8 @@ export const claimsHeldOnce = property.explore(claimsGen, {
 	kills: [
 		{
 			file: "packages/ledger/src/ledger.ts",
-			original:
-				"\treturn Arr.some(Arr.fromIterable(claimed.reads.claim), (row) => row.holder === holder)",
-			replacement: "\treturn Arr.some(Arr.fromIterable(claimed.reads.claim), () => true)",
+			original: "Arr.some(claimed.claim, (row) => row.holder === holder)",
+			replacement: "Arr.some(claimed.claim, () => true)",
 			why: "Every run reads that it holds every part it claims, so a second run sends an order the first already sent."
 		},
 		{
@@ -574,9 +572,8 @@ export const answersReadBack = property.explore(answersGen, {
 		},
 		{
 			file: "packages/ledger/src/ledger.ts",
-			original: "\t\t\tfacts: { insert: { Mailed: [{ on: tradingDay(on), mail, at }] } }",
-			replacement:
-				'\t\t\tfacts: { insert: { Mailed: [{ on: tradingDay(on), mail: "tick", at }] } }',
+			original: "mailed: [{ on, mail, at }]",
+			replacement: 'mailed: [{ on, mail: "tick", at }]',
 			why: "Every email is marked as the tick's, so the digest is sent again on every run."
 		}
 	]
@@ -644,16 +641,14 @@ export const runsReadBack = property.explore(runsGen, {
 	kills: [
 		{
 			file: "packages/ledger/src/ledger.ts",
-			original:
-				"const now = Effect.map(Clock.currentTimeNanos, (nanos) => instantOf(nanos / 1000n))",
-			replacement:
-				"const now = Effect.map(Clock.currentTimeNanos, (nanos) => instantOf(nanos / 1000n + 1n))",
+			original: "const now = Effect.map(Clock.currentTimeNanos, (nanos) => nanos / 1000n)",
+			replacement: "const now = Effect.map(Clock.currentTimeNanos, (nanos) => nanos / 1000n + 1n)",
 			why: "A run is stamped at another instant than the clock's, so its claims name a run that never began."
 		},
 		{
 			file: "packages/ledger/src/ledger.ts",
-			original: "\t\t\t\t\t\t\t\t\t? { tag: outcome.kind, stage: outcome.stage }",
-			replacement: '\t\t\t\t\t\t\t\t\t? { tag: outcome.kind, stage: "observe" }',
+			original: "\t\t\t\t\t\t\t? { tag: outcome.kind, stage: outcome.stage }",
+			replacement: '\t\t\t\t\t\t\t? { tag: outcome.kind, stage: "observe" }',
 			why: "A crash is recorded at the first stage, so the owner never learns how far the run got."
 		}
 	]
@@ -725,9 +720,8 @@ export const editionsReadBack = property.explore(editionsGen, {
 		},
 		{
 			file: "packages/ledger/src/configuration.ts",
-			original:
-				"\tconst fraction = (value: number) => fractionOf(numericOfNumber(value, FRACTION_SCALE))",
-			replacement: "\tconst fraction = (value: number) => fractionOf(numericOfNumber(value, 4))",
+			original: "\tconst fraction = (value: number) => numericOfNumber(value, FRACTION_SCALE)",
+			replacement: "\tconst fraction = (value: number) => numericOfNumber(value, 4)",
 			why: "A rate is stored to four places, so the strategy runs on rates the owner never set."
 		},
 		{
@@ -738,8 +732,8 @@ export const editionsReadBack = property.explore(editionsGen, {
 		},
 		{
 			file: "packages/ledger/src/configuration.ts",
-			original: "\tfrom: dayOfCalendar(row.from),",
-			replacement: "\tfrom: dayOfCalendar(row.made),",
+			original: "\tfrom: dayOfEpoch(row.from),",
+			replacement: "\tfrom: dayOfEpoch(row.made),",
 			why: "An edition reads back governing from the day it was made, so a change reaches days decided before it."
 		}
 	]
@@ -867,10 +861,9 @@ export const breachesRefused = property.explore(breakingGen, {
 					? yield* record(breaching.writing.events).pipe(at(RUN_AT + 100n), Effect.provide(bot))
 					: yield* decide(run, breaching.writing.decided).pipe(Effect.provide(bot))
 			assertVariant(outcome, "kind", "refused", "a write breaking a rule is refused")
-			assert.notDeepEqual(
-				Arr.filter(lawsOf(outcome.broken), breaks[breaking.breach]),
-				[],
-				"the refusal names the rule the write broke"
+			assert.ok(
+				Arr.contains(breaks[breaking.breach], outcome.constraint),
+				`${breaking.breach} refused by ${outcome.constraint}`
 			)
 			const after = yield* history().pipe(Effect.provide(bot))
 			assert.deepEqual(
@@ -887,8 +880,8 @@ export const breachesRefused = property.explore(breakingGen, {
 	kills: [
 		{
 			file: "packages/ledger/src/ledger.ts",
-			original: '\t\tEffect.succeed<Written>({ kind: "refused", broken: error.refused }),',
-			replacement: '\t\tEffect.succeed<Written>({ kind: "unchanged" }),',
+			original: '\t\tEffect.succeed<Written>({ kind: "refused", constraint: error.constraint })',
+			replacement: '\t\tEffect.succeed<Written>({ kind: "unchanged" })',
 			why: "A refused write reads as already stored, so the bot believes fills the ledger never kept."
 		}
 	]

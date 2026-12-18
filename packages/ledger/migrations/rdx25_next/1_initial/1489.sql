@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_sec"."Spanned" ENABLE ROW LEVEL SECURITY;

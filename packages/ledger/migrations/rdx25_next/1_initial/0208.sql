@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_account"."Relief" ADD CONSTRAINT "Relief_tick_seq_cik_day_in_Sold_tick_seq_cik_day" FOREIGN KEY ("tick", "seq", "cik", "day") REFERENCES "rdx25_account"."Sold" ("tick", "seq", "cik", "day");

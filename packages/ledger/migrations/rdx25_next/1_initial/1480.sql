@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_next"."Refused" ENABLE ROW LEVEL SECURITY;

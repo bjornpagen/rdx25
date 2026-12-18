@@ -1,0 +1,1 @@
+CREATE TABLE "rdx25_sec"."Refresh" ("fetched" int8 CONSTRAINT "fetched__not_null" NOT NULL, "refresh" date CONSTRAINT "refresh__not_null" NOT NULL, CONSTRAINT "Refresh__pkey" PRIMARY KEY ("refresh"), CONSTRAINT "fetched__natural__check" CHECK ("fetched" >= 0)) USING heap;

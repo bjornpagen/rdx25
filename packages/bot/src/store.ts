@@ -41,7 +41,7 @@ import {
 	unrecorded,
 	type Written
 } from "@rdx25/ledger/ledger"
-import { Array as Arr, Context, Effect, Formatter, Layer, Option, Schema } from "effect"
+import { Context, Effect, Formatter, Layer, Option, Schema } from "effect"
 
 /** The ledger could not be read or written: the run halts, and the Worker sends the tick-crashed alert. */
 export class LedgerFailed extends Schema.TaggedError<
@@ -91,41 +91,14 @@ export class LedgerStore extends Context.Service<
 	}>
 >()("@rdx25/bot/store/LedgerStore") {}
 
-/** The laws a write broke, as the ledger names them. */
-type Broken = Extract<Written, Readonly<{ kind: "refused" }>>["broken"]
-
-/** Every law a refusal names: its own laws, and those of the levels above it. */
-const lawsOf = (broken: Broken) => {
-	switch (broken.kind) {
-		case "every":
-		case "first":
-		case "some":
-			return broken.laws
-		case "above":
-			return broken.own === "every" ? [...broken.above, ...broken.laws] : broken.above
-		case "missing":
-			return []
-	}
-}
-
-/**
- * Why the ledger did not take a write, in its words, or none when it did: the laws it broke by their ids, or the
- * relation it wrote outside of.
- */
+/** The constraint named by the database when it refused this transaction. */
 export const refusalOf = (written: Written): Option.Option<string> => {
 	switch (written.kind) {
 		case "accepted":
 		case "unchanged":
 			return Option.none()
 		case "refused":
-			return Option.some(
-				`it breaks ${Arr.join(
-					Arr.map(lawsOf(written.broken), (law) => String(law.id)),
-					", "
-				)}`
-			)
-		case "outside":
-			return Option.some(`it writes outside ${written.relation}`)
+			return Option.some(written.constraint)
 	}
 }
 

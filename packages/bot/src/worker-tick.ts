@@ -31,8 +31,9 @@ const decides = (instant: DateTime.DateTime): boolean => {
  * The ledger through cloudflare-gate under the bot's login, the grants kept in it, Gmail, the solver and fetch: every
  * service the job needs, from the Worker's bindings.
  */
-const servicesOf = (bindings: unknown) =>
-	workerEnvironment(bindings).pipe(
+type WorkerContext = Readonly<{ waitUntil: (promise: Promise<unknown>) => void }>
+const servicesOf = (bindings: unknown, context: WorkerContext) =>
+	workerEnvironment(bindings, (promise) => context.waitUntil(promise)).pipe(
 		Effect.map((env) =>
 			Layer.mergeAll(grantStoreLive, gmailLayer(env.gmail), SolverLive).pipe(
 				Layer.provideMerge(ledgerStoreLive(env.ledger)),
@@ -61,10 +62,10 @@ export default {
 			dispatch.pipe(Effect.provide(Layer.merge(FetchHttpClient.layer, configOf(bindings))))
 		)
 	},
-	fetch: (request: Request, bindings: unknown) =>
+	fetch: (request: Request, bindings: unknown, context: WorkerContext) =>
 		Effect.runPromise(
 			answer(request, Effect.scoped(job)).pipe(
-				Effect.provide(Layer.merge(servicesOf(bindings), configOf(bindings)))
+				Effect.provide(Layer.merge(servicesOf(bindings, context), configOf(bindings)))
 			)
 		)
 }

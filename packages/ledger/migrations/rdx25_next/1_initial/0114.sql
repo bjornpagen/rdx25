@@ -1,0 +1,1 @@
+CREATE TYPE "__grizzle__rdx25_next".t__x4birrl6tnxkci62acxpqnc6mtt35awv2rmvsxkvgrgxm4qzpj7q AS ("cik" "rdx25_config"."Cik", "edition" "rdx25_config"."EditionNo", "primaryTicker" "rdx25_config"."Ticker");

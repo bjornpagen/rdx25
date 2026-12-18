@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_next"."Placed" ENABLE ROW LEVEL SECURITY;

@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_next"."ClientSecret" ENABLE ROW LEVEL SECURITY;

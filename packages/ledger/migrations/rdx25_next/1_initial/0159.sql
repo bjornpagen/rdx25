@@ -1,0 +1,1 @@
+CREATE TYPE "__grizzle__rdx25_next".t__hnlgi2edzxpaqck4gvpdv33ovafkw6qwyqfepgogimfurooe32ba AS ("cik" "rdx25_config"."Cik", "day" "rdx25_next"."TradingDay", "mid" "rdx25_account"."Price", "reason" "rdx25_next"."SaleReason");

@@ -1,0 +1,1 @@
+GRANT SELECT ("year") ON TABLE "rdx25_config"."Law" TO "r__rdx25_next__keeper";

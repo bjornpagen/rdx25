@@ -1,0 +1,1 @@
+CREATE TYPE "__grizzle__rdx25_next".t__qjxdu3zjvjlv7g3kk76lso2c4qe24ayke5kwtiwnxesrjsal6oqa AS (c__0 "rdx25_next"."OutcomeKind", c__1 "__grizzle__rdx25_next".t__lxmurl27cpawx6lgem4cznrw5v37dcnhei2agqa353l4kjbqaxga[]);

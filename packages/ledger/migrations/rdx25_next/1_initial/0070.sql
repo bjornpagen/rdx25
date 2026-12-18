@@ -1,0 +1,1 @@
+CREATE TYPE "__grizzle__rdx25_next".t__mjujuu6rhwv6abyea3djkk76bxojyjblele5oi3ws47mr4uxfcja AS ("cik" "rdx25_config"."Cik", "day" date, "issued" "rdx25_config"."Count", "seq" int8, "surrendered" "rdx25_config"."Count", "tick" "rdx25_account"."Instant");

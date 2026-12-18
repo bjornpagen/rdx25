@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_next"."Refused" ADD CONSTRAINT "Refused_on_cik_side_part_in_Claim_on_cik_side_part" FOREIGN KEY ("on", "cik", "side", "part") REFERENCES "rdx25_next"."Claim" ("on", "cik", "side", "part");

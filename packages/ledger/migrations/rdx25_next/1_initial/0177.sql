@@ -1,0 +1,1 @@
+CREATE TYPE "__grizzle__rdx25_next".t__sjdfs6awdjm3gwszdjg3s4qvi7yq3jcwwd7nnwq45l3rfi3xvjmq AS ("at" "rdx25_account"."Instant", "day" "rdx25_next"."TradingDay", "edition" "rdx25_config"."EditionNo", "refresh" "rdx25_sec"."RefreshDay", "solve" "rdx25_next"."Solve", "total" "rdx25_config"."Holding", "verdict" "rdx25_next"."Verdict");

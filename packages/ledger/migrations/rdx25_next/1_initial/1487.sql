@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_sec"."Fetched" ENABLE ROW LEVEL SECURITY;

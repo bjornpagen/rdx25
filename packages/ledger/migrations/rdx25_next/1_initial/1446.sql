@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_account"."Tick" ENABLE ROW LEVEL SECURITY;

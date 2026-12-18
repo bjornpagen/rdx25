@@ -1,0 +1,1 @@
+CREATE TYPE "__grizzle__rdx25_next".t__2wvpifrm6hbpeszwmoniajeafssftvojobjvlbghmqldacicecoa AS ("accession" text, "cik" "rdx25_config"."Cik", "concept" text, "end" date, "filed" date, "form" text, "taxonomy" "rdx25_sec"."Taxonomy", "unit" text, "value" "rdx25_sec"."SecValue");

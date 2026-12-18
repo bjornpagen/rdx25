@@ -1,0 +1,1 @@
+CREATE TABLE "rdx25_account"."Tick" ("at" int8 CONSTRAINT "at__not_null" NOT NULL, "events" int8 CONSTRAINT "events__not_null" NOT NULL, CONSTRAINT "Tick__pkey" PRIMARY KEY ("at"), CONSTRAINT "at__predicate__check" CHECK ("at" >= 0::int8), CONSTRAINT "events__natural__check" CHECK ("events" >= 0)) USING heap;

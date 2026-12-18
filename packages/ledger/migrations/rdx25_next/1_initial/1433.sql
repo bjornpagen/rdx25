@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_account"."Bought" ENABLE ROW LEVEL SECURITY;

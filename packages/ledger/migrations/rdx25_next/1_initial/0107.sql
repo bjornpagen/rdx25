@@ -1,0 +1,1 @@
+CREATE DOMAIN "rdx25_config"."Ticker" AS text NOT NULL CONSTRAINT "bytes__check" CHECK (pg_catalog.octet_length(VALUE) <= 12) CONSTRAINT "pattern__check" CHECK (VALUE ~ E'^[\\u0041-\\u005A][\\u002D-\\u002E\\u0030-\\u0039\\u0041-\\u005A]{0,11}$');

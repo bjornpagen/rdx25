@@ -1,0 +1,1 @@
+CREATE INDEX i__qswcr6bre5dfc2s4re5tsu3ngrc7zv4ixw5weg6up3vcewhk5s6a ON "rdx25_config"."Law" USING btree ("edition", "longTermAfter", "longTermHigh", "longTermLow", "longTermTop", "lossOffset", "niit", "ordinary", "ordinaryTaxable", "safeHarbor", "year");

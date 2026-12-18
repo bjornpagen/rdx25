@@ -1,7 +1,7 @@
-import type * as g from "@bjornpagen/grizzle"
 import { type Character, Cik, type Day, Ticker } from "@rdx25/core/model"
 import { Array as Arr, type BigDecimal, Option, Order } from "effect"
-import { dayOfCalendar, decimalOf } from "#wire.ts"
+import type * as T from "#logins.schema.g.js"
+import { dayOfEpoch, decimalOf } from "#wire.ts"
 
 /** Dollars the owner stated of a tax year as of a day. */
 export type YearDollars = Readonly<{ year: number; asOf: Day; dollars: BigDecimal.BigDecimal }>
@@ -37,64 +37,39 @@ export type Facts = Readonly<{
 	requests: ReadonlyArray<IpoRequest>
 }>
 
-type YearRow = Readonly<{ year: number; asOf: g.CalendarDate; dollars: g.Numeric }>
-
-type CharacterRow = Readonly<{
-	year: number
-	character: Character
-	asOf: g.CalendarDate
-	dollars: g.Numeric
-}>
-
-/** The owner's facts as each login's `facts` delivers them. */
-type FactRows = Readonly<{
-	lastYearTax: ReadonlyArray<YearRow>
-	withheld: ReadonlyArray<YearRow>
-	carriedIn: ReadonlyArray<CharacterRow>
-	realizedOutside: ReadonlyArray<CharacterRow>
-	dividends: ReadonlyArray<YearRow>
-	roth: ReadonlyArray<Readonly<{ asOf: g.CalendarDate; dollars: g.Numeric }>>
-	ipoRequest: ReadonlyArray<
-		Readonly<{
-			cik: string
-			made: g.CalendarDate
-			ticker: string
-			dollars: g.Numeric
-			ipo: g.CalendarDate
-		}>
-	>
-}>
+type YearRow = T.facts$Row["lastYearTax"][number]
+type CharacterRow = T.facts$Row["carriedIn"][number]
 
 const yearOf = (row: YearRow): YearDollars => ({
 	year: row.year,
-	asOf: dayOfCalendar(row.asOf),
+	asOf: dayOfEpoch(row.asOf),
 	dollars: decimalOf(row.dollars)
 })
 
 const characterOf = (row: CharacterRow): CharacterDollars => ({
 	year: row.year,
 	character: row.character,
-	asOf: dayOfCalendar(row.asOf),
+	asOf: dayOfEpoch(row.asOf),
 	dollars: decimalOf(row.dollars)
 })
 
 /** The owner's facts as core reads them. */
-export const factsOf = (rows: FactRows): Facts => ({
+export const factsOf = (rows: T.facts$Row): Facts => ({
 	lastYearTax: Arr.map(rows.lastYearTax, yearOf),
 	withheld: Arr.map(rows.withheld, yearOf),
 	carriedIn: Arr.map(rows.carriedIn, characterOf),
 	realizedOutside: Arr.map(rows.realizedOutside, characterOf),
 	dividends: Arr.map(rows.dividends, yearOf),
 	roth: Arr.map(rows.roth, (row) => ({
-		asOf: dayOfCalendar(row.asOf),
+		asOf: dayOfEpoch(row.asOf),
 		dollars: decimalOf(row.dollars)
 	})),
 	requests: Arr.map(rows.ipoRequest, (row) => ({
 		cik: Cik.make(row.cik),
-		made: dayOfCalendar(row.made),
+		made: dayOfEpoch(row.made),
 		ticker: Ticker.make(row.ticker),
 		dollars: decimalOf(row.dollars),
-		ipo: dayOfCalendar(row.ipo)
+		ipo: dayOfEpoch(row.ipo)
 	}))
 })
 

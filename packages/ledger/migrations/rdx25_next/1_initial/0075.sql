@@ -1,0 +1,1 @@
+CREATE TABLE "__grizzle__rdx25_next"."fd__rdx25_config__EditionUnit" ("edition" "rdx25_config"."EditionNo" CONSTRAINT "fd__nk__edition" NOT NULL, __xact xid8 CONSTRAINT "fd__nf" NOT NULL DEFAULT pg_catalog.pg_current_xact_id(), CONSTRAINT "fd__rdx25_config__EditionUnit__pkey" PRIMARY KEY ("edition")) USING heap;

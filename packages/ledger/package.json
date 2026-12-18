@@ -5,7 +5,6 @@
 	"type": "module",
 	"imports": {
 		"#test/*": "./test/*",
-		"#migrations/*": "./migrations/*",
 		"#*": "./src/*"
 	},
 	"scripts": {
@@ -14,24 +13,19 @@
 		"load": "toolchain-test load",
 		"test": "toolchain-test run",
 		"mutate": "toolchain-test mutate",
-		"generate": "sh scripts/with-cluster.sh grizzle generate grizzle.config.ts",
-		"migrations": "sh scripts/with-cluster.sh grizzle check grizzle.config.ts",
-		"migrate": "sh scripts/with-cluster.sh grizzle migrate grizzle.config.ts",
-		"drift": "sh scripts/with-cluster.sh grizzle drift grizzle.config.ts"
+		"generate": "grizzle generate grizzle.config.ts",
+		"migrations": "grizzle check grizzle.config.ts",
+		"migrate": "grizzle migrate grizzle.config.ts --lock-wait 3"
 	},
 	"dependencies": {
 		"@bjornpagen/grizzle": "workspace:*",
 		"@rdx25/core": "workspace:*",
-		"arkregex": "catalog:",
-		"effect": "catalog:",
-		"pg": "catalog:"
+		"effect": "catalog:"
 	},
 	"devDependencies": {
 		"@bjornpagen/devtools": "workspace:*",
 		"@bjornpagen/testing": "workspace:*",
-		"@effect/platform-node": "catalog:",
 		"@types/node": "catalog:",
-		"@types/pg": "catalog:",
 		"typescript": "catalog:"
 	},
 	"exports": {
@@ -40,6 +34,6 @@
 		"./ingest": "./src/ingest.ts",
 		"./configuration": "./src/configuration.ts",
 		"./facts": "./src/facts.ts",
-		"./desk": "./src/desk.ts"
+		"./desk": "./src/desk.schema.ts"
 	}
 }

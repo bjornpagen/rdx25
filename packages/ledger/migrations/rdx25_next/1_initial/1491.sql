@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_sec"."WeightedCount" ENABLE ROW LEVEL SECURITY;

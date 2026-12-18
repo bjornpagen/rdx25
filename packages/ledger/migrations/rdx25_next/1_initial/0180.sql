@@ -1,0 +1,1 @@
+CREATE TYPE "__grizzle__rdx25_next".t__qeo44vrdn6jou7qqxyjjgnvjvt6f4qmggp55kc62yiuoigaqicjq AS ("available" date, "cik" "rdx25_config"."Cik", "end" date, "intensity" "rdx25_sec"."SecIntensity", "refresh" "rdx25_sec"."RefreshDay");

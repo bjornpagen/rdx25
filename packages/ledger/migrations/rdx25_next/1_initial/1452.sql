@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_config"."Depositary" ENABLE ROW LEVEL SECURITY;

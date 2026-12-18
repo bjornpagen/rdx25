@@ -1,0 +1,1 @@
+CREATE TABLE "__grizzle__rdx25_next"."fd__rdx25_next__DayUnit" ("day" "rdx25_next"."TradingDay" CONSTRAINT "fd__nk__day" NOT NULL, __xact xid8 CONSTRAINT "fd__nf" NOT NULL DEFAULT pg_catalog.pg_current_xact_id(), CONSTRAINT "fd__rdx25_next__DayUnit__pkey" PRIMARY KEY ("day")) USING heap;

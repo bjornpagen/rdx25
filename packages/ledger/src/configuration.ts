@@ -1,27 +1,9 @@
-import type * as g from "@bjornpagen/grizzle"
 import { Cik, type Day, Ticker } from "@rdx25/core/model"
 import type { Decision, IndexRule, TaxLaw } from "@rdx25/core/policy"
-import { Array as Arr, type BigDecimal, Option, Order } from "effect"
-import {
-	cikOf,
-	countOf,
-	editionOf,
-	FACTOR_SCALE,
-	factorOf,
-	FRACTION_SCALE,
-	fractionOf,
-	holdingOf,
-	taxYearOf,
-	tickerOf
-} from "#keys.ts"
-import {
-	calendarOf,
-	dayOfCalendar,
-	decimalOf,
-	numberOf,
-	numericOf,
-	numericOfNumber
-} from "#wire.ts"
+import { Array as Arr, type BigDecimal, Option, Order, String as Str } from "effect"
+import type * as T from "#logins.schema.g.js"
+import { FACTOR_SCALE, FRACTION_SCALE } from "#scales.schema.ts"
+import { dayOfEpoch, decimalOf, numberOf, numericOf, numericOfNumber } from "#wire.ts"
 
 /** An edition's header: its number, the day it was made, the first trading day it governs, and why it was made. */
 export type EditionHeader = Readonly<{
@@ -74,8 +56,23 @@ export type Listing = Readonly<{
 	intensity: number
 }>
 
-/** An email address, as the ledger types its fields: a local part and a domain, bare (domains.ts). */
+/** An email address, as the ledger types its fields: a local part and a domain, bare (domains.schema.ts). */
 export type Address = `${string}@${string}`
+
+/** Narrow the generated text by the same address language used for storage. */
+const addressOf = (text: string): Address => {
+	const [local, domain, ...extra] = Str.split(text, "@")
+	if (
+		local === "" ||
+		domain === undefined ||
+		domain === "" ||
+		extra.length > 0 ||
+		Arr.some(["\r", "\n", "<", ">", " "], (forbidden) => Str.includes(forbidden)(text))
+	) {
+		throw new Error("Invalid ledger email address")
+	}
+	return `${local}@${domain}`
+}
 
 /** An edition whole, as core reads it: every rule and number of the strategy and of the bot's operation. */
 export type Configuration = Readonly<{
@@ -97,85 +94,7 @@ export type Configuration = Readonly<{
 }>
 
 /** An edition's header as the ledger delivers it. */
-type HeaderRow = Readonly<{
-	edition: bigint
-	made: g.CalendarDate
-	from: g.CalendarDate
-	note: string
-}>
-
-/** An edition read whole, as each login's `edition` delivers it. */
-type EditionRows = Readonly<{
-	trading: ReadonlyArray<Readonly<{ live: boolean }>>
-	decision: ReadonlyArray<
-		Readonly<{
-			gamma: g.Numeric
-			kappa: g.Numeric
-			covarianceWindow: bigint
-			cliffFrom: bigint
-			basisValue: g.Numeric
-			carryDiscount: g.Numeric
-			gainFlow: g.Numeric
-		}>
-	>
-	indexRule: ReadonlyArray<
-		Readonly<{
-			size: bigint
-			enter: g.Numeric
-			stay: g.Numeric
-			buffer: bigint
-			persist: bigint
-			rankWindow: bigint
-		}>
-	>
-	operations: ReadonlyArray<
-		Readonly<{
-			maxSoldShare: g.Numeric
-			maxSaleShare: g.Numeric
-			quoteFreshnessSeconds: bigint
-			maxSpread: g.Numeric
-			maxMembershipChangesPerWeek: bigint
-		}>
-	>
-	alerts: ReadonlyArray<Readonly<{ slippageCeiling: g.Numeric }>>
-	sender: ReadonlyArray<Readonly<{ from: Address }>>
-	recipients: ReadonlyArray<Readonly<{ to: Address }>>
-	laws: ReadonlyArray<
-		Readonly<{
-			year: number
-			longTermAfter: bigint
-			ordinaryTaxable: g.Numeric
-			longTermTop: g.Numeric
-			ordinary: g.Numeric
-			niit: g.Numeric
-			longTermLow: g.Numeric
-			longTermHigh: g.Numeric
-			lossOffset: g.Numeric
-			safeHarbor: g.Numeric
-		}>
-	>
-	candidates: ReadonlyArray<Readonly<{ cik: string; ticker: string }>>
-	identities: ReadonlyArray<Readonly<{ cik: string; primaryTicker: string }>>
-	aliases: ReadonlyArray<Readonly<{ cik: string; of: string }>>
-	rdOverrides: ReadonlyArray<Readonly<{ cik: string; sentence: string }>>
-	rdConcepts: ReadonlyArray<Readonly<{ cik: string; concept: string }>>
-	handIntensities: ReadonlyArray<Readonly<{ ticker: string; intensity: g.Numeric; reason: string }>>
-	handShares: ReadonlyArray<
-		Readonly<{ ticker: string; shares: bigint; asOf: g.CalendarDate; reason: string }>
-	>
-	depositaries: ReadonlyArray<
-		Readonly<{ ticker: string; ordinaryPerReceipt: g.Numeric; reason: string }>
-	>
-	listings: ReadonlyArray<
-		Readonly<{
-			cik: string
-			ticker: string
-			shares: bigint
-			price: g.Numeric
-			intensity: g.Numeric
-		}>
-	>
-}>
+type HeaderRow = T.editions$Row["editions"][number]
 
 /**
  * The one row of a relation an edition holds exactly once, which its mirror of the edition's header guarantees: a read
@@ -190,40 +109,16 @@ const one = <A>(rows: ReadonlyArray<A>): A => Option.getOrThrow(Arr.head(rows))
 const some = <A>(rows: ReadonlyArray<A>): Arr.NonEmptyReadonlyArray<A> =>
 	Option.getOrThrow(Option.liftPredicate(rows, Arr.isReadonlyArrayNonEmpty<A>))
 
-/** The 17 edition parameters shared by owner, ingest, and bot when reading one edition whole. */
-export const editionParams = (edition: bigint) => {
-	const number = editionOf(edition)
-	return {
-		"trading.edition": number,
-		"decision.edition": number,
-		"indexRule.edition": number,
-		"operations.edition": number,
-		"alerts.edition": number,
-		"sender.edition": number,
-		"recipients.edition": number,
-		"laws.edition": number,
-		"candidates.edition": number,
-		"identities.edition": number,
-		"aliases.edition": number,
-		"rdOverrides.edition": number,
-		"rdConcepts.edition": number,
-		"handIntensities.edition": number,
-		"handShares.edition": number,
-		"depositaries.edition": number,
-		"listings.edition": number
-	} as const
-}
-
 /** An edition's header as core reads it. */
 export const headerOf = (row: HeaderRow): EditionHeader => ({
 	edition: row.edition,
-	made: dayOfCalendar(row.made),
-	from: dayOfCalendar(row.from),
+	made: dayOfEpoch(row.made),
+	from: dayOfEpoch(row.from),
 	note: row.note
 })
 
 /** An edition read whole, as core reads it, under its header. */
-export const configurationOf = (header: HeaderRow, rows: EditionRows): Configuration => {
+export const configurationOf = (header: HeaderRow, rows: T.oneEdition$Row): Configuration => {
 	const decision = one(rows.decision)
 	const index = one(rows.indexRule)
 	const operations = one(rows.operations)
@@ -259,8 +154,8 @@ export const configurationOf = (header: HeaderRow, rows: EditionRows): Configura
 			slippageCeiling: numberOf(alerts.slippageCeiling)
 		},
 		email: {
-			from: one(rows.sender).from,
-			to: some(Arr.map(rows.recipients, (row) => row.to))
+			from: addressOf(one(rows.sender).from),
+			to: some(Arr.map(rows.recipients, (row) => addressOf(row.to)))
 		},
 		laws: Arr.map(rows.laws, (row) => ({
 			year: row.year,
@@ -304,7 +199,7 @@ export const configurationOf = (header: HeaderRow, rows: EditionRows): Configura
 		shares: Arr.map(rows.handShares, (row) => ({
 			ticker: Ticker.make(row.ticker),
 			shares: Number(row.shares),
-			asOf: dayOfCalendar(row.asOf),
+			asOf: dayOfEpoch(row.asOf),
 			reason: row.reason
 		})),
 		depositaries: Arr.map(rows.depositaries, (row) => ({
@@ -343,23 +238,23 @@ export const inForce = (
  * An edition's rows as the owner's `edit` writes them, whole: its header and every relation, each row at the edition's
  * number. Floating rates are stored as their shortest decimal text, which reads back to the same float.
  */
-export const editionRowsOf = (configuration: Configuration) => {
-	const edition = editionOf(configuration.header.edition)
-	const fraction = (value: number) => fractionOf(numericOfNumber(value, FRACTION_SCALE))
-	const factor = (value: number) => factorOf(numericOfNumber(value, FACTOR_SCALE))
-	const count = (value: number) => countOf(BigInt(value))
-	const holding = (value: BigDecimal.BigDecimal) => value.pipe(numericOf, holdingOf)
+export const editionRowsOf = (configuration: Configuration): T.edit$Input => {
+	const edition = configuration.header.edition
+	const fraction = (value: number) => numericOfNumber(value, FRACTION_SCALE)
+	const factor = (value: number) => numericOfNumber(value, FACTOR_SCALE)
+	const count = (value: number) => BigInt(value)
+	const holding = (value: BigDecimal.BigDecimal) => value.pipe(numericOf)
 	return {
-		Edition: [
+		edition: [
 			{
 				edition,
-				made: calendarOf(configuration.header.made),
-				from: calendarOf(configuration.header.from),
+				made: configuration.header.made,
+				from: configuration.header.from,
 				note: configuration.header.note
 			}
 		],
-		Trading: [{ edition, live: configuration.live }],
-		Decision: [
+		trading: [{ edition, live: configuration.live }],
+		decision: [
 			{
 				edition,
 				gamma: factor(configuration.decision.gamma),
@@ -371,7 +266,7 @@ export const editionRowsOf = (configuration: Configuration) => {
 				gainFlow: fraction(configuration.decision.gainFlow)
 			}
 		],
-		IndexRule: [
+		indexRule: [
 			{
 				edition,
 				size: count(configuration.index.size),
@@ -382,7 +277,7 @@ export const editionRowsOf = (configuration: Configuration) => {
 				rankWindow: count(configuration.index.rankWindow)
 			}
 		],
-		Operations: [
+		operations: [
 			{
 				edition,
 				maxSoldShare: fraction(configuration.operations.maxSoldShare),
@@ -392,71 +287,71 @@ export const editionRowsOf = (configuration: Configuration) => {
 				maxMembershipChangesPerWeek: count(configuration.operations.maxMembershipChangesPerWeek)
 			}
 		],
-		Alerts: [
+		alerts: [
 			{
 				edition,
 				slippageCeiling: factor(configuration.alerts.slippageCeiling)
 			}
 		],
-		Sender: [{ edition, from: configuration.email.from }],
-		Recipient: Arr.map(Arr.fromIterable(configuration.email.to), (to) => ({ edition, to })),
-		Law: Arr.map(configuration.laws, ({ year, law, safeHarbor }) => ({
+		sender: [{ edition, from: configuration.email.from }],
+		recipient: Arr.map(Arr.fromIterable(configuration.email.to), (to) => ({ edition, to })),
+		law: Arr.map(configuration.laws, ({ year, law, safeHarbor }) => ({
 			edition,
-			year: taxYearOf(year),
+			year,
 			longTermAfter: count(law.longTermAfter),
 			ordinaryTaxable: holding(law.ordinaryTaxable),
 			longTermTop: holding(law.longTermTop),
-			ordinary: law.ordinary.pipe(numericOf, fractionOf),
-			niit: law.niit.pipe(numericOf, fractionOf),
-			longTermLow: law.longTermLow.pipe(numericOf, fractionOf),
-			longTermHigh: law.longTermHigh.pipe(numericOf, fractionOf),
+			ordinary: law.ordinary.pipe(numericOf),
+			niit: law.niit.pipe(numericOf),
+			longTermLow: law.longTermLow.pipe(numericOf),
+			longTermHigh: law.longTermHigh.pipe(numericOf),
 			lossOffset: holding(law.lossOffset),
-			safeHarbor: safeHarbor.pipe(numericOf, factorOf)
+			safeHarbor: safeHarbor.pipe(numericOf)
 		})),
-		Candidate: Arr.map(configuration.candidates, (candidate) => ({
+		candidate: Arr.map(configuration.candidates, (candidate) => ({
 			edition,
-			cik: cikOf(candidate.cik),
-			ticker: tickerOf(candidate.ticker)
+			cik: candidate.cik,
+			ticker: candidate.ticker
 		})),
-		Identity: Arr.map(configuration.identities, (identity) => ({
+		identity: Arr.map(configuration.identities, (identity) => ({
 			edition,
-			cik: cikOf(identity.cik),
-			primaryTicker: tickerOf(identity.primaryTicker)
+			cik: identity.cik,
+			primaryTicker: identity.primaryTicker
 		})),
-		Alias: Arr.flatMap(configuration.identities, (identity) =>
-			Arr.map(identity.sameAs, (cik) => ({ edition, cik: cikOf(cik), of: cikOf(identity.cik) }))
+		alias: Arr.flatMap(configuration.identities, (identity) =>
+			Arr.map(identity.sameAs, (cik) => ({ edition, cik, of: identity.cik }))
 		),
-		RdOverride: Arr.map(configuration.rdOverrides, (override) => ({
+		rdOverride: Arr.map(configuration.rdOverrides, (override) => ({
 			edition,
-			cik: cikOf(override.cik),
+			cik: override.cik,
 			sentence: override.sentence
 		})),
-		RdConcept: Arr.flatMap(configuration.rdOverrides, (override) =>
-			Arr.map(override.concepts, (concept) => ({ edition, cik: cikOf(override.cik), concept }))
+		rdConcept: Arr.flatMap(configuration.rdOverrides, (override) =>
+			Arr.map(override.concepts, (concept) => ({ edition, cik: override.cik, concept }))
 		),
-		HandIntensity: Arr.map(configuration.hand, (hand) => ({
+		handIntensity: Arr.map(configuration.hand, (hand) => ({
 			edition,
-			ticker: tickerOf(hand.ticker),
+			ticker: hand.ticker,
 			intensity: fraction(hand.intensity),
 			reason: hand.reason
 		})),
-		HandShares: Arr.map(configuration.shares, (shares) => ({
+		handShares: Arr.map(configuration.shares, (shares) => ({
 			edition,
-			ticker: tickerOf(shares.ticker),
+			ticker: shares.ticker,
 			shares: count(shares.shares),
-			asOf: calendarOf(shares.asOf),
+			asOf: shares.asOf,
 			reason: shares.reason
 		})),
-		Depositary: Arr.map(configuration.depositaries, (depositary) => ({
+		depositary: Arr.map(configuration.depositaries, (depositary) => ({
 			edition,
-			ticker: tickerOf(depositary.ticker),
+			ticker: depositary.ticker,
 			ordinaryPerReceipt: factor(depositary.ordinaryPerReceipt),
 			reason: depositary.reason
 		})),
-		Listing: Arr.map(configuration.listings, (listing) => ({
+		listing: Arr.map(configuration.listings, (listing) => ({
 			edition,
-			cik: cikOf(listing.cik),
-			ticker: tickerOf(listing.ticker),
+			cik: listing.cik,
+			ticker: listing.ticker,
 			shares: count(listing.shares),
 			price: factor(listing.price),
 			intensity: fraction(listing.intensity)

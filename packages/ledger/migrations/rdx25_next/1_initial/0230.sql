@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_next"."Paired" ADD CONSTRAINT "Paired_day_cik_part_lot_in_Names_day_cik_part_lot" FOREIGN KEY ("day", "cik", "part", "lot") REFERENCES "rdx25_next"."Names" ("day", "cik", "part", "lot");

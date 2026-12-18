@@ -1,0 +1,1 @@
+CREATE TABLE "rdx25_config"."Trading" ("edition" int8 CONSTRAINT "edition__not_null" NOT NULL, "live" bool CONSTRAINT "live__not_null" NOT NULL, CONSTRAINT "Trading__pkey" PRIMARY KEY ("edition"), CONSTRAINT "edition__natural__check" CHECK ("edition" >= 0)) USING heap;

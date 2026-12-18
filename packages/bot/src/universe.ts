@@ -1,4 +1,4 @@
-import { type Day, dayOf } from "@rdx25/core/model"
+import { Day } from "@rdx25/core/model"
 import {
 	type ObservedAnnualFiling,
 	type ObservedCandidate,
@@ -16,9 +16,6 @@ export class UniverseUnrefreshed extends Schema.TaggedError<
 	{ readonly brand: unique symbol }
 >()("UniverseUnrefreshed", { day: Schema.Finite }) {}
 
-/** The day of a date the ledger stored: every stored date is a valid ISO date, so one that is not is a defect. */
-const dayOfDate = (date: string): Day => Option.getOrThrow(dayOf(date))
-
 const EMPTY_OBSERVED: ObservedCandidate = {
 	cover: Option.none(),
 	weighted: Option.none(),
@@ -30,22 +27,22 @@ const observedByCik = (snapshot: RefreshSnapshot): ReadonlyMap<string, ObservedC
 	const covers = new Map<string, ObservedShareCount>(
 		Arr.map(snapshot.covers, (row) => [
 			row.cik,
-			{ end: dayOfDate(row.end), shares: Number(row.shares.toString()) }
+			{ end: Day.make(row.end), shares: Number(row.shares) }
 		])
 	)
 	const weighteds = new Map<string, ObservedShareCount>(
 		Arr.map(snapshot.weighteds, (row) => [
 			row.cik,
-			{ end: dayOfDate(row.end), shares: Number(row.shares.toString()) }
+			{ end: Day.make(row.end), shares: Number(row.shares) }
 		])
 	)
 	const filings = new Map<string, Array<ObservedAnnualFiling>>()
 	for (const row of snapshot.intensities) {
 		const list = filings.get(row.cik)
 		const entry: ObservedAnnualFiling = {
-			end: dayOfDate(row.end),
-			available: dayOfDate(row.available),
-			intensity: Number(row.intensity.toString())
+			end: Day.make(row.end),
+			available: Day.make(row.available),
+			intensity: Number(row.intensity)
 		}
 		if (list === undefined) {
 			filings.set(row.cik, [entry])

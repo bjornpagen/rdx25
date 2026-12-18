@@ -1,6 +1,3 @@
-import net from "node:net"
-import type * as g from "@bjornpagen/grizzle"
-import * as gRuntime from "@bjornpagen/grizzle/runtime"
 import {
 	array,
 	boolean,
@@ -16,9 +13,8 @@ import {
 	uniqueKeys
 } from "@bjornpagen/testing/gen"
 import type { PgMember } from "@bjornpagen/testing/pg"
-import { pgOwnerSession } from "@bjornpagen/testing/pg-session"
-import { type Need, NeedFailed, WorkerIndex } from "@bjornpagen/testing/property"
-import { PgCluster, type PgSession } from "@bjornpagen/testing/resources"
+import { type Need, NeedFailed } from "@bjornpagen/testing/property"
+import { Database, Template } from "@bjornpagen/testing/resources"
 import { GATES, type Gate } from "@rdx25/core/execution"
 import {
 	addDays,
@@ -41,20 +37,14 @@ import {
 	Clock,
 	Effect,
 	Layer,
-	Number as Num,
 	Option,
 	Order,
 	Path,
-	Predicate,
-	Redacted,
-	Ref,
-	Result,
+	FileSystem,
 	Stream,
 	String as Str
 } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/process"
-import pgDriver from "pg"
-import { testCluster } from "#clusters.ts"
 import type { Configuration, EditionHeader } from "#configuration.ts"
 import {
 	MAILS,
@@ -66,8 +56,9 @@ import {
 	STAGES,
 	VERDICTS,
 	type Verdict
-} from "#desk.ts"
+} from "#desk.schema.ts"
 import type { Facts } from "#facts.ts"
+import { loginLayer } from "#ledger.ts"
 import {
 	type Carried,
 	type DecidedDay,
@@ -80,9 +71,7 @@ import {
 	type Pending,
 	type Answer
 } from "#ledger.ts"
-import Bot from "#migrations/config/served/bot.ts"
-import Owner from "#migrations/config/served/owner.ts"
-import Refresh from "#migrations/config/served/refresh.ts"
+import * as T from "#logins.schema.g.js"
 
 /** An exact decimal of `units` millionths, as the broker states one to the ledger's six places. */
 const millionths = (units: number): BigDecimal.BigDecimal => BigDecimal.make(BigInt(units), 6)
@@ -109,22 +98,24 @@ const LOTS_EACH = [0, 1, 2] as const
 const deskLot = (issuer: number, index: number): LotId =>
 	lotOfEvent(`desk ${String(issuer)}.${String(index)}`)
 
-/** A clock standing at `micros` epoch microseconds, so whatever the ledger stamps is stamped at the instant a case chose. */
-const clockAt = (micros: bigint): Clock.Clock => ({
+/** Fix business timestamps while the database deadlines and timers use the real monotonic clock. */
+const clockAt = (micros: bigint, real: Clock.Clock): Clock.Clock => ({
 	currentTimeMillisUnsafe: () => Number(micros / 1000n),
 	currentTimeMillis: Effect.succeed(Number(micros / 1000n)),
-	monotonicTimeNanosUnsafe: () => micros * 1000n,
-	monotonicTimeNanos: Effect.succeed(micros * 1000n),
+	monotonicTimeNanosUnsafe: () => real.monotonicTimeNanosUnsafe(),
+	monotonicTimeNanos: real.monotonicTimeNanos,
 	currentTimeNanosUnsafe: () => micros * 1000n,
 	currentTimeNanos: Effect.succeed(micros * 1000n),
-	sleep: () => Effect.void
+	sleep: (duration) => real.sleep(duration)
 })
 
 /** Runs a ledger call with the clock at `micros` epoch microseconds. */
 export const at =
 	(micros: bigint) =>
 	<A, E, R>(effect: Effect.Effect<A, E, R>): Effect.Effect<A, E, R> =>
-		Effect.provideService(effect, Clock.Clock, clockAt(micros))
+		Effect.flatMap(Clock.Clock, (real) =>
+			Effect.provideService(effect, Clock.Clock, clockAt(micros, real))
+		)
 
 /** The instant a case's own run begins at, before any tick a case draws. */
 export const RUN_AT = 1n
@@ -1503,48 +1494,22 @@ export const breachingOf = (breach: Breach, nonPositive: number): Breaching => {
 	}
 }
 
-/** Whether a law is a domain's, by the domain's name. */
-const domain = (name: string) => (law: g.Law) => law.kind === "domain" && law.domain === name
-
-/** Whether a law is a key over a relation. */
-const keyOf = (relation: string) => (law: g.Law) =>
-	(law.kind === "key" && law.side.relation === relation) ||
-	(law.kind === "primaryKey" && law.relation === relation)
-
-/** Whether a law is a containment from one relation into another. */
-const containedIn = (from: string, to: string) => (law: g.Law) =>
-	law.kind === "contained" && law.from.relation === from && law.to.relation === to
-
-/** The laws a refused write names for each breach: its domain, pattern, check, key or containment. */
-export const breaks: Readonly<Record<Breach, (law: g.Law) => boolean>> = {
-	price: domain("Price"),
-	fees: domain("Fees"),
-	splits: (law) => law.kind === "check" && law.name === "SplitSplits",
-	lot: (law) => law.kind === "pattern" && (law.field === "lot" || law.field === "id"),
-	relogged: (law) => keyOf("Bought")(law) || keyOf("Lot")(law),
-	unplaced: containedIn("Sold", "Placed"),
-	unopened: containedIn("Relief", "Lot"),
-	foreign: containedIn("Relief", "Lot"),
-	resold: keyOf("Sold"),
-	streak: (law) =>
-		domain("Streak")(law) ||
-		(law.kind === "variant" && law.relation === "Stood" && law.field === "standing"),
-	soldBeforeOpening: (law) => law.kind === "check" && law.name === "SoldAfterOpening",
-	decidedBeforeRefresh: (law) => law.kind === "check" && law.name === "DecidedOnOrAfterRefresh"
+/** Exact Next refusal identifiers for each invalid transaction. */
+export const breaks: Readonly<Record<Breach, ReadonlyArray<string>>> = {
+	price: ["domain rdx25_account.Price"],
+	fees: ["domain rdx25_account.Fees"],
+	splits: ["constraint rdx25_account.SplitSplits"],
+	lot: ["column rdx25_account.Bought.lot pattern", "column rdx25_account.Lot.id pattern"],
+	relogged: ["key rdx25_account.Lot", "unique constraint rdx25_account.Bought_lot_key"],
+	unplaced: ["constraint rdx25_next.Account_relations_Sold_order_in_Placed_order"],
+	unopened: ["constraint rdx25_account.Relief_lot_cik_in_Lot_id_cik"],
+	foreign: ["constraint rdx25_account.Relief_lot_cik_in_Lot_id_cik"],
+	resold: ["unique constraint rdx25_account.Sold_order_key"],
+	streak: ["domain rdx25_next.Streak", "domain rdx25_next.Standing"],
+	soldBeforeOpening: ["constraint rdx25_next.SoldAfterOpening"],
+	decidedBeforeRefresh: ["constraint rdx25_next.DecidedOnOrAfterRefresh"]
 }
 
-/** Every law a refusal names: its own levels', and any of a level above them, as that level states it. */
-export const lawsOf = (broken: g.BrokenLaws): ReadonlyArray<g.Law> =>
-	Arr.map(
-		broken.kind === "above"
-			? [...broken.above, ...("laws" in broken ? broken.laws : [])]
-			: "laws" in broken
-				? broken.laws
-				: [],
-		(refused) => (refused.law.kind === "above" ? refused.law.law : refused.law)
-	)
-
-/** The five CIKs the standings' round trip draws its raw memberships from. */
 const CHAIN_CIKS = Arr.map(Arr.range(0, 4), cikAt)
 
 /** A chain of raw memberships over a few issuers, and the persistence rule's days, for the standings' round trip. */
@@ -1670,205 +1635,77 @@ export const dollarsOfFill = (fill: Fill): BigDecimal.BigDecimal => {
 
 /** The name the ledger's need fails under. */
 const NEED = "rdx25-ledger"
-
 const needFailed = (doing: string) => (cause: unknown) =>
 	NeedFailed.make({
 		need: NEED,
 		message: `${doing}: ${Error.isError(cause) ? cause.message : String(cause)}`
 	})
 
-/** A session as the test cluster's owner in its own database, for the enclosing scope. */
-const ownerSession = (member: PgMember) => pgOwnerSession(NEED)(member, member.owner)
-
-/** The text of each row's first column a statement answered. */
-const textsOf = (rows: ReadonlyArray<ReadonlyArray<unknown>>): ReadonlyArray<string> =>
-	Arr.flatMap(rows, (row) => Arr.filter(Arr.take(row, 1), Predicate.isString))
-
-/** Runs statements as the owner on a session of their own, which closes once they ran. */
-const asOwner = <A>(
-	member: PgMember,
-	statements: (session: PgSession) => Effect.Effect<A, NeedFailed>
-): Effect.Effect<A, NeedFailed> =>
-	ownerSession(member).pipe(Effect.flatMap(statements), Effect.scoped)
-
-/** Runs every statement a query answered, each as its own. */
-const runAll = (session: PgSession, sql: string, params: ReadonlyArray<string>) =>
-	Effect.flatMap(session.query(sql, params), (rows) =>
-		Effect.forEach(textsOf(rows), (statement) => session.query(statement, []), { discard: true })
-	)
-
-/** Where a worker's ledger is installed: its own database on the test cluster, under its own role prefix. */
-type Installation = Readonly<{ database: string; rolePrefix: gRuntime.RolePrefix }>
-
-/**
- * A worker's installation dropped whole: every database named from its own (its clones too), then every role under
- * its prefix, which no database holds anything of once they are gone.
- */
-const uninstalled = (member: PgMember, installation: Installation) =>
-	asOwner(member, (session) =>
-		Effect.andThen(
-			runAll(
-				session,
-				"SELECT pg_catalog.format('DROP DATABASE %I WITH (FORCE)', datname) FROM pg_catalog.pg_database WHERE pg_catalog.starts_with(datname::text, $1)",
-				[installation.database]
-			),
-			runAll(
-				session,
-				"SELECT pg_catalog.format('DROP ROLE %I', rolname) FROM pg_catalog.pg_roles WHERE pg_catalog.starts_with(rolname::text, $1)",
-				[`${installation.rolePrefix}__`]
-			)
-		)
-	)
-
-/**
- * The worker's ledger installed, dropped when the worker's scope ends: a database made from the cluster's template and
- * a role prefix, both named by eight hex digits the server draws, so no two workers' installations meet; the committed
- * migrations applied by `grizzle migrate` under test/grizzle.config.ts, one worker's at a time under a session-level
- * advisory lock, since a migration's transaction holds a lock on every object it makes and the test cluster's lock
- * table holds a few installations' at once, not every worker's; and the three logins given the owner's
- * password, a throwaway cluster's one secret.
- */
-const installed = Effect.fn("rdx25.ledger.test.installed")(function* (member: PgMember) {
-	const installation = yield* Effect.acquireRelease(
-		asOwner(member, (session) =>
-			Effect.gen(function* () {
-				const drawn = yield* session.query(
-					"SELECT pg_catalog.substr(pg_catalog.encode(pg_catalog.sha256(pg_catalog.gen_random_uuid()::text::bytea), 'hex'), 1, 8)",
-					[]
-				)
-				const mark = yield* Arr.head(textsOf(drawn)).pipe(
-					Effect.fromOption,
-					Effect.mapError(() => needFailed("a mark")("the server drew none"))
-				)
-				const rolePrefix = yield* Result.match(gRuntime.rolePrefixOf(`lt${mark}`), {
-					onSuccess: Effect.succeed,
-					onFailure: (fault) =>
-						Effect.fail(needFailed("role prefix")(gRuntime.rolePrefixFaultText(fault)))
-				})
-				const made: Installation = { database: `rdx25_ledger_${mark}`, rolePrefix }
-				yield* session.query(
-					`CREATE DATABASE ${made.database} TEMPLATE ${testCluster.template}`,
-					[]
-				)
-				return made
-			})
-		),
-		(made) => Effect.ignore(uninstalled(member, made))
-	)
-	const path = yield* Path.Path
-	const config = yield* Effect.mapError(
-		path.fromFileUrl(new URL("grizzle.config.ts", import.meta.url)),
-		needFailed("the migrations' configuration")
-	)
-	const spawner = yield* ChildProcessSpawner.ChildProcessSpawner
-	const ca = yield* memberCa(member)
-	const [status, said] = yield* Effect.scoped(
-		Effect.gen(function* () {
-			const gate = yield* ownerSession(member)
-			yield* gate.query("SELECT pg_catalog.pg_advisory_lock(pg_catalog.hashtext($1))::text", [
-				`${NEED} migrate`
-			])
-			return yield* Effect.flatMap(
-				spawner.spawn(
-					ChildProcess.make("grizzle", ["migrate", config], {
-						cwd: path.dirname(config),
-						extendEnv: true,
-						env: {
-							RDX25_LEDGER_PORT: String(member.port),
-							RDX25_LEDGER_ROLE: member.owner,
-							RDX25_LEDGER_DATABASE: installation.database,
-							RDX25_LEDGER_CA: ca,
-							RDX25_LEDGER_ROLE_PREFIX: installation.rolePrefix,
-							RDX25_LEDGER_OWNER_PASSWORD: Redacted.value(member.password)
-						},
-						stdout: "ignore",
-						stderr: "pipe"
-					})
-				),
-				(migrating) =>
-					Effect.all(
-						[migrating.exitCode, migrating.stderr.pipe(Stream.decodeText, Stream.mkString)],
-						{
-							concurrency: "unbounded"
-						}
-					)
-			).pipe(Effect.mapError(needFailed("grizzle migrate")))
-		})
-	)
-	yield* Effect.filterOrFail(
-		Effect.succeed(status),
-		(code) => code === 0,
-		(code) => needFailed("grizzle migrate")(`exit status ${String(code)}: ${said}`)
-	)
-	return installation
-})
-
-const memberCa = (member: PgMember) =>
-	member.tls.kind === "tls"
-		? Effect.succeed(member.tls.ca)
-		: Effect.fail(needFailed("TLS CA")(`member ${member.name} is not configured for TLS`))
-
-/**
- * The member of the test cluster the worker reaches via PgCluster.layer (family held, settled if absent).
- */
-const leasedMember = Effect.fn("rdx25.ledger.test.leased")(function* () {
-	const cluster = yield* PgCluster
-	const worker = yield* WorkerIndex
-	return yield* cluster.memberOf(worker)
-})
-
-/** A case's own ledger: a database cloned from the worker's installation, dropped when the case ends. */
-const cloned = (member: PgMember, installation: Installation, serial: Effect.Effect<number>) =>
-	Effect.acquireRelease(
-		Effect.flatMap(serial, (count) => {
-			const database = `${installation.database}_${String(count)}`
-			return Effect.as(
-				asOwner(member, (session) =>
-					session.query(`CREATE DATABASE ${database} TEMPLATE ${installation.database}`, [])
-				),
-				database
-			)
-		}),
-		(database) =>
-			Effect.ignore(
-				asOwner(member, (session) => session.query(`DROP DATABASE ${database} WITH (FORCE)`, []))
-			)
-	)
-
-/** The logins' database layers over a case's ledger, each opening its one session at its first call. */
-const contextsOf = (member: PgMember, installation: Installation, database: string) =>
-	Effect.flatMap(memberCa(member), (ca) => {
-		const connection = {
-			driver: pgDriver,
-			transport: {
-				kind: "directTls" as const,
-				host: "localhost",
-				port: member.port,
-				open: () => new net.Socket(),
-				ca,
-				servername: "localhost",
-				routing: { kind: "direct" as const },
-				credential: {
-					kind: "password" as const,
-					password: () => Effect.succeed(member.password)
-				}
-			},
-			database,
-			pool: { kind: "kept" as const, instances: 1 },
-			roleSpace: { kind: "prefixed" as const, prefix: installation.rolePrefix }
+const installed = Effect.fn("rdx25.ledger.test.installed")(
+	function* (member: PgMember, database: string) {
+		const fs = yield* FileSystem.FileSystem
+		const path = yield* Path.Path
+		const spawner = yield* ChildProcessSpawner.ChildProcessSpawner
+		const dir = yield* fs.makeTempDirectoryScoped({ prefix: "rdx25-next-" })
+		const root = yield* path.fromFileUrl(new URL("../", import.meta.url))
+		yield* fs.makeDirectory(path.join(dir, "src"))
+		for (const file of ["package.json", "grizzle.config.ts"]) {
+			yield* fs.copyFile(path.join(root, file), path.join(dir, file))
 		}
-		return Effect.mapError(
-			Effect.all({
-				bot: Layer.build(gRuntime.DbLayer.make({ ...connection, login: Bot })),
-				rival: Layer.build(gRuntime.DbLayer.make({ ...connection, login: Bot })),
-				owner: Layer.build(gRuntime.DbLayer.make({ ...connection, login: Owner })),
-				refresh: Layer.build(gRuntime.DbLayer.make({ ...connection, login: Refresh }))
-			}),
-			needFailed("the logins' layers")
-		)
-	})
+		for (const file of yield* fs.readDirectory(path.join(root, "src"))) {
+			if (Str.endsWith(".schema.ts")(file)) {
+				yield* fs.copyFile(path.join(root, "src", file), path.join(dir, "src", file))
+			}
+		}
+		yield* fs.symlink(path.join(root, "node_modules"), path.join(dir, "node_modules"))
+		for (const args of [
+			["generate", "grizzle.config.ts"],
+			["migrate", "new", "grizzle.config.ts", "initial"],
+			["migrate", "grizzle.config.ts", "--lock-wait", "3"]
+		]) {
+			const processResult = yield* Effect.scoped(
+				Effect.gen(function* () {
+					const proc = yield* spawner.spawn(
+						ChildProcess.make(path.join(root, "node_modules", ".bin", "grizzle"), args, {
+							cwd: dir,
+							extendEnv: true,
+							env: {
+								PGHOST: member.socket,
+								PGUSER: member.owner,
+								PGPORT: String(member.port),
+								PGDATABASE: database
+							},
+							stdout: "ignore",
+							stderr: "pipe"
+						})
+					)
+					return yield* Effect.all(
+						[proc.exitCode, proc.stderr.pipe(Stream.decodeText, Stream.mkString)],
+						{ concurrency: "unbounded" }
+					)
+				})
+			)
+			if (processResult[0] !== 0) {
+				return yield* needFailed("grizzle fixture migration")(processResult[1])
+			}
+		}
+	},
+	Effect.mapError(needFailed("installing the isolated Next schema"))
+)
 
-/** A case's ledger: the bot's login twice over (a run and its rival), the owner's and the refresh's. */
+const contextsOf = (member: PgMember, database: string) => {
+	const connection = {
+		via: { kind: "socket" as const, directory: member.socket, port: member.port },
+		database
+	}
+	return Effect.all({
+		owner: Layer.build(loginLayer(T.owner, connection)),
+		bot: Layer.build(loginLayer(T.bot, connection)),
+		rival: Layer.build(loginLayer(T.bot, connection)),
+		refresh: Layer.build(loginLayer(T.refresh, connection))
+	}).pipe(Effect.mapError(needFailed("building the login layers")))
+}
+
 type LedgerUnderTest = Effect.Success<ReturnType<typeof contextsOf>>
 
 /**
@@ -1885,25 +1722,23 @@ type LedgerUnderTest = Effect.Success<ReturnType<typeof contextsOf>>
  */
 const ledgerNeedBudget = 60_000
 
-/**
- * The ledger a case writes, its own: the worker's installation, made once a worker (the test cluster up and held,
- * the migrations applied in a database and under roles of the worker's own), cloned for each case and dropped when it
- * ends, with each login's database layer over the clone.
- */
+/** Each case gets a fresh clone of the installation for this set of login contracts. */
+const fixture = Template.database({
+	declaredIn: import.meta,
+	name: NEED,
+	content: [T.owner.contractId, T.bot.contractId, T.refresh.contractId],
+	from: Template.cluster,
+	budget: ledgerNeedBudget,
+	build: ({ member, name }) => Effect.scoped(installed(member, name))
+})
+
+const fresh = Database.fresh(fixture)
+
 export const ledgerNeed: Need<LedgerUnderTest> = {
 	key: NEED,
 	budget: ledgerNeedBudget,
-	runNeeds: [],
-	open: Effect.map(
-		Effect.gen(function* () {
-			const member = yield* leasedMember()
-			const installation = yield* installed(member)
-			const serial = yield* Ref.make(0)
-			return { member, installation, serial }
-		}),
-		({ member, installation, serial }) =>
-			Effect.flatMap(cloned(member, installation, Ref.updateAndGet(serial, Num.increment)), (db) =>
-				contextsOf(member, installation, db)
-			)
+	runNeeds: fresh.runNeeds,
+	open: Effect.map(fresh.open, (clone) =>
+		Effect.flatMap(clone, ({ member, name }) => contextsOf(member, name))
 	)
 }

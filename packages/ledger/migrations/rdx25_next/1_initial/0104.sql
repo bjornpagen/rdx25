@@ -1,0 +1,1 @@
+CREATE TYPE "__grizzle__rdx25_next".t__5halgg2bvobepursuzgir73fzwva7zhaljv2xyodz2liijolb6fa AS ("asOf" date, "character" "rdx25_account"."Character", "dollars" "rdx25_account"."Balance", "year" "rdx25_config"."TaxYear");

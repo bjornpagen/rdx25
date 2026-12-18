@@ -11,8 +11,19 @@ export default defineConfig(
 		ignorePatterns: [
 			"vendor/**",
 			"packages/backtest/history/**",
-			"packages/cli/**",
-			"packages/ledger/migrations/**"
+
+			"packages/ledger/migrations/**",
+			"packages/ledger/admin/rdx25_next.ts",
+			"packages/ledger/src/account.schema.g.d.ts",
+			"packages/ledger/src/account.schema.g.js",
+			"packages/ledger/src/config.schema.g.d.ts",
+			"packages/ledger/src/config.schema.g.js",
+			"packages/ledger/src/desk.schema.g.d.ts",
+			"packages/ledger/src/desk.schema.g.js",
+			"packages/ledger/src/logins.schema.g.d.ts",
+			"packages/ledger/src/logins.schema.g.js",
+			"packages/ledger/src/sec.schema.g.d.ts",
+			"packages/ledger/src/sec.schema.g.js"
 		],
 		restrictedImports: {
 			paths: [
@@ -36,7 +47,7 @@ export default defineConfig(
 					"packages/adapters/src/gmail.ts",
 					"packages/adapters/src/oauth.ts",
 					"packages/bot/src/run.ts",
-					"packages/ledger/src/gate.ts"
+					"packages/ledger/src/ledger.ts"
 				]
 			},
 			"brands-sole-mint": { mints: [] },
@@ -64,45 +75,33 @@ export default defineConfig(
 					{
 						module: "@bjornpagen/grizzle",
 						guards: { kind: "module" },
-						doors: [
-							"packages/ledger/grizzle.config.ts",
-							"packages/ledger/src/account.ts",
-							"packages/ledger/src/config.ts",
-							"packages/ledger/src/configuration.ts",
-							"packages/ledger/src/desk.ts",
-							"packages/ledger/src/domains.ts",
-							"packages/ledger/src/facts.ts",
-							"packages/ledger/src/installations.ts",
-							"packages/ledger/src/logins.ts",
-							"packages/ledger/src/sec.ts",
-							"packages/ledger/test/grizzle.config.ts",
-							"packages/ledger/test/ledger.fixtures.ts"
-						],
-						message:
-							"grizzle's authoring DSL is for schema and migration modules only; runtime modules use @bjornpagen/grizzle/runtime."
+						doors: ["packages/ledger/grizzle.config.ts"],
+						message: "Only the Grizzle configuration imports the compiler."
 					},
 					{
-						module: "@bjornpagen/grizzle/runtime",
+						module: "@bjornpagen/grizzle/schema",
 						guards: { kind: "module" },
 						doors: [
-							"packages/ledger/src/gate.ts",
-							"packages/ledger/src/ingest.ts",
-							"packages/ledger/src/keys.ts",
+							"packages/ledger/src/account.schema.ts",
+							"packages/ledger/src/config.schema.ts",
+							"packages/ledger/src/constants.schema.ts",
+							"packages/ledger/src/desk.schema.ts",
+							"packages/ledger/src/domains.schema.ts",
+							"packages/ledger/src/logins.schema.ts",
+							"packages/ledger/src/scales.schema.ts",
+							"packages/ledger/src/sec.schema.ts"
+						],
+						message: "Define the database schema in the ledger schema modules."
+					},
+					{
+						module: "@bjornpagen/grizzle/run",
+						guards: { kind: "module" },
+						doors: [
 							"packages/ledger/src/ledger.ts",
 							"packages/ledger/src/owner.ts",
-							"packages/ledger/src/wire.ts",
-							"packages/ledger/test/gate.fixtures.ts",
-							"packages/ledger/test/grizzle.config.ts",
-							"packages/ledger/test/ledger.fixtures.ts"
+							"packages/ledger/src/ingest.ts"
 						],
-						message:
-							"grizzle's runtime, which serves each login its committed workload, is the ledger's: only the logins' runtime modules (gate.ts, keys.ts, wire.ts, ledger.ts, owner.ts, ingest.ts) and properties' fixtures import it."
-					},
-					{
-						module: "@bjornpagen/grizzle/http",
-						guards: { kind: "module" },
-						doors: ["packages/ledger/src/owner.ts"],
-						message: "grizzle's HTTP door is served only through packages/ledger/src/owner.ts."
+						message: "Database sessions belong to the ledger package."
 					}
 				]
 			},

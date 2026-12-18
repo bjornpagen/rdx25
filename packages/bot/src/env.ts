@@ -54,18 +54,21 @@ export const ownerEnvironment = Effect.gen(function* () {
 
 /**
  * A Worker's environment, its bindings: RDX25_GATE_SECRET, the secret the database gate admits the Worker by;
- * RDX25_LEDGER_URL, the WebSocket URL of the database gate; GOOGLE_OIDC, the Cloudflare `oidc_tokens` binding;
+ * GOOGLE_OIDC, the Cloudflare `oidc_tokens` binding;
  * GOOGLE_WIF_PROVIDER, the workload identity provider's resource name (Google's token service audience);
  * GOOGLE_MAIL_ACCOUNT, the mail service account's address; and RDX25_LEDGER_DATABASE.
  */
-export const workerEnvironment = Effect.fn("rdx25.bot.env.worker")(function* (bindings: unknown) {
+export const workerEnvironment = Effect.fn("rdx25.bot.env.worker")(function* (
+	bindings: unknown,
+	waitUntil: (promise: Promise<unknown>) => void
+) {
 	const gate = yield* Config.Redacted("RDX25_GATE_SECRET")
 	const oidc = oidcBindingOf(bindings)
 	const found: WorkerEnvironment = {
 		ledger: {
 			via: {
 				kind: "gate",
-				url: yield* Config.NonEmptyString("RDX25_LEDGER_URL"),
+				waitUntil,
 				secret: gate
 			},
 			database: yield* database

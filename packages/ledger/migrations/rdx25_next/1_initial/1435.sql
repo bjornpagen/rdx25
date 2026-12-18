@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_account"."Dividends" ENABLE ROW LEVEL SECURITY;

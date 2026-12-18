@@ -1,0 +1,10 @@
+GRANT "rdx25_next__internals" TO CURRENT_USER WITH INHERIT TRUE, SET TRUE;
+GRANT CREATE ON SCHEMA "__grizzle__rdx25_next" TO "rdx25_next__internals";
+CREATE FUNCTION "__grizzle__rdx25_next".handshake() RETURNS TABLE (recorded text) LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = on SET plan_cache_mode = force_generic_plan SET pg_plan_advice.advice = '' SET TimeZone = 'UTC' SET DateStyle = 'ISO, YMD' SET IntervalStyle = 'postgres' SET extra_float_digits = 1 AS E'SELECT g__0.advice_mode AS recorded FROM "__grizzle__rdx25_next".installation AS g__0';
+REVOKE ALL ON FUNCTION "__grizzle__rdx25_next".handshake() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION "__grizzle__rdx25_next".handshake() TO "l__rdx25_next__refresh";
+GRANT EXECUTE ON FUNCTION "__grizzle__rdx25_next".handshake() TO "l__rdx25_next__owner";
+GRANT EXECUTE ON FUNCTION "__grizzle__rdx25_next".handshake() TO "l__rdx25_next__bot";
+ALTER FUNCTION "__grizzle__rdx25_next".handshake() OWNER TO "rdx25_next__internals";
+REVOKE CREATE ON SCHEMA "__grizzle__rdx25_next" FROM "rdx25_next__internals";
+REVOKE "rdx25_next__internals" FROM CURRENT_USER;

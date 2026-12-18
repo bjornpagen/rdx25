@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_account"."Split" ENABLE ROW LEVEL SECURITY;

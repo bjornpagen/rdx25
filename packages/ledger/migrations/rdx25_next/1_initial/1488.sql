@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_sec"."Refresh" ENABLE ROW LEVEL SECURITY;

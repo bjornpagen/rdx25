@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_account"."CarriedIn" ENABLE ROW LEVEL SECURITY;

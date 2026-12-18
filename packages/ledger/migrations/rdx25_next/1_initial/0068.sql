@@ -1,0 +1,1 @@
+CREATE TYPE "__grizzle__rdx25_next".t__ybhbtopl72gz42bmkorzijxxte22xkaumoxajoqdpee47aujbrva AS ("cik" "rdx25_config"."Cik", "day" date, "lot" text, "seq" int8, "shares" "rdx25_account"."Shares", "tick" "rdx25_account"."Instant");

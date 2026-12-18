@@ -21,7 +21,18 @@
 		".claude/**",
 		"vendor/**",
 		"packages/backtest/history/**",
-		"packages/cli/**",
-		"packages/ledger/migrations/**"
+		"packages/ledger/migrations/**",
+		"packages/ledger/admin/rdx25_next.ts",
+		"packages/ledger/src/account.schema.g.d.ts",
+		"packages/ledger/src/account.schema.g.js",
+		"packages/ledger/src/config.schema.g.d.ts",
+		"packages/ledger/src/config.schema.g.js",
+		"packages/ledger/src/desk.schema.g.d.ts",
+		"packages/ledger/src/desk.schema.g.js",
+		"packages/ledger/src/logins.schema.g.d.ts",
+		"packages/ledger/src/logins.schema.g.js",
+		"packages/ledger/src/sec.schema.g.d.ts",
+		"packages/ledger/src/sec.schema.g.js",
+		"packages/ledger/grizzle.generated.json"
 	]
 }

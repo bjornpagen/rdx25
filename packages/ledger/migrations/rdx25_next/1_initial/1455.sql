@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_config"."HandShares" ENABLE ROW LEVEL SECURITY;

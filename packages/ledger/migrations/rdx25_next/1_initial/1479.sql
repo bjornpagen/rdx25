@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_next"."Purchase" ENABLE ROW LEVEL SECURITY;

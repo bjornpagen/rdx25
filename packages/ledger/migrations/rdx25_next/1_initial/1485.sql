@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_sec"."AnnualIntensity" ENABLE ROW LEVEL SECURITY;

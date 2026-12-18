@@ -1,0 +1,1 @@
+CREATE TYPE "__grizzle__rdx25_next".t__rs2gyksgp3cyyfz5tpkzunod3prfbgm2ltoqtto5v2dloftzaawq AS ("brokerLot" text, "cik" "rdx25_config"."Cik", "day" "rdx25_next"."TradingDay", "lot" text, "part" int8);

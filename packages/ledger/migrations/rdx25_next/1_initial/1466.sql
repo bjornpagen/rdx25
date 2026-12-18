@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_next"."Awaiting" ENABLE ROW LEVEL SECURITY;

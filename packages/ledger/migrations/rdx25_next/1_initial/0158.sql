@@ -1,0 +1,1 @@
+CREATE TYPE "__grizzle__rdx25_next".t__dcpecunp4zlys7s75tpja6wo7wp5kpmctri5qtsfa23ie5tehxza AS ("approval" text, "cik" "rdx25_config"."Cik", "on" "rdx25_next"."TradingDay", "part" int8, "side" "rdx25_next"."Side");

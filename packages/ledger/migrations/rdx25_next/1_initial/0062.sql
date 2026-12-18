@@ -1,0 +1,1 @@
+CREATE DOMAIN "rdx25_config"."Cik" AS text NOT NULL CONSTRAINT "bytes__check" CHECK (pg_catalog.octet_length(VALUE) <= 40) CONSTRAINT "nfc__check" CHECK (VALUE IS NFC NORMALIZED) CONSTRAINT "pattern__check" CHECK (VALUE ~ E'^[\\u0001-\\uD7FF\\uE000-\\U0010FFFF]{10}$') CONSTRAINT "predicate__check" CHECK (VALUE ~ (E'(?cp)' || E'^[0-9]{10}$'::text));

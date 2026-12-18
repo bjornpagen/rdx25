@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_sec"."CoverCount" ENABLE ROW LEVEL SECURITY;

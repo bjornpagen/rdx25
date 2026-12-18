@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_config"."RdOverride" ENABLE ROW LEVEL SECURITY;

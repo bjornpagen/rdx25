@@ -1,10 +1,11 @@
 import { localCluster } from "@bjornpagen/testing/pg"
+import { Array as Arr, String as Str } from "effect"
+import * as T from "#logins.schema.g.js"
 
 /**
  * What rdx25's local clusters share, which the testing library makes, starts and checks (`@bjornpagen/testing/pg`):
  * the PostgreSQL 19 whose `pg_config` is on PATH, owned by `rdx25_owner`, preloading `pg_plan_advice` for grizzle
- * sessions, and granting the two parameters grizzle's installation sets. Every client of rdx25's signs in over
- * verify-full TLS with SCRAM, as grizzle requires.
+ * sessions, and granting the two parameters grizzle's installation sets. Tests use local sockets and isolated login roles.
  */
 const shared = {
 	owner: "rdx25_owner",
@@ -47,21 +48,20 @@ export const developmentCluster = localCluster({
  */
 const busyBackendBytes = 102_005_760
 
-/** First port claimed by rdx25 throwaway test families (above wagie-test's 21,000, below ephemeral 32,768). */
-const testFirstPort = 22_000
-
 /**
  * The test cluster family whose template the ledger's properties clone a database from for each case:
- * throwaway, one member, sized for a full run's workers.
+ * one isolated cluster per worker so the native login names cannot collide.
  */
 export const testCluster = localCluster({
 	...shared,
+	/** Separate each set of login contracts because PostgreSQL roles are shared across databases. */
+	template: `test_${Arr.join(Arr.map([T.owner.contractId, T.bot.contractId, T.refresh.contractId], Str.slice(0, 12)), "_")}`,
 	unit: "rdx25-test",
-	network: { kind: "tls", from: testFirstPort },
+	network: { kind: "socket" },
 	durability: "throwaway",
 	sizing: {
 		kind: "workers",
-		family: { kind: "one" },
+		family: { kind: "spread", workersPerMember: 1 },
 		connections: { kind: "capacity", backendBytes: busyBackendBytes },
 		replication: { kind: "default" },
 		sharedBuffers: { kind: "default" },

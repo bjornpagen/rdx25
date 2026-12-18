@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_account"."Adopted" ENABLE ROW LEVEL SECURITY;

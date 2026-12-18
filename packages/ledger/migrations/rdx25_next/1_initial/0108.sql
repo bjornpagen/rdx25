@@ -1,0 +1,1 @@
+CREATE TYPE "__grizzle__rdx25_next".t__6wacvonajpy2d6y73uznleqxxttmd5brhbof2asbguyowmuy64ra AS ("cik" "rdx25_config"."Cik", "edition" "rdx25_config"."EditionNo", "intensity" "rdx25_config"."Fraction", "price" "rdx25_config"."Factor", "shares" "rdx25_config"."Count", "ticker" "rdx25_config"."Ticker");

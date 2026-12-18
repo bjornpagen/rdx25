@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_config"."Sender" ENABLE ROW LEVEL SECURITY;

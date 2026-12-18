@@ -1,0 +1,1 @@
+CREATE TYPE "__grizzle__rdx25_next".t__f7vmxm3svmn5yebxxxa453sjvsi4kdkn4bskmhkhx7j6y4f3qiaa AS ("buffer" "rdx25_config"."Count", "edition" "rdx25_config"."EditionNo", "enter" "rdx25_config"."Fraction", "persist" "rdx25_config"."Count", "rankWindow" "rdx25_config"."Count", "size" "rdx25_config"."Count", "stay" "rdx25_config"."Fraction");

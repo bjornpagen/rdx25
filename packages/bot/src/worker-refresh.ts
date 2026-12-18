@@ -16,10 +16,11 @@ type ScheduledController = Readonly<{ noRetry: () => void }>
  * The ledger through the database gate under the refresh's login, SEC under the configured User-Agent, Gmail and fetch: every
  * service the refresh needs, from the Worker's bindings.
  */
-const servicesOf = (bindings: unknown) =>
+type WorkerContext = Readonly<{ waitUntil: (promise: Promise<unknown>) => void }>
+const servicesOf = (bindings: unknown, context: WorkerContext) =>
 	Layer.unwrap(
 		Effect.gen(function* () {
-			const env = yield* workerEnvironment(bindings)
+			const env = yield* workerEnvironment(bindings, (promise) => context.waitUntil(promise))
 			const userAgent = yield* secUserAgent
 			return Layer.mergeAll(
 				secLive({ userAgent }),
@@ -61,10 +62,10 @@ export default {
 			dispatch.pipe(Effect.provide(Layer.merge(FetchHttpClient.layer, configOf(bindings))))
 		)
 	},
-	fetch: (request: Request, bindings: unknown) =>
+	fetch: (request: Request, bindings: unknown, context: WorkerContext) =>
 		Effect.runPromise(
 			answer(request, Effect.scoped(refreshJob)).pipe(
-				Effect.provide(Layer.merge(servicesOf(bindings), configOf(bindings)))
+				Effect.provide(Layer.merge(servicesOf(bindings, context), configOf(bindings)))
 			)
 		)
 }

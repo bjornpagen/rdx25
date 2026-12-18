@@ -1,0 +1,1 @@
+CREATE ROLE "r__rdx25_next__refresher" NOLOGIN NOINHERIT NOBYPASSRLS;

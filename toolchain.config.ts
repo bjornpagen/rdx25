@@ -116,10 +116,17 @@ export default toolchain({
 			unstableApiUsage: "Effect's whole Node platform layer is marked unstable"
 		}
 	},
+	/** The workspace gate first reproduces every Grizzle artifact. Only these exact compiler outputs are JavaScript. */
 	exceptions: [
 		{
-			rule: "effect-free-packages",
-			files: ["packages/cli/tsconfig.json", "packages/cli/tsconfig.build.json"]
+			rule: "ts-only-extensions",
+			files: [
+				"packages/ledger/src/account.schema.g.js",
+				"packages/ledger/src/config.schema.g.js",
+				"packages/ledger/src/desk.schema.g.js",
+				"packages/ledger/src/logins.schema.g.js",
+				"packages/ledger/src/sec.schema.g.js"
+			]
 		}
 	],
 	effectFree: [],

@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_next"."Decided" ENABLE ROW LEVEL SECURITY;

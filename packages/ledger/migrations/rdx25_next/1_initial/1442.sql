@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_account"."Relief" ENABLE ROW LEVEL SECURITY;

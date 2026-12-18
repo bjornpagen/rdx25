@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_next"."Paired" ENABLE ROW LEVEL SECURITY;

@@ -188,16 +188,7 @@
 				"allowedUnstableApis": [],
 				"allowedExperimentalApis": [],
 				"allowedDuplicatedPackages": [],
-				"overrides": [
-					{
-						"include": ["packages/bot/src/serve-owner.ts"],
-						"options": {
-							"diagnosticSeverity": {
-								"nodeBuiltinImport": "off"
-							}
-						}
-					}
-				]
+				"overrides": []
 			}
 		]
 	},

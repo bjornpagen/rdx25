@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_account"."Issuer" ENABLE ROW LEVEL SECURITY;

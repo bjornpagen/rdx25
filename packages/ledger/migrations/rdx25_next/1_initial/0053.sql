@@ -1,0 +1,1 @@
+CREATE TABLE "rdx25_account"."Roth" ("asOf" date CONSTRAINT "asOf__not_null" NOT NULL, "dollars" numeric(18, 6) CONSTRAINT "dollars__not_null" NOT NULL, CONSTRAINT "Roth__pkey" PRIMARY KEY ("asOf"), CONSTRAINT "dollars__predicate__check" CHECK ("dollars" >= 0::numeric(18, 6))) USING heap;

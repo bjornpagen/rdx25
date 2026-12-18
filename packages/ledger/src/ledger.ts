@@ -1,4 +1,4 @@
-import * as gRuntime from "@bjornpagen/grizzle/runtime"
+import * as gRun from "@bjornpagen/grizzle/run"
 import type { Gate, Side } from "@rdx25/core/execution"
 import {
 	Cik,
@@ -9,118 +9,69 @@ import {
 	type Relief,
 	type SaleReason
 } from "@rdx25/core/model"
-import {
-	Array as Arr,
-	BigDecimal,
-	Clock,
-	Effect,
-	Layer,
-	Option,
-	Order,
-	type Redacted,
-	Result
-} from "effect"
+import { Array as Arr, BigDecimal, Clock, Effect, Layer, Option, Order, Redacted } from "effect"
 import { FetchHttpClient } from "effect/http"
-import pgDriver from "pg"
 import {
 	configurationOf,
 	type Configuration,
 	type EditionHeader,
-	editionParams,
 	headerOf
 } from "#configuration.ts"
-import type { Mail, Refusal, Solve, Stage, Verdict } from "#desk.ts"
+import type { Mail, Refusal, Solve, Stage, Verdict } from "#desk.schema.ts"
 import { type Facts, factsOf } from "#facts.ts"
-import { gateWebSocket } from "#gate.ts"
-import {
-	cikOf,
-	countOf,
-	dollarsOf,
-	editionOf,
-	FRACTION_SCALE,
-	feesOf,
-	fractionOf,
-	holdingOf,
-	instantOf,
-	priceOf,
-	refreshDayOf,
-	sharesOf,
-	streakOf,
-	tradingDayOf
-} from "#keys.ts"
-import Bot from "#migrations/config/served/bot.ts"
-import {
-	calendarOf,
-	dayOfCalendar,
-	dayOfEpoch,
-	decimalOf,
-	numericOf,
-	numericOfNumber
-} from "#wire.ts"
+import * as T from "#logins.schema.g.js"
+import { FRACTION_SCALE } from "#scales.schema.ts"
+import { dayOfEpoch, decimalOf, numericOf, numericOfNumber } from "#wire.ts"
 
-/**
- * How a program reaches the ledger: over the cluster's own Unix socket, signed in by peer as the operating-system
- * account the kernel names (an owner's command on a machine that holds the socket or a forward of it), or through
- * cloudflare-gate's WebSocket door, admitted by the program's gate secret, which holds the session to the one login
- * the gate maps the secret to (a Worker). Neither carries a password: the ledger has none.
- */
 export type LedgerVia =
-	| Readonly<{ kind: "socket"; directory: string; port: number }>
-	| Readonly<{ kind: "gate"; url: string; secret: Redacted.Redacted }>
+	| Readonly<{ readonly kind: "socket"; readonly directory: string; readonly port: number }>
+	| Readonly<{
+			readonly kind: "gate"
+			readonly waitUntil: (promise: Promise<unknown>) => void
+			readonly secret: Redacted.Redacted
+	  }>
 
-/** Where a login reaches the ledger: the way in, and the database. */
-export type LedgerConnection = Readonly<{ via: LedgerVia; database: string }>
+export type LedgerConnection = Readonly<{
+	readonly via: LedgerVia
+	readonly database: string
+}>
 
-const BOT_SLA = Result.getOrThrow(gRuntime.Sla.parse("30 seconds"))
-
-/**
- * Where a login's sessions go and how they sign in: the cluster's socket, signed in by peer; or the gate's WebSocket
- * under the program's gate secret, which the gate admits and holds to the login it maps the secret to.
- */
-export const connectionOf = (
-	connection: LedgerConnection
-): Effect.Effect<gRuntime.DbConnection> => {
-	switch (connection.via.kind) {
+export const loginLayer = <L extends string>(
+	login: gRun.Login<L, unknown>,
+	{ via, database }: LedgerConnection
+) => {
+	const deploymentId = login.contractId
+	const connect = (reach: gRun.Reach, credential: gRun.Credential, host: gRun.Host) =>
+		gRun.NodeDb.layer({ login, reach, credential, host, deploymentId })
+	switch (via.kind) {
 		case "socket":
-			return Effect.succeed({
-				driver: pgDriver,
-				transport: {
-					kind: "unixSocket",
-					directory: connection.via.directory,
-					port: connection.via.port
-				},
-				database: connection.database,
-				roleSpace: { kind: "stems" }
-			})
-		case "gate": {
-			const { url, secret } = connection.via
-			const { database } = connection
-			return Effect.gen(function* () {
-				const fetch = yield* FetchHttpClient.Fetch
-				const reached: gRuntime.DbConnection = {
-					driver: pgDriver,
-					transport: { kind: "webSocket", url, open: gateWebSocket(fetch, secret) },
-					database,
-					roleSpace: { kind: "stems" }
-				}
-				return reached
-			})
-		}
+			return connect(
+				{ tag: "Socket", directory: via.directory, port: via.port, database },
+				{ tag: "Peer" },
+				{ tag: "LongLived" }
+			)
+		case "gate":
+			return FetchHttpClient.Fetch.pipe(
+				Effect.map((fetch) =>
+					connect(
+						{
+							tag: "Gate",
+							endpoint: "https://db.bjornpagen.com/",
+							database,
+							fetch,
+							authorization: Redacted.make(`Bearer ${Redacted.value(via.secret)}`)
+						},
+						{ tag: "Peer" },
+						{ tag: "Freezable", waitUntil: via.waitUntil }
+					)
+				),
+				Layer.unwrap
+			)
 	}
 }
 
-/** The bot's database layer over the ledger: its login's served workload, one instance. */
-export const botLayer = (connection: LedgerConnection) =>
-	connectionOf(connection).pipe(
-		Effect.map((reached) =>
-			gRuntime.DbLayer.make({
-				...reached,
-				login: Bot,
-				pool: { kind: "kept", instances: 1 }
-			})
-		),
-		Layer.unwrap
-	)
+export const botLayer = (connection: LedgerConnection) => loginLayer(T.bot, connection)
+const keeper = gRun.principal(T.bot.roles.keeper, {})
 
 /**
  * One event of the log (§6.1), by kind, every amount exact and as the broker states it: a purchase filled for the bot's
@@ -230,27 +181,27 @@ export type RunOutcome =
 	| Readonly<{ kind: "closed" }>
 	| Readonly<{ kind: "crashed"; stage: Stage }>
 
-/**
- * What became of a write: stored; already there, an exact repeat; refused by the ledger's rules, naming them; or
- * refused for a row outside what the login writes, naming its relation.
- */
 export type Written =
 	| Readonly<{ kind: "accepted" }>
 	| Readonly<{ kind: "unchanged" }>
-	| Readonly<{ kind: "refused"; broken: gRuntime.BrokenLaws }>
-	| Readonly<{ kind: "outside"; relation: string }>
+	| Readonly<{ kind: "refused"; constraint: string }>
 
-/** A write's outcome as the ledger answered it, before any refusal. */
-export const writtenOf = (written: Readonly<{ _tag: "accepted" | "unchanged" }>): Written => ({
-	kind: written._tag
-})
-
-/** The refusals a write can meet, each as what became of it: the laws it broke, or the relation it wrote outside of. */
+/** The generated read-back spans every inserted relation, including empty inputs and exact replays. */
+export const writtenOf = ({ changes }: T.finish$Row): Written =>
+	Arr.some(changes, (row) => row.changed) ? { kind: "accepted" } : { kind: "unchanged" }
 export const refusals = {
-	refused: (error: Readonly<{ refused: gRuntime.BrokenLaws }>) =>
-		Effect.succeed<Written>({ kind: "refused", broken: error.refused }),
-	outsideWorld: (error: Readonly<{ relation: string }>) =>
-		Effect.succeed<Written>({ kind: "outside", relation: error.relation })
+	DomainRefused: (error: gRun.DomainRefused) =>
+		Effect.succeed<Written>({
+			kind: "refused",
+			constraint: `domain ${error.schema}.${error.domain}`
+		}),
+	InputRefused: (error: gRun.InputRefused) =>
+		Effect.succeed<Written>({
+			kind: "refused",
+			constraint: `input ${Arr.join(error.fault.path, ".")} ${error.fault.fault}`
+		}),
+	Refused: (error: gRun.Refused) =>
+		Effect.succeed<Written>({ kind: "refused", constraint: error.constraint })
 } as const
 
 const byName = Order.mapInput(Order.String, ([cik]: readonly [Cik, Standing]) => cik)
@@ -293,16 +244,13 @@ export const carriedOf = (membership: Membership): Carried => ({
 })
 
 /** The ledger's instant of now: the clock's, in epoch microseconds. */
-const now = Effect.map(Clock.currentTimeNanos, (nanos) => instantOf(nanos / 1000n))
-
-/** A trading day as a parameter or a field of the desk. */
-const tradingDay = (day: Day) => tradingDayOf(calendarOf(day))
+const now = Effect.map(Clock.currentTimeNanos, (nanos) => nanos / 1000n)
 
 /** A standing as the ledger stores it. */
-const standingRow = (standing: Standing) =>
+const standingRow = (standing: Standing): T.decide$Input["stood"][number]["standing"] =>
 	standing.kind === "member"
 		? { tag: standing.kind }
-		: { tag: standing.kind, days: streakOf(BigInt(standing.days)) }
+		: { tag: standing.kind, days: BigInt(standing.days) }
 
 /** A standing the ledger stored. */
 const standingOf = (
@@ -311,10 +259,7 @@ const standingOf = (
 	stored.tag === "member" ? { kind: "member" } : { kind: stored.tag, days: Number(stored.days) }
 
 /** The rows of one tick's events, each kind's detail rows apart, every event at its place in the tick. */
-const recordRowsOf = (
-	at: ReturnType<typeof instantOf<bigint>>,
-	events: ReadonlyArray<Recorded>
-) => {
+const recordRowsOf = (at: bigint, events: ReadonlyArray<Recorded>): T.record$Input => {
 	const placed = Arr.map(events, (event, seq) => ({ tick: at, seq: BigInt(seq), event }))
 	const bought = Arr.flatMap(placed, ({ tick, seq, event }) =>
 		event.kind === "Bought" ? [{ tick, seq, event }] : []
@@ -326,84 +271,81 @@ const recordRowsOf = (
 		event.kind === "Adopted" ? [{ tick, seq, event }] : []
 	)
 	return {
-		Issuer: Arr.map(Arr.dedupe(Arr.map(events, (event) => event.cik)), (cik) => ({
-			cik: cikOf(cik)
+		issuer: Arr.map(Arr.dedupe(Arr.map(events, (event) => event.cik)), (cik) => ({
+			cik: cik
 		})),
-		Tick: [{ at }],
-		Event: Arr.map(placed, ({ tick, seq, event }) => ({ tick, seq, kind: event.kind })),
-		Bought: Arr.map(bought, ({ tick, seq, event }) => ({
+		tick: [{ at }],
+		event: Arr.map(placed, ({ tick, seq, event }) => ({ tick, seq, kind: event.kind })),
+		bought: Arr.map(bought, ({ tick, seq, event }) => ({
 			tick,
 			seq,
 			lot: event.lot,
-			day: calendarOf(event.day),
-			cik: cikOf(event.cik),
-			shares: event.shares.pipe(numericOf, sharesOf),
-			price: event.price.pipe(numericOf, priceOf),
-			notional: event.notional.pipe(numericOf, dollarsOf),
-			fees: event.fees.pipe(numericOf, feesOf)
+			day: event.day,
+			cik: event.cik,
+			shares: event.shares.pipe(numericOf),
+			price: event.price.pipe(numericOf),
+			notional: event.notional.pipe(numericOf),
+			fees: event.fees.pipe(numericOf)
 		})),
-		Sold: Arr.map(sold, ({ tick, seq, event }) => ({
+		sold: Arr.map(sold, ({ tick, seq, event }) => ({
 			tick,
 			seq,
 			order: event.order,
-			day: calendarOf(event.day),
-			cik: cikOf(event.cik),
-			price: event.price.pipe(numericOf, priceOf),
-			notional: event.notional.pipe(numericOf, dollarsOf),
-			fees: event.fees.pipe(numericOf, feesOf)
+			day: event.day,
+			cik: event.cik,
+			price: event.price.pipe(numericOf),
+			notional: event.notional.pipe(numericOf),
+			fees: event.fees.pipe(numericOf)
 		})),
-		Relief: Arr.flatMap(sold, ({ tick, seq, event }) =>
+		relief: Arr.flatMap(sold, ({ tick, seq, event }) =>
 			Arr.map(event.lots, (relief) => ({
 				tick,
 				seq,
 				lot: relief.lot,
-				cik: cikOf(event.cik),
-				day: calendarOf(event.day),
-				shares: relief.shares.pipe(numericOf, sharesOf)
+				cik: event.cik,
+				day: event.day,
+				shares: relief.shares.pipe(numericOf)
 			}))
 		),
-		Adopted: Arr.map(adopted, ({ tick, seq, event }) => ({
+		adopted: Arr.map(adopted, ({ tick, seq, event }) => ({
 			tick,
 			seq,
 			lot: event.lot,
-			acquired: calendarOf(event.acquired),
-			cik: cikOf(event.cik),
-			shares: event.shares.pipe(numericOf, sharesOf),
-			cost: event.cost.pipe(numericOf, dollarsOf)
+			acquired: event.acquired,
+			cik: event.cik,
+			shares: event.shares.pipe(numericOf),
+			cost: event.cost.pipe(numericOf)
 		})),
-		Lot: [
+		lot: [
 			...Arr.map(bought, ({ event }) => ({
 				id: event.lot,
-				cik: cikOf(event.cik),
-				opened: calendarOf(event.day),
+				cik: event.cik,
+				opened: event.day,
 				opening: "Bought" as const
 			})),
 			...Arr.map(adopted, ({ event }) => ({
 				id: event.lot,
-				cik: cikOf(event.cik),
-				opened: calendarOf(event.acquired),
+				cik: event.cik,
+				opened: event.acquired,
 				opening: "Adopted" as const
 			}))
 		],
-		Split: Arr.flatMap(placed, ({ tick, seq, event }) =>
+		split: Arr.flatMap(placed, ({ tick, seq, event }) =>
 			event.kind === "Split"
 				? [
 						{
 							tick,
 							seq,
-							day: calendarOf(event.day),
-							cik: cikOf(event.cik),
-							issued: countOf(event.issued),
-							surrendered: countOf(event.surrendered)
+							day: event.day,
+							cik: event.cik,
+							issued: event.issued,
+							surrendered: event.surrendered
 						}
 					]
 				: []
 		)
 	}
 }
-
-/** The one answer a read of the whole of something delivers. */
-const whole = <A>(read: Iterable<A>): A => Option.getOrThrow(Arr.head(Arr.fromIterable(read)))
 
 /**
  * Begins a run of a trading day: the run at the clock's instant, which names the run in every claim it holds and in its
@@ -412,43 +354,37 @@ const whole = <A>(read: Iterable<A>): A => Option.getOrThrow(Arr.head(Arr.fromIt
 export const begin = Effect.fn("rdx25.ledger.begin")(
 	function* (day: Day) {
 		const at = yield* now
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-		yield* db.workload.begin.once({
-			params: {},
-			facts: { insert: { Run: [{ at, day: calendarOf(day) }] } }
-		})
+		yield* gRun.write(T.begin, { run: [{ at, day }] }, keeper)
 		return at
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /** Records what a run came to. */
 export const finish = Effect.fn("rdx25.ledger.finish")(
 	function* (run: bigint, outcome: RunOutcome) {
-		const at = instantOf(run)
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-		return yield* db.workload.finish
-			.once({
-				params: {},
-				facts: {
-					insert: {
-						Finished: [
-							{
-								at,
-								outcome:
-									outcome.kind === "crashed"
-										? { tag: outcome.kind, stage: outcome.stage }
-										: { tag: outcome.kind }
-							}
-						]
-					}
-				}
-			})
+		const at = run
+		return yield* gRun
+			.write(
+				T.finish,
+				{
+					finished: [
+						{
+							at,
+							outcome:
+								outcome.kind === "crashed"
+									? { tag: outcome.kind, stage: outcome.stage }
+									: { tag: outcome.kind }
+						}
+					]
+				},
+				keeper
+			)
 			.pipe(Effect.map(writtenOf), Effect.catchTags(refusals))
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /**
@@ -458,85 +394,83 @@ export const finish = Effect.fn("rdx25.ledger.finish")(
  */
 export const decide = Effect.fn("rdx25.ledger.decide")(
 	function* (run: bigint, decided: DecidedDay) {
-		const at = instantOf(run)
-		const day = tradingDay(decided.day)
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-		return yield* db.workload.decide
-			.once({
-				params: {},
-				facts: {
-					insert: {
-						Decided: [
-							{
+		const at = run
+		const day = decided.day
+		return yield* gRun
+			.write(
+				T.decide,
+				{
+					decided: [
+						{
+							day,
+							at,
+							edition: decided.edition,
+							refresh: decided.refresh,
+							total: decided.total.pipe(numericOf),
+							solve: decided.solve,
+							verdict: decided.verdict
+						}
+					],
+					stood: Arr.map(decided.membership.standings, ([cik, standing]) => ({
+						day,
+						cik,
+						standing: standingRow(standing)
+					})),
+					target: Arr.map(decided.targets, ([cik, weight]) => ({
+						day,
+						cik,
+						weight: numericOfNumber(weight, FRACTION_SCALE)
+					})),
+					held: Arr.map(decided.held, (held) => ({ day, gate: held.gate, line: held.line })),
+					purchase: Arr.map(decided.purchases, (purchase) => ({
+						day,
+						cik: purchase.cik,
+						dollars: purchase.dollars.pipe(numericOf),
+						mid: purchase.mid.pipe(numericOf)
+					})),
+					sale: Arr.map(decided.sales, (sale) => ({
+						day,
+						cik: sale.cik,
+						reason: sale.reason,
+						mid: sale.mid.pipe(numericOf)
+					})),
+					part: Arr.flatMap(decided.sales, (sale) =>
+						Arr.map(sale.parts, (_, part) => ({ day, cik: sale.cik, part: BigInt(part) }))
+					),
+					names: Arr.flatMap(decided.sales, (sale) =>
+						Arr.flatMap(sale.parts, (names, part) =>
+							Arr.map(names, (named) => ({
 								day,
-								at,
-								edition: editionOf(decided.edition),
-								refresh: refreshDayOf(calendarOf(decided.refresh)),
-								total: decided.total.pipe(numericOf, holdingOf),
-								solve: decided.solve,
-								verdict: decided.verdict
-							}
-						],
-						Stood: Arr.map(decided.membership.standings, ([cik, standing]) => ({
-							day,
-							cik: cikOf(cik),
-							standing: standingRow(standing)
-						})),
-						Target: Arr.map(decided.targets, ([cik, weight]) => ({
-							day,
-							cik: cikOf(cik),
-							weight: fractionOf(numericOfNumber(weight, FRACTION_SCALE))
-						})),
-						Held: Arr.map(decided.held, (held) => ({ day, gate: held.gate, line: held.line })),
-						Purchase: Arr.map(decided.purchases, (purchase) => ({
-							day,
-							cik: cikOf(purchase.cik),
-							dollars: purchase.dollars.pipe(numericOf, dollarsOf),
-							mid: purchase.mid.pipe(numericOf, priceOf)
-						})),
-						Sale: Arr.map(decided.sales, (sale) => ({
-							day,
-							cik: cikOf(sale.cik),
-							reason: sale.reason,
-							mid: sale.mid.pipe(numericOf, priceOf)
-						})),
-						Part: Arr.flatMap(decided.sales, (sale) =>
-							Arr.map(sale.parts, (_, part) => ({ day, cik: cikOf(sale.cik), part: BigInt(part) }))
-						),
-						Names: Arr.flatMap(decided.sales, (sale) =>
-							Arr.flatMap(sale.parts, (names, part) =>
-								Arr.map(names, (named) => ({
-									day,
-									cik: cikOf(sale.cik),
-									part: BigInt(part),
-									lot: named.lot,
-									shares: named.shares.pipe(numericOf, sharesOf)
-								}))
-							)
-						),
-						Paired: Arr.flatMap(decided.sales, (sale) =>
-							Arr.flatMap(sale.parts, (names, part) =>
-								Arr.flatMap(names, (named) =>
-									Option.fromUndefinedOr(decided.pairing.get(named.lot)).pipe(
-										Option.map((brokerLot) => ({
-											day,
-											cik: cikOf(sale.cik),
-											part: BigInt(part),
-											lot: named.lot,
-											brokerLot
-										})),
-										Option.toArray
-									)
+								cik: sale.cik,
+								part: BigInt(part),
+								lot: named.lot,
+								shares: named.shares.pipe(numericOf)
+							}))
+						)
+					),
+					paired: Arr.flatMap(decided.sales, (sale) =>
+						Arr.flatMap(sale.parts, (names, part) =>
+							Arr.flatMap(names, (named) =>
+								Option.fromUndefinedOr(decided.pairing.get(named.lot)).pipe(
+									Option.map((brokerLot) => ({
+										day,
+										cik: sale.cik,
+										part: BigInt(part),
+										lot: named.lot,
+										brokerLot
+									})),
+									Option.toArray
 								)
 							)
 						)
-					}
-				}
-			})
+					)
+				},
+				keeper
+			)
 			.pipe(Effect.map(writtenOf), Effect.catchTags(refusals))
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /**
@@ -545,22 +479,18 @@ export const decide = Effect.fn("rdx25.ledger.decide")(
  */
 export const claim = Effect.fn("rdx25.ledger.claim")(
 	function* (run: bigint, on: Day, key: PartKey) {
-		const holder = instantOf(run)
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
+		const holder = run
 		const params = {
-			on: tradingDay(on),
-			cik: cikOf(key.cik),
+			on,
+			cik: key.cik,
 			side: key.side,
 			part: BigInt(key.part)
 		}
-		const claimed = yield* db.workload.claim.once({
-			params,
-			facts: { insert: { Claim: [{ ...params, holder }] } }
-		})
-		return Arr.some(Arr.fromIterable(claimed.reads.claim), (row) => row.holder === holder)
+		const claimed = yield* gRun.write(T.claim, { ...params, holder }, keeper)
+		return claimed.claim.length === 1 && Arr.some(claimed.claim, (row) => row.holder === holder)
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /** What the broker made of one claimed part: an order placed, an approval raised, or a refusal. */
@@ -573,33 +503,31 @@ export type Answer =
 export const answer = Effect.fn("rdx25.ledger.answer")(
 	function* (on: Day, answers: ReadonlyArray<readonly [PartKey, Answer]>) {
 		const placeOf = (key: PartKey) => ({
-			on: tradingDay(on),
-			cik: cikOf(key.cik),
+			on,
+			cik: key.cik,
 			side: key.side,
 			part: BigInt(key.part)
 		})
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-		return yield* db.workload.answer
-			.once({
-				params: {},
-				facts: {
-					insert: {
-						Placed: Arr.flatMap(answers, ([key, answered]) =>
-							answered.kind === "placed" ? [{ order: answered.order, ...placeOf(key) }] : []
-						),
-						Awaiting: Arr.flatMap(answers, ([key, answered]) =>
-							answered.kind === "awaiting" ? [{ approval: answered.approval, ...placeOf(key) }] : []
-						),
-						Refused: Arr.flatMap(answers, ([key, answered]) =>
-							answered.kind === "refused" ? [{ ...placeOf(key), refusal: answered.refusal }] : []
-						)
-					}
-				}
-			})
+		return yield* gRun
+			.write(
+				T.answer,
+				{
+					placed: Arr.flatMap(answers, ([key, answered]) =>
+						answered.kind === "placed" ? [{ order: answered.order, ...placeOf(key) }] : []
+					),
+					awaiting: Arr.flatMap(answers, ([key, answered]) =>
+						answered.kind === "awaiting" ? [{ approval: answered.approval, ...placeOf(key) }] : []
+					),
+					refused: Arr.flatMap(answers, ([key, answered]) =>
+						answered.kind === "refused" ? [{ ...placeOf(key), refusal: answered.refusal }] : []
+					)
+				},
+				keeper
+			)
 			.pipe(Effect.map(writtenOf), Effect.catchTags(refusals))
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /**
@@ -613,36 +541,31 @@ export const record = Effect.fn("rdx25.ledger.record")(
 			return { kind: "unchanged" } satisfies Written
 		}
 		const at = yield* now
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-		return yield* db.workload.record
-			.once({ params: {}, facts: { insert: recordRowsOf(at, events) } })
+		return yield* gRun
+			.write(T.record, recordRowsOf(at, events), keeper)
 			.pipe(Effect.map(writtenOf), Effect.catchTags(refusals))
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /** Records an email sent for a trading day, at the clock's instant. */
 export const mailed = Effect.fn("rdx25.ledger.mailed")(
 	function* (on: Day, mail: Mail) {
 		const at = yield* now
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-		return yield* db.workload.mail
-			.once({
-				params: {},
-				facts: { insert: { Mailed: [{ on: tradingDay(on), mail, at }] } }
-			})
+		return yield* gRun
+			.write(T.mail, { mailed: [{ on, mail, at }] }, keeper)
 			.pipe(Effect.map(writtenOf), Effect.catchTags(refusals))
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /**
  * A sale's reliefs as the log holds them: at least one, which the sale's count of its lots and SaleRelievesLots hold,
  * so a sale read with none is a broken contract, a defect.
  */
-const reliefsOf = (rows: ReadonlyArray<Readonly<{ lot: string; shares: gRuntime.Numeric }>>) =>
+const reliefsOf = (rows: ReadonlyArray<Readonly<{ lot: string; shares: string }>>) =>
 	Option.liftPredicate(
 		Arr.map(rows, (relief): Relief => ({
 			lot: LotId.make(relief.lot),
@@ -660,9 +583,7 @@ const byPlace = Order.combine(
 /** The whole log in the order recorded (its ticks' instants, then each tick's numbering), in one snapshot. */
 export const history = Effect.fn("rdx25.ledger.history")(
 	function* () {
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-		const read = yield* db.workload.history.once()
-		const log = whole(read)
+		const log = yield* gRun.snapshot(T.history, {}, keeper)
 		const placed = [
 			...Arr.map(log.bought, (row) => ({
 				tick: row.tick,
@@ -670,7 +591,7 @@ export const history = Effect.fn("rdx25.ledger.history")(
 				event: {
 					kind: "Bought",
 					lot: LotId.make(row.lot),
-					day: dayOfCalendar(row.day),
+					day: dayOfEpoch(row.day),
 					cik: Cik.make(row.cik),
 					shares: decimalOf(row.shares),
 					price: decimalOf(row.price),
@@ -698,7 +619,7 @@ export const history = Effect.fn("rdx25.ledger.history")(
 				event: {
 					kind: "Adopted",
 					lot: LotId.make(row.lot),
-					acquired: dayOfCalendar(row.acquired),
+					acquired: dayOfEpoch(row.acquired),
 					cik: Cik.make(row.cik),
 					shares: decimalOf(row.shares),
 					cost: decimalOf(row.cost)
@@ -709,7 +630,7 @@ export const history = Effect.fn("rdx25.ledger.history")(
 				seq: row.seq,
 				event: {
 					kind: "Split",
-					day: dayOfCalendar(row.day),
+					day: dayOfEpoch(row.day),
 					cik: Cik.make(row.cik),
 					issued: row.issued,
 					surrendered: row.surrendered
@@ -719,7 +640,7 @@ export const history = Effect.fn("rdx25.ledger.history")(
 		return Arr.map(Arr.sort(placed, byPlace), ({ event }): Recorded => event)
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /**
@@ -728,11 +649,11 @@ export const history = Effect.fn("rdx25.ledger.history")(
  */
 export const memberships = Effect.fn("rdx25.ledger.memberships")(
 	function* (through: Day, count: number) {
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-		const rows = yield* db.workload.memberships.once({
-			params: { through: tradingDay(through), count },
-			facts: {}
-		})
+		const { memberships: rows } = yield* gRun.snapshot(
+			T.memberships,
+			{ through, count: BigInt(count) },
+			keeper
+		)
 		return Arr.map(Arr.fromIterable(rows), (row): Membership => ({
 			day: dayOfEpoch(row.day),
 			standings: Arr.sort(
@@ -745,7 +666,7 @@ export const memberships = Effect.fn("rdx25.ledger.memberships")(
 		}))
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /** One claim of a day's part: the part, and the run that holds it. */
@@ -773,32 +694,12 @@ const partKeyOf = (row: Readonly<{ cik: string; side: Side; part: bigint }>): Pa
 /** A trading day whole, as the ledger holds it, in one snapshot. */
 export const day = Effect.fn("rdx25.ledger.day")(
 	function* (on: Day) {
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-		const at = tradingDay(on)
-		const answered = yield* db.workload.day.once({
-			params: {
-				"decided.day": at,
-				"stood.day": at,
-				"targets.day": at,
-				"held.day": at,
-				"purchases.day": at,
-				"sales.day": at,
-				"parts.day": at,
-				"names.day": at,
-				"paired.day": at,
-				"claims.day": at,
-				"placed.day": at,
-				"awaiting.day": at,
-				"refused.day": at,
-				"mailed.day": at
-			},
-			facts: {}
-		})
-		const read = whole(answered)
+		const at = on
+		const read = yield* gRun.snapshot(T.oneDay, { day: at }, keeper)
 		const decided = Option.map(Arr.head(read.decided), (header): DecidedDay => ({
 			day: on,
 			edition: header.edition,
-			refresh: dayOfCalendar(header.refresh),
+			refresh: dayOfEpoch(header.refresh),
 			total: decimalOf(header.total),
 			solve: header.solve,
 			verdict: header.verdict,
@@ -812,10 +713,7 @@ export const day = Effect.fn("rdx25.ledger.day")(
 					byName
 				)
 			},
-			targets: Arr.map(
-				read.targets,
-				(row) => [Cik.make(row.cik), Number(row.weight.toString())] as const
-			),
+			targets: Arr.map(read.targets, (row) => [Cik.make(row.cik), Number(row.weight)] as const),
 			held: Arr.map(read.held, (row) => ({ gate: row.gate, line: row.line })),
 			purchases: Arr.map(read.purchases, (row) => ({
 				cik: Cik.make(row.cik),
@@ -881,7 +779,7 @@ export const day = Effect.fn("rdx25.ledger.day")(
 		return kept
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /**
@@ -898,8 +796,7 @@ export type Unrecorded = Readonly<{
 /** Every placed part of a sale whose fill the log does not hold yet, whichever run sent it. */
 export const unrecorded = Effect.fn("rdx25.ledger.unrecorded")(
 	function* () {
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-		const rows = yield* db.workload.unrecorded.once()
+		const rows = yield* gRun.read(T.unrecorded, {}, keeper)
 		return Arr.map(Arr.fromIterable(rows), (row): Unrecorded => ({
 			order: row.order,
 			on: dayOfEpoch(row.day),
@@ -908,7 +805,7 @@ export const unrecorded = Effect.fn("rdx25.ledger.unrecorded")(
 		}))
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /** An approval raised for a claimed part that no order placed from it answers yet. */
@@ -917,8 +814,7 @@ export type Pending = Readonly<{ approval: string; on: Day; key: PartKey }>
 /** Every approval raised that no order answers yet. */
 export const awaiting = Effect.fn("rdx25.ledger.awaiting")(
 	function* () {
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-		const rows = yield* db.workload.awaiting.once()
+		const rows = yield* gRun.read(T.awaiting, {}, keeper)
 		return Arr.map(Arr.fromIterable(rows), (row): Pending => ({
 			approval: row.approval,
 			on: dayOfEpoch(row.day),
@@ -926,7 +822,7 @@ export const awaiting = Effect.fn("rdx25.ledger.awaiting")(
 		}))
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /** A run as the ledger holds it: its instant, its day, and what it came to, where it recorded that. */
@@ -935,8 +831,7 @@ export type Run = Readonly<{ at: bigint; day: Day; outcome: Option.Option<RunOut
 /** Every run since a day. */
 export const runs = Effect.fn("rdx25.ledger.runs")(
 	function* (since: Day) {
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-		const rows = yield* db.workload.runs.once({ params: { since: calendarOf(since) }, facts: {} })
+		const rows = yield* gRun.read(T.runs, { since }, keeper)
 		return Arr.map(Arr.fromIterable(rows), (row): Run => ({
 			at: row.at,
 			day: dayOfEpoch(row.day),
@@ -948,7 +843,7 @@ export const runs = Effect.fn("rdx25.ledger.runs")(
 		}))
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /** A decided day's account total, its solve and its verdict. */
@@ -962,8 +857,7 @@ export type Total = Readonly<{
 /** Every decided day's total since a day: the series the digest's returns read. */
 export const totals = Effect.fn("rdx25.ledger.totals")(
 	function* (since: Day) {
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-		const rows = yield* db.workload.totals.once({ params: { since: tradingDay(since) }, facts: {} })
+		const rows = yield* gRun.read(T.totals, { since }, keeper)
 		return Arr.map(Arr.fromIterable(rows), (row): Total => ({
 			day: dayOfEpoch(row.day),
 			total: decimalOf(row.total),
@@ -972,35 +866,28 @@ export const totals = Effect.fn("rdx25.ledger.totals")(
 		}))
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /** Every edition's header, in the order made. */
 export const editions = Effect.fn("rdx25.ledger.editions")(
 	function* () {
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-		const answered = yield* db.workload.editions.once()
-		const read = whole(answered)
+		const read = yield* gRun.snapshot(T.editions, {}, keeper)
 		return Arr.map(read.editions, headerOf)
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /** One edition whole, under its header. */
 export const edition = Effect.fn("rdx25.ledger.edition")(
 	function* (header: EditionHeader) {
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-		const answered = yield* db.workload.edition.once({
-			params: editionParams(header.edition),
-			facts: {}
-		})
-		const read = whole(answered)
+		const read = yield* gRun.snapshot(T.oneEdition, { edition: header.edition }, keeper)
 		const configuration: Configuration = configurationOf(
 			{
 				edition: header.edition,
-				made: calendarOf(header.made),
-				from: calendarOf(header.from),
+				made: header.made,
+				from: header.from,
 				note: header.note
 			},
 			read
@@ -1008,34 +895,31 @@ export const edition = Effect.fn("rdx25.ledger.edition")(
 		return configuration
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /** Every fact the owner stated, and every IPO request. */
 export const facts = Effect.fn("rdx25.ledger.facts")(
 	function* () {
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-		const answered = yield* db.workload.facts.once()
-		const read: Facts = factsOf(whole(answered))
+		const answered = yield* gRun.snapshot(T.facts, {}, keeper)
+		const read: Facts = factsOf(answered)
 		return read
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /** Every refresh's day, oldest first. */
 export const refreshes = Effect.fn("rdx25.ledger.refreshes")(
 	function* () {
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-		const answered = yield* db.workload.refreshes.once()
-		const read = whole(answered)
+		const read = yield* gRun.snapshot(T.refreshes, {}, keeper)
 		return Arr.sort(
-			Arr.map(read.refreshes, (row) => dayOfCalendar(row.refresh)),
+			Arr.map(read.refreshes, (row) => dayOfEpoch(row.refresh)),
 			Order.Number
 		)
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /**
@@ -1044,20 +928,11 @@ export const refreshes = Effect.fn("rdx25.ledger.refreshes")(
  */
 export const refreshSnapshot = Effect.fn("rdx25.ledger.refreshSnapshot")(
 	function* (refresh: Day) {
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-		const refreshDay = refreshDayOf(calendarOf(refresh))
-		const answered = yield* db.workload.refreshSnapshot.once({
-			params: {
-				"covers.refresh": refreshDay,
-				"weighteds.refresh": refreshDay,
-				"intensities.refresh": refreshDay
-			},
-			facts: {}
-		})
-		return whole(answered)
+		const answered = yield* gRun.snapshot(T.refreshSnapshot, { refresh }, keeper)
+		return answered
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /** The servers the bot holds a grant from: the broker alone. */
@@ -1084,9 +959,7 @@ export type Grant = Readonly<{
  */
 export const heldGrant = Effect.fn("rdx25.ledger.heldGrant")(
 	function* () {
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-		const answered = yield* db.workload.grants.once()
-		const read = whole(answered)
+		const read = yield* gRun.snapshot(T.grants, {}, keeper)
 		return Option.map(Arr.head(read.grants), (row): Grant => ({
 			issuer: row.issuer,
 			client: row.client,
@@ -1096,33 +969,30 @@ export const heldGrant = Effect.fn("rdx25.ledger.heldGrant")(
 		}))
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /** Keeps a server's grant: the one a consent or a refresh left replaces the one before it, whole. */
 export const grant = Effect.fn("rdx25.ledger.grant")(
 	function* (server: Server, kept: Grant) {
-		const db = yield* gRuntime.Db.open(Bot.roles.keeper, {})
-		return yield* db.workload.grant
-			.once({
-				params: { server },
-				facts: {
-					put: {
-						Grant: [{ server, issuer: kept.issuer, client: kept.client, refresh: kept.refresh }]
-					},
-					insert: {
-						ClientSecret: kept.secret.pipe(
-							Option.toArray,
-							Arr.map((secret) => ({ server, secret }))
-						),
-						GrantedScope: Arr.map(kept.scopes, (scope) => ({ server, scope }))
-					}
-				}
-			})
-			.pipe(Effect.map(writtenOf), Effect.catchTags(refusals))
+		return yield* gRun
+			.write(
+				T.grant,
+				{
+					server,
+					grant: [{ server, issuer: kept.issuer, client: kept.client, refresh: kept.refresh }],
+					clientSecret: kept.secret.pipe(
+						Option.toArray,
+						Arr.map((secret) => ({ server, secret }))
+					),
+					grantedScope: Arr.map(kept.scopes, (scope) => ({ server, scope }))
+				},
+				keeper
+			)
+			.pipe(Effect.as<Written>({ kind: "accepted" }), Effect.catchTags(refusals))
 	},
 	Effect.scoped,
-	gRuntime.Deadline.provide(BOT_SLA)
+	gRun.Deadline.within("30 seconds")
 )
 
 /**

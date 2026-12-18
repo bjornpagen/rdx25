@@ -1,0 +1,1 @@
+CREATE TABLE "__grizzle__rdx25_next"."fd__rdx25_sec__RefreshUnit" ("refresh" "rdx25_sec"."RefreshDay" CONSTRAINT "fd__nk__refresh" NOT NULL, __xact xid8 CONSTRAINT "fd__nf" NOT NULL DEFAULT pg_catalog.pg_current_xact_id(), CONSTRAINT "fd__rdx25_sec__RefreshUnit__pkey" PRIMARY KEY ("refresh")) USING heap;

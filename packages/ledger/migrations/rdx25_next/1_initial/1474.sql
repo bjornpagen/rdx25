@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_next"."Mailed" ENABLE ROW LEVEL SECURITY;

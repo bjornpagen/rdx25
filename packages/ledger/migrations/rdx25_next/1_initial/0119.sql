@@ -1,0 +1,1 @@
+CREATE TABLE "rdx25_next"."Mailed" ("at" int8 CONSTRAINT "at__not_null" NOT NULL, "mail" "rdx25_next"."Mail" CONSTRAINT "mail__not_null" NOT NULL, "on" date CONSTRAINT "on__not_null" NOT NULL, CONSTRAINT "Mailed__pkey" PRIMARY KEY ("on", "mail"), CONSTRAINT "at__predicate__check" CHECK ("at" >= 0::int8)) USING heap;

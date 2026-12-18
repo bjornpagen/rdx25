@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_config"."HandIntensity" ENABLE ROW LEVEL SECURITY;

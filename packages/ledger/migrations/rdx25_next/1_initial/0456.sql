@@ -1,0 +1,1 @@
+GRANT SELECT ("asOf") ON TABLE "rdx25_account"."Roth" TO "r__rdx25_next__keeper";

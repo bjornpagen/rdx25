@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_next"."GrantedScope" ENABLE ROW LEVEL SECURITY;

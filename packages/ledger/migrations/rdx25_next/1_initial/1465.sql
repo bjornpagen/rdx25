@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_config"."Trading" ENABLE ROW LEVEL SECURITY;

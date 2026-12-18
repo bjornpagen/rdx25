@@ -9,10 +9,12 @@ packages:
   # its CLI, the OpenAPI writer the library reads, and its text primitives. Its dev tools stay in its own workspace,
   # with its own gate, none of rdx25's.
   - vendor/grizzle/packages/engine
-  - vendor/grizzle/packages/grizzle
-  - vendor/grizzle/packages/openapi
+  - vendor/grizzle/packages/cli
+  - vendor/grizzle/packages/edge
+  - vendor/grizzle/packages/pg-socket
+  - vendor/grizzle/packages/run
+  - vendor/grizzle/packages/schema
   - vendor/grizzle/packages/text
-  - vendor/grizzle/packages/cli-generator
   # email, the submodule vendor/email pinned at its commit: the one look of every React Email the owner's apps send,
   # which the emails package's templates compose and its build bundles. Its checks stay in its own repository.
   - vendor/email/packages/email
@@ -39,10 +41,11 @@ minimumReleaseAgeStrict: true
 # Every external dependency's one version: packages name it with catalog:, and strict mode refuses a version stated anywhere else.
 catalogMode: strict
 catalog:
+  "@types/pg-copy-streams": ">=1.2.5"
+  pg-copy-streams: ">=7.0.0"
   "@effect/platform-node": 4.1.7
   "@effect/tsgo": ">=0.76.2"
   "@effect/vitest": 4.1.7
-  "@hyperjump/json-schema": 1.18.1
   "@modelcontextprotocol/sdk": 1.32.2
   "@react-email/components": 1.0.12
   "@react-email/render": 2.3.1
@@ -66,7 +69,6 @@ catalog:
   typescript: ">=7.1.1-rc"
   vite: ">=8.4.1"
   vitest: ">=5.1.2"
-  yaml: 2.9.1
 patchedDependencies:
   arkregex: patches/arkregex.patch
 permissions:

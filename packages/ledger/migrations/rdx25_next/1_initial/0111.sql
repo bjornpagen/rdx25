@@ -1,0 +1,1 @@
+CREATE TYPE "__grizzle__rdx25_next".t__lrzfg4agfka7gua6gkt6rqovppx7dzpmeyjtorgk6tkiwux6r4aa AS ("edition" "rdx25_config"."EditionNo", "intensity" "rdx25_config"."Fraction", "reason" text, "ticker" "rdx25_config"."Ticker");

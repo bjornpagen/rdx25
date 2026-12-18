@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_account"."LastYearTax" ENABLE ROW LEVEL SECURITY;

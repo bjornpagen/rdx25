@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_config"."Listing" ENABLE ROW LEVEL SECURITY;

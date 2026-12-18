@@ -1,0 +1,1 @@
+CREATE TABLE "rdx25_next"."Run" ("at" int8 CONSTRAINT "at__not_null" NOT NULL, "day" date CONSTRAINT "day__not_null" NOT NULL, CONSTRAINT "Run__pkey" PRIMARY KEY ("at"), CONSTRAINT "at__predicate__check" CHECK ("at" >= 0::int8)) USING heap;

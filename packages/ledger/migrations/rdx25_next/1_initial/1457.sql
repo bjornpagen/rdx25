@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_config"."IndexRule" ENABLE ROW LEVEL SECURITY;

@@ -1,0 +1,1 @@
+CREATE TYPE "__grizzle__rdx25_next".t__an5zptf5mlpd3idmn5quhoe3phlyskpakowd4pjg5d3fs7a4fh3q AS ("cik" "rdx25_config"."Cik", "dollars" "rdx25_account"."Dollars", "ipo" date, "made" date, "ticker" "rdx25_config"."Ticker");

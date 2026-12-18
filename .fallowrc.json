@@ -5,14 +5,17 @@
 		"packages/*/test.config.ts",
 		"packages/*/pg.config.ts",
 		"packages/ledger/test/pg.config.ts",
-		"packages/ledger/test/grizzle.config.ts",
 		"packages/ledger/grizzle.config.ts",
 		"packages/bot/src/worker-tick.ts",
 		"packages/bot/src/worker-refresh.ts",
-		"packages/bot/src/serve-owner.ts",
-		"packages/ledger/scripts/generate-cli.ts"
+		"packages/ledger/src/logins.schema.ts",
+		"packages/ledger/admin/rdx25_next.ts",
+		"packages/ledger/src/account.schema.g.js",
+		"packages/ledger/src/config.schema.g.js",
+		"packages/ledger/src/desk.schema.g.js",
+		"packages/ledger/src/sec.schema.g.js"
 	],
-	"ignorePatterns": ["vendor/**", "packages/cli/**"],
+	"ignorePatterns": ["vendor/**"],
 	"ignoreDependencies": ["@effect/language-service"],
 	"rules": {
 		"require-suppression-reason": "error"
@@ -39,7 +42,7 @@
 				"name": "ledger",
 				"patterns": [
 					"packages/ledger/src/**",
-					"packages/ledger/scripts/**",
+					"packages/ledger/admin/**",
 					"packages/ledger/grizzle.config.ts",
 					"packages/ledger/pg.config.ts",
 					"packages/ledger/migrations/**"

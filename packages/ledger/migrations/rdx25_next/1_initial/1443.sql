@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_account"."Roth" ENABLE ROW LEVEL SECURITY;

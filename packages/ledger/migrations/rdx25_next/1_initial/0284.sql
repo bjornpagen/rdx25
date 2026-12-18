@@ -1,0 +1,10 @@
+GRANT "rdx25_next__internals" TO CURRENT_USER WITH INHERIT TRUE, SET TRUE;
+GRANT CREATE ON SCHEMA "__grizzle__rdx25_next" TO "rdx25_next__internals";
+CREATE FUNCTION "__grizzle__rdx25_next".lease_binding(p__0 text, p__1 bytea) RETURNS bool LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = on SET plan_cache_mode = force_generic_plan SET pg_plan_advice.advice = '' SET TimeZone = 'UTC' SET DateStyle = 'ISO, YMD' SET IntervalStyle = 'postgres' SET extra_float_digits = 1 AS E'BEGIN\n\tINSERT INTO "__grizzle__rdx25_next".binding_lease AS g__0 (deployment, login, member) VALUES (p__0, session_user::text, p__1) ON CONFLICT (deployment, login, member) DO NOTHING;\n\tIF NOT EXISTS (SELECT true FROM "__grizzle__rdx25_next".installation AS g__0 WHERE g__0.state = E''ready'' AND EXISTS (SELECT true FROM "__grizzle__rdx25_next".accepted_contract AS g__1, "__grizzle__rdx25_next".contract_member AS g__2 WHERE g__2.contract = g__1.contract AND (g__2.login = session_user::text AND g__2.member = p__1))) THEN\n\t\tRAISE EXCEPTION USING ERRCODE = E''GZ001'', CONSTRAINT = E''grizzle__fence'', MESSAGE = E''grizzle: no ready installation accepts this contract'';\n\tEND IF;\n\tRETURN true;\nEND';
+REVOKE ALL ON FUNCTION "__grizzle__rdx25_next".lease_binding(text, bytea) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION "__grizzle__rdx25_next".lease_binding(text, bytea) TO "l__rdx25_next__refresh";
+GRANT EXECUTE ON FUNCTION "__grizzle__rdx25_next".lease_binding(text, bytea) TO "l__rdx25_next__owner";
+GRANT EXECUTE ON FUNCTION "__grizzle__rdx25_next".lease_binding(text, bytea) TO "l__rdx25_next__bot";
+ALTER FUNCTION "__grizzle__rdx25_next".lease_binding(text, bytea) OWNER TO "rdx25_next__internals";
+REVOKE CREATE ON SCHEMA "__grizzle__rdx25_next" FROM "rdx25_next__internals";
+REVOKE "rdx25_next__internals" FROM CURRENT_USER;

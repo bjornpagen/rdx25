@@ -1,0 +1,1 @@
+ALTER TABLE "rdx25_config"."Alerts" ENABLE ROW LEVEL SECURITY;

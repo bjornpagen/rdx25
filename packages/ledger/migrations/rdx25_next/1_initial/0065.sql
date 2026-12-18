@@ -1,0 +1,1 @@
+CREATE TYPE "__grizzle__rdx25_next".t__kbu67ceeb4kaoljbx5h2dhburc5j6goun5magwksvdupzueghgia AS ("cik" "rdx25_config"."Cik", "day" date, "fees" "rdx25_account"."Fees", "notional" "rdx25_account"."Dollars", "order" text, "price" "rdx25_account"."Price", "seq" int8, "tick" "rdx25_account"."Instant");
