@@ -10,24 +10,19 @@ export type OwnerEnvironment = Readonly<{ ledger: LedgerConnection }>
 export type WorkerEnvironment = Readonly<{ ledger: LedgerConnection; gmail: GmailRoute }>
 
 /** A missing Cloudflare OIDC binding must fail mail delivery without interrupting the day's ledger work. */
+const isOidcBinding = (value: unknown): value is OidcTokenBinding =>
+	typeof value === "object" &&
+	value !== null &&
+	"getToken" in value &&
+	typeof value.getToken === "function"
+
+/** Preserve the RPC receiver. Accessing getToken.call requests a remote method named call. */
 const oidcBindingOf = (bindings: unknown): Option.Option<OidcTokenBinding> => {
 	const candidate =
 		typeof bindings === "object" && bindings !== null && "GOOGLE_OIDC" in bindings
 			? bindings.GOOGLE_OIDC
 			: undefined
-	if (
-		typeof candidate !== "object" ||
-		candidate === null ||
-		!("getToken" in candidate) ||
-		typeof candidate.getToken !== "function"
-	) {
-		return Option.none()
-	}
-	const getToken = candidate.getToken
-	const oidc: OidcTokenBinding = {
-		getToken: () => Promise.resolve(getToken.call(candidate))
-	}
-	return Option.some(oidc)
+	return isOidcBinding(candidate) ? Option.some(candidate) : Option.none()
 }
 
 /** The ledger's database: rdx25, on every cluster that holds it. */
