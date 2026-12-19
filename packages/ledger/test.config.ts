@@ -1,7 +1,7 @@
 import { pgOwnerSession, pgSuperuserSession } from "@bjornpagen/testing/pg-session"
 import { DatabasePrefix, PgCluster } from "@bjornpagen/testing/resources"
 import { defineRunner, noMutation } from "@bjornpagen/testing/runner"
-import { testCluster } from "#clusters.ts"
+import { testCluster } from "#test/installation.ts"
 
 declare module "@bjornpagen/testing/property" {
 	interface RunnerServices {
