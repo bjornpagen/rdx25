@@ -46,7 +46,7 @@ rdx25 runs no backup job of its own; PostgreSQL backups are owned by the cluster
 authoritative positions and lots.
 
 1. **Lost Workers:** redeploy the Cloudflare Workers with the required bindings (`RDX25_GATE_SECRET`, `RDX25_GRANT_KEY`,
-   `RDX25_RUN_URL`, `GOOGLE_RDX25_SEND`, and
+   `RDX25_RUN_URL`, `RDX25_LEDGER_URL`, `GOOGLE_RDX25_SEND`, and
    `SEC_USER_AGENT` for refresh).
 2. **Lost ledger.** Keep both Workers stopped. The crossing depends on the original source catalog. It cannot
    bootstrap an empty database. Establish the last committed generation with the cluster operator before choosing

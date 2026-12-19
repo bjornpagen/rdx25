@@ -27,6 +27,7 @@ export type LedgerVia =
 	| Readonly<{ readonly kind: "socket"; readonly directory: string; readonly port: number }>
 	| Readonly<{
 			readonly kind: "gate"
+			readonly endpoint: `https://${string}`
 			readonly waitUntil: (promise: Promise<unknown>) => void
 			readonly secret: Redacted.Redacted
 	  }>
@@ -56,7 +57,7 @@ export const loginLayer = <L extends string>(
 					connect(
 						{
 							tag: "Gate",
-							endpoint: "https://db.bjornpagen.com/",
+							endpoint: via.endpoint,
 							database,
 							fetch,
 							authorization: Redacted.make(`Bearer ${Redacted.value(via.secret)}`)

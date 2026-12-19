@@ -1,7 +1,7 @@
 import type { GmailRoute, GmailBinding } from "@rdx25/adapters/gmail"
 import { SecUserAgent } from "@rdx25/adapters/sec"
 import type { LedgerConnection } from "@rdx25/ledger/ledger"
-import { Config, Effect, Option } from "effect"
+import { Config, Effect, Option, Schema } from "effect"
 
 /** What the owner's commands on a machine read: the ledger, over the cluster's socket or a forward of it. */
 export type OwnerEnvironment = Readonly<{ ledger: LedgerConnection }>
@@ -46,16 +46,29 @@ export const ownerEnvironment = Effect.gen(function* () {
 	return found
 })
 
+/** Supplied as a constant by the private Worker build. Never read the destination zone from a request or binding. */
+declare const __RDX25_DEPLOYMENT_ZONE__: string
+
+const runUrl = (zone: string) =>
+	Config.schema(
+		Schema.Literals([`https://rdx25-tick.${zone}/`, `https://rdx25-refresh.${zone}/`]),
+		"RDX25_RUN_URL"
+	)
+
 /** Worker gate, scoped Gmail binding and ledger name. */
-export const workerEnvironment = Effect.fn("rdx25.bot.env.worker")(function* (
+export const workerEnvironmentFor = Effect.fn("rdx25.bot.env.worker")(function* (
 	bindings: unknown,
-	waitUntil: (promise: Promise<unknown>) => void
+	waitUntil: (promise: Promise<unknown>) => void,
+	zone: string
 ) {
+	yield* runUrl(zone)
+	yield* Config.schema(Schema.Literal(`wss://db.${zone}/`), "RDX25_LEDGER_URL")
 	const gate = yield* Config.Redacted("RDX25_GATE_SECRET")
 	const found: WorkerEnvironment = {
 		ledger: {
 			via: {
 				kind: "gate",
+				endpoint: `https://db.${zone}/`,
 				waitUntil,
 				secret: gate
 			},
@@ -65,6 +78,12 @@ export const workerEnvironment = Effect.fn("rdx25.bot.env.worker")(function* (
 	}
 	return found
 })
+
+/** The public Worker entry points always use the build's zone. */
+export const workerEnvironment = (
+	bindings: unknown,
+	waitUntil: (promise: Promise<unknown>) => void
+) => workerEnvironmentFor(bindings, waitUntil, __RDX25_DEPLOYMENT_ZONE__)
 
 /**
  * SEC_USER_AGENT, the refresh's User-Agent: a name, then the contact address SEC reads to reach the operator of a client
@@ -83,7 +102,9 @@ export const grantKeyText = Config.Redacted("RDX25_GRANT_KEY")
  * A Worker's run route: RDX25_RUN_URL, the Worker's own HTTPS route in its zone where its cron sends the run,
  * and RDX25_GATE_SECRET, which the run's request carries. There is no default for either.
  */
-export const runRoute = Config.all({
-	url: Config.NonEmptyString("RDX25_RUN_URL"),
-	secret: Config.Redacted("RDX25_GATE_SECRET")
-})
+export const runRoute = Effect.suspend(() =>
+	Config.all({
+		url: runUrl(__RDX25_DEPLOYMENT_ZONE__),
+		secret: Config.Redacted("RDX25_GATE_SECRET")
+	})
+)
