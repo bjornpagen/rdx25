@@ -1,4 +1,4 @@
-import type { GmailRoute, OidcTokenBinding } from "@rdx25/adapters/gmail"
+import type { GmailRoute, GmailBinding } from "@rdx25/adapters/gmail"
 import { SecUserAgent } from "@rdx25/adapters/sec"
 import type { LedgerConnection } from "@rdx25/ledger/ledger"
 import { Config, Effect, Option } from "effect"
@@ -9,20 +9,19 @@ export type OwnerEnvironment = Readonly<{ ledger: LedgerConnection }>
 /** What a Worker reads: the ledger through cloudflare-gate's door under its gate secret, and its way out for email. */
 export type WorkerEnvironment = Readonly<{ ledger: LedgerConnection; gmail: GmailRoute }>
 
-/** A missing Cloudflare OIDC binding must fail mail delivery without interrupting the day's ledger work. */
-const isOidcBinding = (value: unknown): value is OidcTokenBinding =>
+/** The deployment policy fixes the app, service account and scope. Local jobs have no mail capability. */
+const isGmailBinding = (value: unknown): value is GmailBinding =>
 	typeof value === "object" &&
 	value !== null &&
-	"getToken" in value &&
-	typeof value.getToken === "function"
+	"fetch" in value &&
+	typeof value.fetch === "function"
 
-/** Preserve the RPC receiver. Accessing getToken.call requests a remote method named call. */
-const oidcBindingOf = (bindings: unknown): Option.Option<OidcTokenBinding> => {
+const mailBinding = (bindings: unknown): GmailRoute => {
 	const candidate =
-		typeof bindings === "object" && bindings !== null && "GOOGLE_OIDC" in bindings
-			? bindings.GOOGLE_OIDC
+		typeof bindings === "object" && bindings !== null && "GOOGLE_RDX25_SEND" in bindings
+			? bindings.GOOGLE_RDX25_SEND
 			: undefined
-	return isOidcBinding(candidate) ? Option.some(candidate) : Option.none()
+	return isGmailBinding(candidate) ? Option.some(candidate) : Option.none()
 }
 
 /** The ledger's database: rdx25, on every cluster that holds it. */
@@ -47,18 +46,12 @@ export const ownerEnvironment = Effect.gen(function* () {
 	return found
 })
 
-/**
- * A Worker's environment, its bindings: RDX25_GATE_SECRET, the secret the database gate admits the Worker by;
- * GOOGLE_OIDC, the Cloudflare `oidc_tokens` binding;
- * GOOGLE_WIF_PROVIDER, the workload identity provider's resource name (Google's token service audience);
- * GOOGLE_MAIL_ACCOUNT, the mail service account's address; and RDX25_LEDGER_DATABASE.
- */
+/** Worker gate, scoped Gmail binding and ledger name. */
 export const workerEnvironment = Effect.fn("rdx25.bot.env.worker")(function* (
 	bindings: unknown,
 	waitUntil: (promise: Promise<unknown>) => void
 ) {
 	const gate = yield* Config.Redacted("RDX25_GATE_SECRET")
-	const oidc = oidcBindingOf(bindings)
 	const found: WorkerEnvironment = {
 		ledger: {
 			via: {
@@ -68,11 +61,7 @@ export const workerEnvironment = Effect.fn("rdx25.bot.env.worker")(function* (
 			},
 			database: yield* database
 		},
-		gmail: {
-			oidc,
-			provider: yield* Config.NonEmptyString("GOOGLE_WIF_PROVIDER"),
-			account: yield* Config.NonEmptyString("GOOGLE_MAIL_ACCOUNT")
-		}
+		gmail: mailBinding(bindings)
 	}
 	return found
 })

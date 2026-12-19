@@ -210,8 +210,8 @@ testing library, which is Effect.
   development cluster on 5434, kept, and the test cluster on 5446, whose databases the ledger's properties clone.
 - **Code doors.** A module only some files may import is a door in `oxlint.config.ts`'s `import-doors`: the
   solver's WebAssembly only through `@rdx25/qp`, grizzle's database handle only in `packages/ledger`, each MCP client
-  only in its adapter. A bearer secret is attached only in its owners (`bearer-owners`): the MCP OAuth, Gmail's
-  token chain, the gate's door and the Workers' run door (`bot/run.ts`). A brand is minted only in the module that declares it
+  only in its adapter. A bearer secret is attached only in its owners (`bearer-owners`): the MCP OAuth,
+  the gate's door and the Workers' run door (`bot/run.ts`). A brand is minted only in the module that declares it
   (`brands-sole-mint`). A test names an error's tag or a roster's member through its type, never as a bare string
   the compiler cannot check; `strictEqual(error._tag, "…")` widens its literal to `string`, so assert the class
   instead. No call spreads a variable-length list into its arguments (`no-spread-argument`): loop, or pass the

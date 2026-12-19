@@ -44,7 +44,6 @@ export default defineConfig(
 		plugin: {
 			"bearer-owners": {
 				owners: [
-					"packages/adapters/src/gmail.ts",
 					"packages/adapters/src/oauth.ts",
 					"packages/bot/src/run.ts",
 					"packages/ledger/src/ledger.ts"

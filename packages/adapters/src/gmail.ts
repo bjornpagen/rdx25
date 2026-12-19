@@ -3,7 +3,7 @@ import {
 	type EffectGmailRoute,
 	GmailFailed,
 	type GmailMessage,
-	type OidcTokenBinding,
+	type GmailBinding,
 	sendGmail as sendViaEmail
 } from "@bjornpagen/email/gmail-effect"
 import { Effect } from "effect"
@@ -13,7 +13,7 @@ export {
 	type Address,
 	type EffectGmailRoute as GmailRoute,
 	type GmailMessage as Message,
-	type OidcTokenBinding
+	type GmailBinding
 }
 
 /**
