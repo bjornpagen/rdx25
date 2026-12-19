@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+
+# The checks read the checkout. Do not validate a different tree by accident.
+require_index() {
+    git diff --quiet --ignore-submodules=none &&
+        files=$(git ls-files --others --exclude-standard) && test -z "$files" ||
+        { echo 'Stage the complete change or use a separate checkout.' >&2; exit 1; }
+}
+require_index
+tree=$(git write-tree)
+pnpm types
+pnpm format
+files=$(git diff --cached --name-only --diff-filter=ACMR -- '*.ts' '*.tsx')
+if test -n "$files"; then
+    git diff --cached --name-only --diff-filter=ACMR -z -- '*.ts' '*.tsx' |
+        xargs node_modules/.bin/oxlint -c oxlint.ast.config.ts --no-error-on-unmatched-pattern --
+fi
+require_index
+test "$tree" = "$(git write-tree)"

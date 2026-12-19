@@ -1,4 +1,4 @@
-import type * as g from "@bjornpagen/grizzle"
+import type * as gConfig from "@bjornpagen/grizzle"
 export default {
 	modules: [
 		"src/constants.schema.ts",
@@ -13,4 +13,4 @@ export default {
 	installer: "managedAdministrator",
 	planAdvice: "on",
 	retirements: []
-} satisfies g.Config
+} satisfies gConfig.Config

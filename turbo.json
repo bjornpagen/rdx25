@@ -8,6 +8,7 @@
 		"NODE_OPTIONS",
 		"NODE_COMPILE_CACHE",
 		"pnpm_config_verify_deps_before_run",
+		"pnpm_config_workspace_dir",
 		"COREPACK_HOME",
 		"TMPDIR",
 		"HTTP_PROXY",
@@ -41,7 +42,7 @@
 			"outputs": ["dist/**"]
 		},
 		"typecheck": {
-			"description": "The incremental typecheck pnpm types runs after every edit: the dev tools' tsconfig base keeps each program's build info in its package's node_modules/.cache/typecheck.tsbuildinfo, so a re-check checks only what changed since. The build info is no output: a hit replays the diagnostics, and a miss reads whatever build info the directory holds, which tsrs proves against the files' hashes. `pnpm check:full` runs this same task from scratch, with --incremental false passed through, which turbo hashes, so it never replays an incremental pass. The dev tools' tsconfig bases, which the root tsconfig and every Effect-free package extend, are inputs too.",
+			"description": "toolchain-typecheck uses fresh build information for each program. Turbo may reuse a successful task until its inputs change. pnpm check:full forces the whole static gate to run again.",
 			"dependsOn": ["^surface"],
 			"inputs": [
 				"$TURBO_DEFAULT$",

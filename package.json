@@ -6,11 +6,11 @@
 		"#oxlint.config.ts": "./oxlint.config.ts",
 		"#toolchain.config.ts": "./toolchain.config.ts"
 	},
-	"packageManager": "pnpm@12.21.0",
+	"packageManager": "pnpm@12.30.1",
 	"devEngines": {
 		"runtime": {
 			"name": "node",
-			"version": ">=26",
+			"version": ">=26.15.1 <27",
 			"onFail": "error"
 		}
 	},
@@ -19,11 +19,11 @@
 		"build:qp": "turbo run build --filter=@rdx25/qp",
 		"types": "turbo run typecheck --filter=./packages/* --filter=// --continue=dependencies-successful",
 		"check": "pnpm --filter @rdx25/ledger migrations && turbo run typecheck oxlint dead-code architecture format dedupe workspace-gate load --filter=./packages/* --filter=// --continue=dependencies-successful",
-		"check:full": "turbo run typecheck --filter=./packages/* --filter=// --continue=dependencies-successful --force -- --incremental false; typecheck=$?; turbo run oxlint dead-code architecture format dedupe workspace-gate load --filter=./packages/* --filter=// --continue=dependencies-successful --force && exit $typecheck",
+		"check:full": "pnpm run check --force",
 		"lint": "turbo run oxlint dead-code architecture workspace-gate --filter=./packages/* --filter=//",
 		"test": "turbo run test --filter=./packages/*",
 		"fuzz": "node vendor/toolchain/packages/testing/scripts/fuzz.ts",
-		"trunk": "sh vendor/toolchain/packages/devtools/bin/gate.sh push",
+		"trunk": "pnpm check:full && pnpm test",
 		"format:write": "oxfmt --disable-nested-config . && turbo run oxlint --filter=./packages/* --filter=// -- --fix && oxfmt --disable-nested-config .",
 		"typecheck": "toolchain-typecheck",
 		"workspace-gate": "pnpm --filter @rdx25/ledger migrations && workspace-gate",

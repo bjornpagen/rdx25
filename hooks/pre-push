@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+
+# Validate the actual tip, including pushes whose only change is a gitlink.
+tip=$(git rev-parse HEAD)
+check=
+while read -r ref oid remote old; do
+    case "$oid" in
+        *[!0]*) ;;
+        *) continue ;;
+    esac
+    if test "$(git rev-parse --verify "$oid^{commit}")" != "$tip"; then
+        echo "Check out the tip being sent to $remote before pushing." >&2
+        exit 1
+    fi
+    check=yes
+done
+test -n "$check" || exit 0
+require_tip() {
+    status=$(git status --porcelain --ignore-submodules=none)
+    if test -n "$status" || test "$(git rev-parse HEAD)" != "$tip"; then
+        echo 'The checkout must match the tip throughout the push gate.' >&2
+        exit 1
+    fi
+}
+require_tip
+pnpm trunk
+require_tip

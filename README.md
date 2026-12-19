@@ -56,7 +56,7 @@ Every package is verified with choice-stream property tests, mutation ("kill") c
 
 ## Requirements
 
-- **Node.js 26+**, **pnpm 12** (Corepack)
+- **Node.js >=26.15.1 <27**, **pnpm 12.30.1**
 - **PostgreSQL 19** with `pg_config` on `PATH` (for local `toolchain-pg` development/test clusters)
 - **Rust stable** with the `wasm32-wasip1` target (`rustup target add wasm32-wasip1`) to rebuild `packages/qp/qp.wasm`
 - Clone with submodules: `git clone --recurse-submodules https://github.com/bjornpagen/rdx25.git`
@@ -67,13 +67,17 @@ Every package is verified with choice-stream property tests, mutation ("kill") c
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `pnpm install`                           | Install dependencies and patch Effect's TypeScript language service                                       |
 | `pnpm build:qp`                          | Compile `packages/qp/crate` to `packages/qp/qp.wasm` (`wasm32-wasip1`, release)                           |
-| `pnpm types`                             | Incremental typecheck across all packages (`@effect/tsgo`)                                                |
+| `pnpm types`                             | Typecheck every workspace package with fresh compiler state                                               |
 | `pnpm check`                             | Full static gate: typecheck, `oxlint`, `oxfmt`, `fallow` dead-code & architecture, workspace gate, dedupe |
-| `pnpm check:full`                        | Uncached full-program static gate (`--incremental false`)                                                 |
+| `pnpm check:full`                        | Rerun the complete static gate with Turbo's `--force`                                                     |
 | `pnpm test`                              | Run all property and mutation suites across the workspace                                                 |
 | `pnpm --filter @rdx25/sim report`        | Replay the full 10-year history through both the backtest and the live bot path                           |
 | `pnpm --filter @rdx25/ledger generate`   | Generate the native clients and administrator module                                                      |
 | `pnpm --filter @rdx25/ledger migrations` | Verify all generated artifacts against the installed compiler                                             |
+
+For direct Git pushes, run `git config --local core.hooksPath hooks` once in this checkout.
+The commit hook runs types, formatting and syntax lint. The push hook runs `pnpm trunk`
+(the full static gate and the property suite) on the clean tip being sent.
 
 ## Ledger operations
 

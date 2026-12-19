@@ -105,13 +105,8 @@ testing library, which is Effect.
   workspace packages carry no version, and the dev tools' tsconfig base holds every shared compiler option.
 - TypeScript 7.1 beta with Effect's language service built in, from `@effect/tsgo`. The typechecks run
   `toolchain-typecheck`, the dev tools' command for `effect-tsgo tsrs`: Effect's build of tsrs, the oxc project's
-  Rust port of the TypeScript 7 compiler, with `noEmit`. They are incremental: the dev tools' tsconfig base sets
-  `incremental` and puts each program's build info in its own package's `node_modules/.cache/typecheck.tsbuildinfo`
-  (`${configDir}`), so `pnpm types`, which runs every package's and the root's `typecheck` through turbo, rechecks
-  only what changed since the last run, and so does `pnpm check`. `pnpm check:full` checks the same programs from
-  nothing, the same `typecheck` task with `--incremental false` passed through turbo (`turbo run typecheck --
-  --incremental false`, which reads and writes no build info), with turbo's `--force`; the push gate runs it once a
-  day, so a stale incremental result lives a day at most.
+  Rust port of the TypeScript 7 compiler, with `noEmit`. The wrapper creates fresh build information per invocation.
+  Turbo caches completed tasks. `pnpm check:full` forces every task to run again, including migration verification.
   `pnpm install` runs `effect-tsgo patch`, which swaps Effect's build of the Go compiler into
   `node_modules` for editors. oxlint's type-aware rules run on tsrs, the
   root's `tsrs` package's `tsrs-lint`, which oxlint finds in `node_modules/.bin`, through `toolchain-oxlint`; no other
@@ -124,20 +119,10 @@ testing library, which is Effect.
   base's `ESNext`: the solver meets `WebAssembly` and the web's globals in Node and in a Worker alike, and only that
   library types them.
 - After an edit, run `pnpm types`, never the root's `pnpm typecheck`, which checks only the root's config files;
-  the hooks run the rest. Both hooks run the toolchain's gate (`vendor/toolchain/packages/devtools/bin/gate.sh`)
-  on a snapshot of exactly what they let through, never on the working tree, so one lane's unfinished files never
-  fail or pass another's commit or push. The pre-commit hook, skipped during merges and rebases, runs on what the
-  index holds `pnpm types`, oxfmt in check mode over the staged files and the AST-only oxlint
-  (`oxlint.ast.config.ts`: every rule but the type-aware ones, the dev tools' plugin rules included) over the staged
-  code, at once, and builds no lint program. The pre-push hook runs `pnpm check`, the whole gate (`pnpm check:full`, the same gate from scratch, once a
-  day), on each commit the
-  push sends, then `toolchain-test affected` in each package with a `test.config.ts`. It runs on every push, one
-  sending the toolchain's gitlink alone, deletions alone or an empty commit included: it is lefthook's script job
-  `.lefthook/pre-push/gate.sh`, since lefthook skips a pre-push run job whenever `git diff HEAD @{push}` names no
-  file. Both name the pinned lefthook and the gate by path (`lefthook: node_modules/.bin/lefthook`), so a hook
-  never passes for want of a binary, and neither is ever skipped (`--no-verify`): a hook that refuses names what to
-  fix. Where landings reach upstream through a gatekeeper rather than a git push, the gatekeeper runs `pnpm trunk`:
-  the push gate on HEAD.
+  before publishing, run `pnpm trunk` for the uncached static gate and the whole property suite.
+  The Git hooks in `hooks/` run directly with `git config --local core.hooksPath hooks`.
+  They require a clean match between the files being checked and the index at commit time or the tip at push time.
+  Keep separate edits in a separate checkout. Never skip a hook. Fix any failure at its source.
 - `pnpm check` is the gate. It is `turbo run` at one task per logical processor (`"concurrency": "100%"` in
   `turbo.json`, which turbo reads as every logical processor it may use, where its own default is ten tasks; never
   above), a bound on tasks, not on the threads a task runs, over

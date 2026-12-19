@@ -131,5 +131,7 @@ export default toolchain({
 	],
 	effectFree: [],
 	packs: { properties: true },
-	bannedPackages: []
+	bannedPackages: [],
+	assertionModules: [],
+	schemaModules: ["packages/ledger/src"]
 })

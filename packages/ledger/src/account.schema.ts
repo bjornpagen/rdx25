@@ -1,4 +1,4 @@
-import * as gSchema from "@bjornpagen/grizzle/schema"
+import * as g from "@bjornpagen/grizzle/schema"
 import {
 	Balance,
 	Character,
@@ -18,18 +18,18 @@ import {
 import { Sec } from "#sec.schema.ts"
 
 /** An issuer the account has known: every fact of the log names one. */
-const Issuer = gSchema.relation("Issuer", { cik: Cik }, (r) => [r.cik])
+const Issuer = g.relation("Issuer", { cik: Cik }, (r) => [r.cik])
 
 /** What kind of event an event is: exactly one detail row of that kind holds its facts. */
-const Kind = gSchema.unorderedEnumeration("Kind", ["Bought", "Sold", "Adopted", "Split"])
+const Kind = g.unorderedEnumeration("Kind", ["Bought", "Sold", "Adopted", "Split"])
 
 /**
  * One append to the log (§6.1): the instant it was recorded, and how many events it holds, at least one, which grizzle
  * counts. The log's order is its ticks' instants, then each tick's numbering, with no tie.
  */
-const Tick = gSchema.relation(
+const Tick = g.relation(
 	"Tick",
-	{ at: Instant, events: gSchema.accumulated(gSchema.natural, gSchema.Monoid.count) },
+	{ at: Instant, events: g.accumulated(g.natural, g.Monoid.count) },
 	(r) => [r.at]
 )
 
@@ -37,11 +37,10 @@ const Tick = gSchema.relation(
  * One event of the append-only log, named by its place: its tick, and its number in the tick, from 0 with no gap and
  * none past the tick's count; and its kind, whose one detail row, keyed by the same place, holds its facts.
  */
-const Event = gSchema.relation(
-	"Event",
-	{ tick: Instant, seq: gSchema.natural, kind: Kind.one },
-	(r) => [r.tick, r.seq]
-)
+const Event = g.relation("Event", { tick: Instant, seq: g.natural, kind: Kind.one }, (r) => [
+	r.tick,
+	r.seq
+])
 
 /**
  * A purchase filled for one of the bot's own orders (§5), which opens a lot: its name (the order's event), its trading
@@ -49,13 +48,13 @@ const Event = gSchema.relation(
  * shares times its price), and the fees paid, as the broker states them. A lot opens once, so each order fills once in
  * the log.
  */
-const Bought = gSchema.relation(
+const Bought = g.relation(
 	"Bought",
 	{
 		tick: Instant,
-		seq: gSchema.natural,
+		seq: g.natural,
 		lot: LotName,
-		day: gSchema.date,
+		day: g.date,
 		cik: Cik,
 		shares: Shares,
 		price: Price,
@@ -71,31 +70,31 @@ const Bought = gSchema.relation(
  * and how many lots it relieved, at least one, which grizzle counts. Each order fills once in the log; a sale of more
  * lots than Robinhood takes in one order goes out in parts, each its own order and its own fill.
  */
-const Sold = gSchema.relation(
+const Sold = g.relation(
 	"Sold",
 	{
 		tick: Instant,
-		seq: gSchema.natural,
+		seq: g.natural,
 		order: OrderId,
-		day: gSchema.date,
+		day: g.date,
 		cik: Cik,
 		price: Price,
 		notional: Dollars,
 		fees: Fees,
-		lots: gSchema.accumulated(gSchema.natural, gSchema.Monoid.count)
+		lots: g.accumulated(g.natural, g.Monoid.count)
 	},
 	(r) => [r.tick, r.seq]
 )
 
 /** One lot a sale relieved, by its name, of the sale's issuer, on the sale's day, and the shares sold from it. */
-const Relief = gSchema.relation(
+const Relief = g.relation(
 	"Relief",
 	{
 		tick: Instant,
-		seq: gSchema.natural,
+		seq: g.natural,
 		lot: LotName,
 		cik: Cik,
-		day: gSchema.date,
+		day: g.date,
 		shares: Shares
 	},
 	(r) => [r.tick, r.seq, r.lot]
@@ -106,13 +105,13 @@ const Relief = gSchema.relation(
  * event), the day it was acquired, the issuer, and its shares at their whole cost, as the broker states them. It is no
  * order of the bot's.
  */
-const Adopted = gSchema.relation(
+const Adopted = g.relation(
 	"Adopted",
 	{
 		tick: Instant,
-		seq: gSchema.natural,
+		seq: g.natural,
 		lot: LotName,
-		acquired: gSchema.date,
+		acquired: g.date,
 		cik: Cik,
 		shares: Shares,
 		cost: Dollars
@@ -121,24 +120,24 @@ const Adopted = gSchema.relation(
 )
 
 /** Every lot the log opened, by name, with its issuer, opening day, and the kind of event that opened it. */
-const Lot = gSchema.relation(
+const Lot = g.relation(
 	"Lot",
 	{
 		id: LotName,
 		cik: Cik,
-		opened: gSchema.date,
+		opened: g.date,
 		opening: Kind.only(["Bought", "Adopted"])
 	},
 	(r) => [r.id]
 )
 
 /** A split of an issuer's shares on its day, as the issuer states it: every `surrendered` old shares became `issued`. */
-const Split = gSchema.relation(
+const Split = g.relation(
 	"Split",
 	{
 		tick: Instant,
-		seq: gSchema.natural,
-		day: gSchema.date,
+		seq: g.natural,
+		day: g.date,
 		cik: Cik,
 		issued: Count,
 		surrendered: Count
@@ -147,26 +146,25 @@ const Split = gSchema.relation(
 )
 
 /** Last year's total tax, as the owner knows it on a day (§8.2's safe harbor): the latest stands. */
-const LastYearTax = gSchema.relation(
+const LastYearTax = g.relation(
 	"LastYearTax",
-	{ year: TaxYear, asOf: gSchema.date, dollars: Holding },
+	{ year: TaxYear, asOf: g.date, dollars: Holding },
 	(r) => [r.year, r.asOf]
 )
 
 /** Tax withholding for a year so far, as of a day (§8.2): the latest stands. */
-const Withheld = gSchema.relation(
-	"Withheld",
-	{ year: TaxYear, asOf: gSchema.date, dollars: Holding },
-	(r) => [r.year, r.asOf]
-)
+const Withheld = g.relation("Withheld", { year: TaxYear, asOf: g.date, dollars: Holding }, (r) => [
+	r.year,
+	r.asOf
+])
 
 /**
  * The capital loss of a character the return carries into a year, from the year before's Capital Loss Carryover
  * Worksheet (§4.2), as of a day: the latest stands.
  */
-const CarriedIn = gSchema.relation(
+const CarriedIn = g.relation(
 	"CarriedIn",
-	{ year: TaxYear, character: Character.one, asOf: gSchema.date, dollars: Holding },
+	{ year: TaxYear, character: Character.one, asOf: g.date, dollars: Holding },
 	(r) => [r.year, r.character, r.asOf]
 )
 
@@ -174,46 +172,46 @@ const CarriedIn = gSchema.relation(
  * The gains of a character a year has realized outside this account, in the login's other taxable accounts, a loss
  * below zero, as of a day (§4.2): the latest stands.
  */
-const RealizedOutside = gSchema.relation(
+const RealizedOutside = g.relation(
 	"RealizedOutside",
-	{ year: TaxYear, character: Character.one, asOf: gSchema.date, dollars: Balance },
+	{ year: TaxYear, character: Character.one, asOf: g.date, dollars: Balance },
 	(r) => [r.year, r.character, r.asOf]
 )
 
 /** The qualified dividends a year has paid across the return's accounts so far, as of a day: the latest stands. */
-const Dividends = gSchema.relation(
+const Dividends = g.relation(
 	"Dividends",
-	{ year: TaxYear, asOf: gSchema.date, dollars: Holding },
+	{ year: TaxYear, asOf: g.date, dollars: Holding },
 	(r) => [r.year, r.asOf]
 )
 
 /** The Roth IRA's balance as of a day, counted in net worth (§8.3): the latest stands. */
-const Roth = gSchema.relation("Roth", { asOf: gSchema.date, dollars: Holding }, (r) => [r.asOf])
+const Roth = g.relation("Roth", { asOf: g.date, dollars: Holding }, (r) => [r.asOf])
 
 /**
  * An IPO Access request the owner made in the Robinhood app (§5.1): the issuer, the day it was made, the dollars
  * requested and the IPO day. From the day it was made until the IPO its dollars of settled cash are kept out of
  * purchases; for 30 days after it no lot of the issuer is sold.
  */
-const IpoRequest = gSchema.relation(
+const IpoRequest = g.relation(
 	"IpoRequest",
-	{ cik: Cik, made: gSchema.date, ticker: Ticker, dollars: Dollars, ipo: gSchema.date },
+	{ cik: Cik, made: g.date, ticker: Ticker, dollars: Dollars, ipo: g.date },
 	(r) => [r.cik, r.made]
 )
 
 /** The events of one kind: the header rows a detail row of that kind mirrors. */
 const ofKind = (kind: "Bought" | "Sold" | "Adopted" | "Split") =>
-	gSchema.select(Event, (event) => gSchema.eq(event.kind, Kind.value[kind]))
+	g.select(Event, (event) => g.eq(event.kind, Kind.value[kind]))
 
 /** The lots one kind of event opened. */
 const openedBy = (kind: "Bought" | "Adopted") =>
-	gSchema.select(Lot, (lot) => gSchema.eq(lot.opening, Kind.value[kind]))
+	g.select(Lot, (lot) => g.eq(lot.opening, Kind.value[kind]))
 
 /**
  * The account (§6.1, §6.2), over SEC's facts and the owner's configuration: the append-only log of every fill, adopted
  * lot and split; the owner's dated facts of the return; the IPO requests; and the grants the bot holds.
  */
-export const Account = gSchema.layer(
+export const Account = g.layer(
 	"rdx25_account",
 	[Sec],
 	[
@@ -235,153 +233,149 @@ export const Account = gSchema.layer(
 		IpoRequest
 	],
 	[
-		gSchema.sequence(
+		g.sequence(
 			"Tick_events_sequence",
-			gSchema.hidden,
-			gSchema.on(Event, (x) => [x.tick, x.seq]),
-			gSchema.slots(Tick, (o) => o.events),
-			() => gSchema.callerWritten
+			g.hidden,
+			g.on(Event, (x) => [x.tick, x.seq]),
+			g.slots(Tick, (o) => o.events),
+			() => g.callerWritten
 		),
 
-		gSchema.tupleConstraint("TickHoldsEvents", gSchema.hidden, Tick, (tick) =>
-			gSchema.ge(tick.events, 1n)
-		),
-		gSchema.inclusion(
+		g.tupleConstraint("TickHoldsEvents", g.hidden, Tick, (tick) => g.ge(tick.events, 1n)),
+		g.inclusion(
 			"Bought_tick_seq_in_ofKind_Bought_tick_seq",
-			gSchema.hidden,
-			gSchema.on(Bought, (x) => [x.tick, x.seq]),
-			gSchema.on(ofKind("Bought"), (x) => [x.tick, x.seq])
+			g.hidden,
+			g.on(Bought, (x) => [x.tick, x.seq]),
+			g.on(ofKind("Bought"), (x) => [x.tick, x.seq])
 		),
-		gSchema.inclusion(
+		g.inclusion(
 			"ofKind_Bought_tick_seq_in_Bought_tick_seq",
-			gSchema.hidden,
-			gSchema.on(ofKind("Bought"), (x) => [x.tick, x.seq]),
-			gSchema.on(Bought, (x) => [x.tick, x.seq])
+			g.hidden,
+			g.on(ofKind("Bought"), (x) => [x.tick, x.seq]),
+			g.on(Bought, (x) => [x.tick, x.seq])
 		),
-		gSchema.inclusion(
+		g.inclusion(
 			"Sold_tick_seq_in_ofKind_Sold_tick_seq",
-			gSchema.hidden,
-			gSchema.on(Sold, (x) => [x.tick, x.seq]),
-			gSchema.on(ofKind("Sold"), (x) => [x.tick, x.seq])
+			g.hidden,
+			g.on(Sold, (x) => [x.tick, x.seq]),
+			g.on(ofKind("Sold"), (x) => [x.tick, x.seq])
 		),
-		gSchema.inclusion(
+		g.inclusion(
 			"ofKind_Sold_tick_seq_in_Sold_tick_seq",
-			gSchema.hidden,
-			gSchema.on(ofKind("Sold"), (x) => [x.tick, x.seq]),
-			gSchema.on(Sold, (x) => [x.tick, x.seq])
+			g.hidden,
+			g.on(ofKind("Sold"), (x) => [x.tick, x.seq]),
+			g.on(Sold, (x) => [x.tick, x.seq])
 		),
-		gSchema.inclusion(
+		g.inclusion(
 			"Adopted_tick_seq_in_ofKind_Adopted",
-			gSchema.hidden,
-			gSchema.on(Adopted, (x) => [x.tick, x.seq]),
-			gSchema.on(ofKind("Adopted"), (x) => [x.tick, x.seq])
+			g.hidden,
+			g.on(Adopted, (x) => [x.tick, x.seq]),
+			g.on(ofKind("Adopted"), (x) => [x.tick, x.seq])
 		),
-		gSchema.inclusion(
+		g.inclusion(
 			"ofKind_Adopted_tick_seq_in_Adopted_tick_seq",
-			gSchema.hidden,
-			gSchema.on(ofKind("Adopted"), (x) => [x.tick, x.seq]),
-			gSchema.on(Adopted, (x) => [x.tick, x.seq])
+			g.hidden,
+			g.on(ofKind("Adopted"), (x) => [x.tick, x.seq]),
+			g.on(Adopted, (x) => [x.tick, x.seq])
 		),
-		gSchema.inclusion(
+		g.inclusion(
 			"Split_tick_seq_in_ofKind_Split_tick_seq",
-			gSchema.hidden,
-			gSchema.on(Split, (x) => [x.tick, x.seq]),
-			gSchema.on(ofKind("Split"), (x) => [x.tick, x.seq])
+			g.hidden,
+			g.on(Split, (x) => [x.tick, x.seq]),
+			g.on(ofKind("Split"), (x) => [x.tick, x.seq])
 		),
-		gSchema.inclusion(
+		g.inclusion(
 			"ofKind_Split_tick_seq_in_Split_tick_seq",
-			gSchema.hidden,
-			gSchema.on(ofKind("Split"), (x) => [x.tick, x.seq]),
-			gSchema.on(Split, (x) => [x.tick, x.seq])
+			g.hidden,
+			g.on(ofKind("Split"), (x) => [x.tick, x.seq]),
+			g.on(Split, (x) => [x.tick, x.seq])
 		),
-		gSchema.key(
+		g.key(
 			"Bought_lot_key",
-			gSchema.hidden,
-			gSchema.on(Bought, (x) => [x.lot])
+			g.hidden,
+			g.on(Bought, (x) => [x.lot])
 		),
-		gSchema.key(
+		g.key(
 			"Adopted_lot_key",
-			gSchema.hidden,
-			gSchema.on(Adopted, (x) => [x.lot])
+			g.hidden,
+			g.on(Adopted, (x) => [x.lot])
 		),
-		gSchema.key(
+		g.key(
 			"Sold_order_key",
-			gSchema.hidden,
-			gSchema.on(Sold, (x) => [x.order])
+			g.hidden,
+			g.on(Sold, (x) => [x.order])
 		),
-		gSchema.key(
+		g.key(
 			"Split_cik_day_key",
-			gSchema.hidden,
-			gSchema.on(Split, (x) => [x.cik, x.day])
+			g.hidden,
+			g.on(Split, (x) => [x.cik, x.day])
 		),
-		gSchema.inclusion(
+		g.inclusion(
 			"Bought_lot_cik_day_in_openedBy_Bought",
-			gSchema.hidden,
-			gSchema.on(Bought, (x) => [x.lot, x.cik, x.day]),
-			gSchema.on(openedBy("Bought"), (x) => [x.id, x.cik, x.opened])
+			g.hidden,
+			g.on(Bought, (x) => [x.lot, x.cik, x.day]),
+			g.on(openedBy("Bought"), (x) => [x.id, x.cik, x.opened])
 		),
-		gSchema.inclusion(
+		g.inclusion(
 			"openedBy_Bought_id_cik_opened_in_Bought",
-			gSchema.hidden,
-			gSchema.on(openedBy("Bought"), (x) => [x.id, x.cik, x.opened]),
-			gSchema.on(Bought, (x) => [x.lot, x.cik, x.day])
+			g.hidden,
+			g.on(openedBy("Bought"), (x) => [x.id, x.cik, x.opened]),
+			g.on(Bought, (x) => [x.lot, x.cik, x.day])
 		),
-		gSchema.inclusion(
+		g.inclusion(
 			"Adopted_in_openedBy_Adopted",
-			gSchema.hidden,
-			gSchema.on(Adopted, (x) => [x.lot, x.cik, x.acquired]),
-			gSchema.on(openedBy("Adopted"), (x) => [x.id, x.cik, x.opened])
+			g.hidden,
+			g.on(Adopted, (x) => [x.lot, x.cik, x.acquired]),
+			g.on(openedBy("Adopted"), (x) => [x.id, x.cik, x.opened])
 		),
-		gSchema.inclusion(
+		g.inclusion(
 			"openedBy_Adopted_id_cik_opened_in_Adopted",
-			gSchema.hidden,
-			gSchema.on(openedBy("Adopted"), (x) => [x.id, x.cik, x.opened]),
-			gSchema.on(Adopted, (x) => [x.lot, x.cik, x.acquired])
+			g.hidden,
+			g.on(openedBy("Adopted"), (x) => [x.id, x.cik, x.opened]),
+			g.on(Adopted, (x) => [x.lot, x.cik, x.acquired])
 		),
-		gSchema.inclusion(
+		g.inclusion(
 			"Lot_cik_in_Issuer_cik",
-			gSchema.hidden,
-			gSchema.on(Lot, (x) => [x.cik]),
-			gSchema.on(Issuer, (x) => [x.cik])
+			g.hidden,
+			g.on(Lot, (x) => [x.cik]),
+			g.on(Issuer, (x) => [x.cik])
 		),
-		gSchema.inclusion(
+		g.inclusion(
 			"Sold_cik_in_Issuer_cik",
-			gSchema.hidden,
-			gSchema.on(Sold, (x) => [x.cik]),
-			gSchema.on(Issuer, (x) => [x.cik])
+			g.hidden,
+			g.on(Sold, (x) => [x.cik]),
+			g.on(Issuer, (x) => [x.cik])
 		),
-		gSchema.inclusion(
+		g.inclusion(
 			"Split_cik_in_Issuer_cik",
-			gSchema.hidden,
-			gSchema.on(Split, (x) => [x.cik]),
-			gSchema.on(Issuer, (x) => [x.cik])
+			g.hidden,
+			g.on(Split, (x) => [x.cik]),
+			g.on(Issuer, (x) => [x.cik])
 		),
-		gSchema.counted(
+		g.counted(
 			"Sold_lots_count",
-			gSchema.hidden,
-			gSchema.on(Relief, (x) => [x.tick, x.seq]),
-			gSchema.slots(Sold, (o) => o.lots)
+			g.hidden,
+			g.on(Relief, (x) => [x.tick, x.seq]),
+			g.slots(Sold, (o) => o.lots)
 		),
-		gSchema.tupleConstraint("SaleRelievesLots", gSchema.hidden, Sold, (sold) =>
-			gSchema.ge(sold.lots, 1n)
-		),
-		gSchema.inclusion(
+		g.tupleConstraint("SaleRelievesLots", g.hidden, Sold, (sold) => g.ge(sold.lots, 1n)),
+		g.inclusion(
 			"Relief_tick_seq_cik_day_in_Sold_tick_seq_cik_day",
-			gSchema.hidden,
-			gSchema.on(Relief, (x) => [x.tick, x.seq, x.cik, x.day]),
-			gSchema.on(Sold, (x) => [x.tick, x.seq, x.cik, x.day])
+			g.hidden,
+			g.on(Relief, (x) => [x.tick, x.seq, x.cik, x.day]),
+			g.on(Sold, (x) => [x.tick, x.seq, x.cik, x.day])
 		),
-		gSchema.inclusion(
+		g.inclusion(
 			"Relief_lot_cik_in_Lot_id_cik",
-			gSchema.hidden,
-			gSchema.on(Relief, (x) => [x.lot, x.cik]),
-			gSchema.on(Lot, (x) => [x.id, x.cik])
+			g.hidden,
+			g.on(Relief, (x) => [x.lot, x.cik]),
+			g.on(Lot, (x) => [x.id, x.cik])
 		),
-		gSchema.tupleConstraint("SplitSplits", gSchema.hidden, Split, (split) =>
-			gSchema.ne(split.issued, split.surrendered)
+		g.tupleConstraint("SplitSplits", g.hidden, Split, (split) =>
+			g.ne(split.issued, split.surrendered)
 		),
-		gSchema.tupleConstraint("RequestBeforeIpo", gSchema.hidden, IpoRequest, (request) =>
-			gSchema.le(request.made, request.ipo)
+		g.tupleConstraint("RequestBeforeIpo", g.hidden, IpoRequest, (request) =>
+			g.le(request.made, request.ipo)
 		)
 	]
 )

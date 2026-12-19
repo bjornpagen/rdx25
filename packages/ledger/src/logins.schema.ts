@@ -1,18 +1,18 @@
-import * as gSchema from "@bjornpagen/grizzle/schema"
+import * as g from "@bjornpagen/grizzle/schema"
 import { Account } from "#account.schema.ts"
 import { Config, EditionNo } from "#config.schema.ts"
 import { Side, Server, Desk, TradingDay } from "#desk.schema.ts"
 import { Cik, Instant } from "#domains.schema.ts"
 import { RefreshDay, Sec } from "#sec.schema.ts"
 
-export const editions = gSchema.snapshot("editions", Config).bodies((q) => ({
+export const editions = g.snapshot("editions", Config).bodies((q) => ({
 	editions: q.scans(Config.relations.Edition).rule((r) => {
 		const { row } = r.vars({ row: Config.relations.Edition })
 		return r.atom(Config.relations.Edition, row).project(row)
 	})
 }))
 
-export const oneEdition = gSchema
+export const oneEdition = g
 	.snapshot("oneEdition", Config)
 	.params({ edition: EditionNo })
 	.bodies((q, params) => ({
@@ -20,124 +20,124 @@ export const oneEdition = gSchema
 			const row = r.vars({ trading: Config.relations.Trading }).trading
 			return r
 				.atom(Config.relations.Trading, row)
-				.select(gSchema.eq(row.edition, params.edition))
+				.select(g.eq(row.edition, params.edition))
 				.project(row)
 		}),
 		decision: q.rule((r) => {
 			const row = r.vars({ decision: Config.relations.Decision }).decision
 			return r
 				.atom(Config.relations.Decision, row)
-				.select(gSchema.eq(row.edition, params.edition))
+				.select(g.eq(row.edition, params.edition))
 				.project(row)
 		}),
 		indexRule: q.rule((r) => {
 			const row = r.vars({ indexRule: Config.relations.IndexRule }).indexRule
 			return r
 				.atom(Config.relations.IndexRule, row)
-				.select(gSchema.eq(row.edition, params.edition))
+				.select(g.eq(row.edition, params.edition))
 				.project(row)
 		}),
 		operations: q.rule((r) => {
 			const row = r.vars({ operations: Config.relations.Operations }).operations
 			return r
 				.atom(Config.relations.Operations, row)
-				.select(gSchema.eq(row.edition, params.edition))
+				.select(g.eq(row.edition, params.edition))
 				.project(row)
 		}),
 		alerts: q.rule((r) => {
 			const row = r.vars({ alerts: Config.relations.Alerts }).alerts
 			return r
 				.atom(Config.relations.Alerts, row)
-				.select(gSchema.eq(row.edition, params.edition))
+				.select(g.eq(row.edition, params.edition))
 				.project(row)
 		}),
 		sender: q.rule((r) => {
 			const row = r.vars({ sender: Config.relations.Sender }).sender
 			return r
 				.atom(Config.relations.Sender, row)
-				.select(gSchema.eq(row.edition, params.edition))
+				.select(g.eq(row.edition, params.edition))
 				.project(row)
 		}),
 		recipients: q.rule((r) => {
 			const row = r.vars({ recipients: Config.relations.Recipient }).recipients
 			return r
 				.atom(Config.relations.Recipient, row)
-				.select(gSchema.eq(row.edition, params.edition))
+				.select(g.eq(row.edition, params.edition))
 				.project(row)
 		}),
 		laws: q.rule((r) => {
 			const row = r.vars({ laws: Config.relations.Law }).laws
 			return r
 				.atom(Config.relations.Law, row)
-				.select(gSchema.eq(row.edition, params.edition))
+				.select(g.eq(row.edition, params.edition))
 				.project(row)
 		}),
 		candidates: q.rule((r) => {
 			const row = r.vars({ candidates: Config.relations.Candidate }).candidates
 			return r
 				.atom(Config.relations.Candidate, row)
-				.select(gSchema.eq(row.edition, params.edition))
+				.select(g.eq(row.edition, params.edition))
 				.project(row)
 		}),
 		identities: q.rule((r) => {
 			const row = r.vars({ identities: Config.relations.Identity }).identities
 			return r
 				.atom(Config.relations.Identity, row)
-				.select(gSchema.eq(row.edition, params.edition))
+				.select(g.eq(row.edition, params.edition))
 				.project(row)
 		}),
 		aliases: q.rule((r) => {
 			const row = r.vars({ aliases: Config.relations.Alias }).aliases
 			return r
 				.atom(Config.relations.Alias, row)
-				.select(gSchema.eq(row.edition, params.edition))
+				.select(g.eq(row.edition, params.edition))
 				.project(row)
 		}),
 		rdOverrides: q.rule((r) => {
 			const row = r.vars({ rdOverrides: Config.relations.RdOverride }).rdOverrides
 			return r
 				.atom(Config.relations.RdOverride, row)
-				.select(gSchema.eq(row.edition, params.edition))
+				.select(g.eq(row.edition, params.edition))
 				.project(row)
 		}),
 		rdConcepts: q.rule((r) => {
 			const row = r.vars({ rdConcepts: Config.relations.RdConcept }).rdConcepts
 			return r
 				.atom(Config.relations.RdConcept, row)
-				.select(gSchema.eq(row.edition, params.edition))
+				.select(g.eq(row.edition, params.edition))
 				.project(row)
 		}),
 		handIntensities: q.rule((r) => {
 			const row = r.vars({ handIntensities: Config.relations.HandIntensity }).handIntensities
 			return r
 				.atom(Config.relations.HandIntensity, row)
-				.select(gSchema.eq(row.edition, params.edition))
+				.select(g.eq(row.edition, params.edition))
 				.project(row)
 		}),
 		handShares: q.rule((r) => {
 			const row = r.vars({ handShares: Config.relations.HandShares }).handShares
 			return r
 				.atom(Config.relations.HandShares, row)
-				.select(gSchema.eq(row.edition, params.edition))
+				.select(g.eq(row.edition, params.edition))
 				.project(row)
 		}),
 		depositaries: q.rule((r) => {
 			const row = r.vars({ depositaries: Config.relations.Depositary }).depositaries
 			return r
 				.atom(Config.relations.Depositary, row)
-				.select(gSchema.eq(row.edition, params.edition))
+				.select(g.eq(row.edition, params.edition))
 				.project(row)
 		}),
 		listings: q.rule((r) => {
 			const row = r.vars({ listings: Config.relations.Listing }).listings
 			return r
 				.atom(Config.relations.Listing, row)
-				.select(gSchema.eq(row.edition, params.edition))
+				.select(g.eq(row.edition, params.edition))
 				.project(row)
 		})
 	}))
 
-export const facts = gSchema.snapshot("facts", Account).bodies((q) => ({
+export const facts = g.snapshot("facts", Account).bodies((q) => ({
 	lastYearTax: q.scans(Account.relations.LastYearTax).rule((r) => {
 		const { row } = r.vars({ row: Account.relations.LastYearTax })
 		return r.atom(Account.relations.LastYearTax, row).project(row)
@@ -168,14 +168,14 @@ export const facts = gSchema.snapshot("facts", Account).bodies((q) => ({
 	})
 }))
 
-export const refreshes = gSchema.snapshot("refreshes", Sec).bodies((q) => ({
+export const refreshes = g.snapshot("refreshes", Sec).bodies((q) => ({
 	refreshes: q.scans(Sec.relations.Refresh).rule((r) => {
 		const { row } = r.vars({ row: Sec.relations.Refresh })
 		return r.atom(Sec.relations.Refresh, row).project(row)
 	})
 }))
 
-export const refreshSnapshot = gSchema
+export const refreshSnapshot = g
 	.snapshot("refreshSnapshot", Sec)
 	.params({ refresh: RefreshDay })
 	.bodies((q, params) => ({
@@ -183,26 +183,26 @@ export const refreshSnapshot = gSchema
 			const row = r.vars({ cover: Sec.relations.CoverCount }).cover
 			return r
 				.atom(Sec.relations.CoverCount, row)
-				.select(gSchema.eq(row.refresh, params.refresh))
+				.select(g.eq(row.refresh, params.refresh))
 				.project(row)
 		}),
 		weighteds: q.rule((r) => {
 			const row = r.vars({ weighted: Sec.relations.WeightedCount }).weighted
 			return r
 				.atom(Sec.relations.WeightedCount, row)
-				.select(gSchema.eq(row.refresh, params.refresh))
+				.select(g.eq(row.refresh, params.refresh))
 				.project(row)
 		}),
 		intensities: q.rule((r) => {
 			const row = r.vars({ intensity: Sec.relations.AnnualIntensity }).intensity
 			return r
 				.atom(Sec.relations.AnnualIntensity, row)
-				.select(gSchema.eq(row.refresh, params.refresh))
+				.select(g.eq(row.refresh, params.refresh))
 				.project(row)
 		})
 	}))
 
-export const history = gSchema.snapshot("history", Desk).bodies((q) => ({
+export const history = g.snapshot("history", Desk).bodies((q) => ({
 	bought: q.scans(Desk.relations.Bought).rule((r) => {
 		const { row } = r.vars({ row: Desk.relations.Bought })
 		return r.atom(Desk.relations.Bought, row).project(row)
@@ -223,7 +223,7 @@ export const history = gSchema.snapshot("history", Desk).bodies((q) => ({
 			}).sold
 			return r
 				.atom(Desk.relations.Sold, { tick, seq, order, day, cik, price, notional, fees, lots })
-				.project({ tick, seq, order, day: gSchema.epochDay(day), cik, price, notional, fees })
+				.project({ tick, seq, order, day: g.epochDay(day), cik, price, notional, fees })
 		})
 		.nest(
 			{
@@ -235,13 +235,13 @@ export const history = gSchema.snapshot("history", Desk).bodies((q) => ({
 							.project({ lot, shares })
 					})
 			},
-			gSchema.many
+			g.many
 		)
 }))
 
-export const memberships = gSchema
+export const memberships = g
 	.snapshot("memberships", Desk)
-	.params({ through: TradingDay, count: gSchema.natural })
+	.params({ through: TradingDay, count: g.natural })
 	.bodies((q, params) => ({
 		memberships: q
 			.scans(Desk.relations.Decided)
@@ -261,8 +261,8 @@ export const memberships = gSchema
 						purchases,
 						sales
 					})
-					.select(gSchema.le(day, params.through))
-					.project({ decided: day, day: gSchema.epochDay(day) })
+					.select(g.le(day, params.through))
+					.project({ decided: day, day: g.epochDay(day) })
 			})
 			.nest(
 				{
@@ -274,93 +274,82 @@ export const memberships = gSchema
 								.project({ cik, standing })
 						})
 				},
-				gSchema.many
+				g.many
 			)
-			.orderBy((h) => [gSchema.desc(h.decided)])
+			.orderBy((h) => [g.desc(h.decided)])
 			.take(params.count)
 	}))
 
-export const oneDay = gSchema
+export const oneDay = g
 	.snapshot("oneDay", Desk)
 	.params({ day: TradingDay })
 	.bodies((q, params) => ({
 		decided: q.rule((r) => {
 			const row = r.vars({ decided: Desk.relations.Decided }).decided
-			return r
-				.atom(Desk.relations.Decided, row)
-				.select(gSchema.eq(row.day, params.day))
-				.project(row)
+			return r.atom(Desk.relations.Decided, row).select(g.eq(row.day, params.day)).project(row)
 		}),
 		stood: q.rule((r) => {
 			const row = r.vars({ stood: Desk.relations.Stood }).stood
-			return r.atom(Desk.relations.Stood, row).select(gSchema.eq(row.day, params.day)).project(row)
+			return r.atom(Desk.relations.Stood, row).select(g.eq(row.day, params.day)).project(row)
 		}),
 		targets: q.rule((r) => {
 			const row = r.vars({ targets: Desk.relations.Target }).targets
-			return r.atom(Desk.relations.Target, row).select(gSchema.eq(row.day, params.day)).project(row)
+			return r.atom(Desk.relations.Target, row).select(g.eq(row.day, params.day)).project(row)
 		}),
 		held: q.rule((r) => {
 			const row = r.vars({ held: Desk.relations.Held }).held
-			return r.atom(Desk.relations.Held, row).select(gSchema.eq(row.day, params.day)).project(row)
+			return r.atom(Desk.relations.Held, row).select(g.eq(row.day, params.day)).project(row)
 		}),
 		purchases: q.rule((r) => {
 			const row = r.vars({ purchases: Desk.relations.Purchase }).purchases
-			return r
-				.atom(Desk.relations.Purchase, row)
-				.select(gSchema.eq(row.day, params.day))
-				.project(row)
+			return r.atom(Desk.relations.Purchase, row).select(g.eq(row.day, params.day)).project(row)
 		}),
 		sales: q.rule((r) => {
 			const row = r.vars({ sales: Desk.relations.Sale }).sales
-			return r.atom(Desk.relations.Sale, row).select(gSchema.eq(row.day, params.day)).project(row)
+			return r.atom(Desk.relations.Sale, row).select(g.eq(row.day, params.day)).project(row)
 		}),
 		parts: q.rule((r) => {
 			const row = r.vars({ parts: Desk.relations.Part }).parts
-			return r.atom(Desk.relations.Part, row).select(gSchema.eq(row.day, params.day)).project(row)
+			return r.atom(Desk.relations.Part, row).select(g.eq(row.day, params.day)).project(row)
 		}),
 		names: q.rule((r) => {
 			const row = r.vars({ names: Desk.relations.Names }).names
-			return r.atom(Desk.relations.Names, row).select(gSchema.eq(row.day, params.day)).project(row)
+			return r.atom(Desk.relations.Names, row).select(g.eq(row.day, params.day)).project(row)
 		}),
 		paired: q.rule((r) => {
 			const row = r.vars({ paired: Desk.relations.Paired }).paired
-			return r.atom(Desk.relations.Paired, row).select(gSchema.eq(row.day, params.day)).project(row)
+			return r.atom(Desk.relations.Paired, row).select(g.eq(row.day, params.day)).project(row)
 		}),
 		claims: q.rule((r) => {
 			const row = r.vars({ claims: Desk.relations.Claim }).claims
-			return r.atom(Desk.relations.Claim, row).select(gSchema.eq(row.on, params.day)).project(row)
+			return r.atom(Desk.relations.Claim, row).select(g.eq(row.on, params.day)).project(row)
 		}),
 		placed: q.rule((r) => {
 			const row = r.vars({ placed: Desk.relations.Placed }).placed
-			return r.atom(Desk.relations.Placed, row).select(gSchema.eq(row.on, params.day)).project(row)
+			return r.atom(Desk.relations.Placed, row).select(g.eq(row.on, params.day)).project(row)
 		}),
 		awaiting: q.rule((r) => {
 			const row = r.vars({ awaiting: Desk.relations.Awaiting }).awaiting
-			return r
-				.atom(Desk.relations.Awaiting, row)
-				.select(gSchema.eq(row.on, params.day))
-				.project(row)
+			return r.atom(Desk.relations.Awaiting, row).select(g.eq(row.on, params.day)).project(row)
 		}),
 		refused: q.rule((r) => {
 			const row = r.vars({ refused: Desk.relations.Refused }).refused
-			return r.atom(Desk.relations.Refused, row).select(gSchema.eq(row.on, params.day)).project(row)
+			return r.atom(Desk.relations.Refused, row).select(g.eq(row.on, params.day)).project(row)
 		}),
 		mailed: q.rule((r) => {
 			const row = r.vars({ mailed: Desk.relations.Mailed }).mailed
-			return r.atom(Desk.relations.Mailed, row).select(gSchema.eq(row.on, params.day)).project(row)
+			return r.atom(Desk.relations.Mailed, row).select(g.eq(row.on, params.day)).project(row)
 		})
 	}))
 
-export const unrecorded = gSchema
+export const unrecorded = g
 	.query("unrecorded", Desk)
 	.rule((r) => {
 		const { order, on, cik, side, part } = r.vars({ placed: Desk.relations.Placed }).placed
 		return r
 			.atom(Desk.relations.Placed, { order, on, cik, side, part })
-			.select(
-				gSchema.and(gSchema.eq(side, Side.value.sell), r.antijoin(Desk.relations.Sold, { order }))
-			)
-			.project({ order, on, day: gSchema.epochDay(on), cik, part })
+			.select(g.and(g.eq(side, Side.value.sell), r.antijoin(Desk.relations.Sold, { order })))
+			.project({ order, on, day: g.epochDay(on), cik, part })
 	})
 	.nest(
 		{
@@ -378,10 +367,10 @@ export const unrecorded = gSchema
 						.project({ lot, shares })
 				})
 		},
-		gSchema.many
+		g.many
 	)
 
-export const awaiting = gSchema
+export const awaiting = g
 	.query("awaiting", Desk)
 	.scans(Desk.relations.Awaiting)
 	.rule((r) => {
@@ -389,19 +378,19 @@ export const awaiting = gSchema
 		return r
 			.atom(Desk.relations.Awaiting, { approval, on, cik, side, part })
 			.select(r.antijoin(Desk.relations.Placed, { on, cik, side, part }))
-			.project({ approval, on, day: gSchema.epochDay(on), cik, side, part })
+			.project({ approval, on, day: g.epochDay(on), cik, side, part })
 	})
 
-export const runs = gSchema
+export const runs = g
 	.query("runs", Desk)
 	.scans(Desk.relations.Run)
-	.params({ since: gSchema.date })
+	.params({ since: g.date })
 	.rule((r, params) => {
 		const { at, day } = r.vars({ run: Desk.relations.Run }).run
 		return r
 			.atom(Desk.relations.Run, { at, day })
-			.select(gSchema.ge(day, params.since))
-			.project({ at, day: gSchema.epochDay(day) })
+			.select(g.ge(day, params.since))
+			.project({ at, day: g.epochDay(day) })
 	})
 	.nest(
 		{
@@ -411,10 +400,10 @@ export const runs = gSchema
 					return r.atom(Desk.relations.Finished, { at: run.at, outcome }).project({ outcome })
 				})
 		},
-		gSchema.many
+		g.many
 	)
 
-export const totals = gSchema
+export const totals = g
 	.query("totals", Desk)
 	.scans(Desk.relations.Decided)
 	.params({ since: TradingDay })
@@ -434,11 +423,11 @@ export const totals = gSchema
 				purchases,
 				sales
 			})
-			.select(gSchema.ge(day, params.since))
-			.project({ day: gSchema.epochDay(day), total, solve, verdict })
+			.select(g.ge(day, params.since))
+			.project({ day: g.epochDay(day), total, solve, verdict })
 	})
 
-export const grants = gSchema.snapshot("grants", Desk).bodies((q) => ({
+export const grants = g.snapshot("grants", Desk).bodies((q) => ({
 	grants: q.scans(Desk.relations.Grant).rule((r) => {
 		const { row } = r.vars({ row: Desk.relations.Grant })
 		return r.atom(Desk.relations.Grant, row).project(row)
@@ -453,31 +442,31 @@ export const grants = gSchema.snapshot("grants", Desk).bodies((q) => ({
 	})
 }))
 
-export const edit = gSchema.updateProgram(
+export const edit = g.updateProgram(
 	"edit",
 	Account,
-	gSchema.call,
-	gSchema
+	g.call,
+	g
 		.transition(Account)
 		.params({
-			edition: gSchema.tuplesOf(Account.relations.Edition),
-			trading: gSchema.tuplesOf(Account.relations.Trading),
-			decision: gSchema.tuplesOf(Account.relations.Decision),
-			indexRule: gSchema.tuplesOf(Account.relations.IndexRule),
-			operations: gSchema.tuplesOf(Account.relations.Operations),
-			alerts: gSchema.tuplesOf(Account.relations.Alerts),
-			sender: gSchema.tuplesOf(Account.relations.Sender),
-			recipient: gSchema.tuplesOf(Account.relations.Recipient),
-			law: gSchema.tuplesOf(Account.relations.Law),
-			candidate: gSchema.tuplesOf(Account.relations.Candidate),
-			identity: gSchema.tuplesOf(Account.relations.Identity),
-			alias: gSchema.tuplesOf(Account.relations.Alias),
-			rdOverride: gSchema.tuplesOf(Account.relations.RdOverride),
-			rdConcept: gSchema.tuplesOf(Account.relations.RdConcept),
-			handIntensity: gSchema.tuplesOf(Account.relations.HandIntensity),
-			handShares: gSchema.tuplesOf(Account.relations.HandShares),
-			depositary: gSchema.tuplesOf(Account.relations.Depositary),
-			listing: gSchema.tuplesOf(Account.relations.Listing)
+			edition: g.tuplesOf(Account.relations.Edition),
+			trading: g.tuplesOf(Account.relations.Trading),
+			decision: g.tuplesOf(Account.relations.Decision),
+			indexRule: g.tuplesOf(Account.relations.IndexRule),
+			operations: g.tuplesOf(Account.relations.Operations),
+			alerts: g.tuplesOf(Account.relations.Alerts),
+			sender: g.tuplesOf(Account.relations.Sender),
+			recipient: g.tuplesOf(Account.relations.Recipient),
+			law: g.tuplesOf(Account.relations.Law),
+			candidate: g.tuplesOf(Account.relations.Candidate),
+			identity: g.tuplesOf(Account.relations.Identity),
+			alias: g.tuplesOf(Account.relations.Alias),
+			rdOverride: g.tuplesOf(Account.relations.RdOverride),
+			rdConcept: g.tuplesOf(Account.relations.RdConcept),
+			handIntensity: g.tuplesOf(Account.relations.HandIntensity),
+			handShares: g.tuplesOf(Account.relations.HandShares),
+			depositary: g.tuplesOf(Account.relations.Depositary),
+			listing: g.tuplesOf(Account.relations.Listing)
 		})
 		.changes((u, p) => [
 			u.insert(Account.relations.Edition, p.edition),
@@ -501,94 +490,94 @@ export const edit = gSchema.updateProgram(
 			u.readBack("changes", (q) =>
 				q
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.Edition)
+						const added = g.added(Account.relations.Edition)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.Trading)
+						const added = g.added(Account.relations.Trading)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.Decision)
+						const added = g.added(Account.relations.Decision)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.IndexRule)
+						const added = g.added(Account.relations.IndexRule)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.Operations)
+						const added = g.added(Account.relations.Operations)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.Alerts)
+						const added = g.added(Account.relations.Alerts)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.Sender)
+						const added = g.added(Account.relations.Sender)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.Recipient)
+						const added = g.added(Account.relations.Recipient)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.Law)
+						const added = g.added(Account.relations.Law)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.Candidate)
+						const added = g.added(Account.relations.Candidate)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.Identity)
+						const added = g.added(Account.relations.Identity)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.Alias)
+						const added = g.added(Account.relations.Alias)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.RdOverride)
+						const added = g.added(Account.relations.RdOverride)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.RdConcept)
+						const added = g.added(Account.relations.RdConcept)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.HandIntensity)
+						const added = g.added(Account.relations.HandIntensity)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.HandShares)
+						const added = g.added(Account.relations.HandShares)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.Depositary)
+						const added = g.added(Account.relations.Depositary)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.Listing)
+						const added = g.added(Account.relations.Listing)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 			)
 		]),
@@ -597,20 +586,20 @@ export const edit = gSchema.updateProgram(
 	() => []
 )
 
-export const state = gSchema.updateProgram(
+export const state = g.updateProgram(
 	"state",
 	Account,
-	gSchema.call,
-	gSchema
+	g.call,
+	g
 		.transition(Account)
 		.params({
-			lastYearTax: gSchema.tuplesOf(Account.relations.LastYearTax),
-			withheld: gSchema.tuplesOf(Account.relations.Withheld),
-			carriedIn: gSchema.tuplesOf(Account.relations.CarriedIn),
-			realizedOutside: gSchema.tuplesOf(Account.relations.RealizedOutside),
-			dividends: gSchema.tuplesOf(Account.relations.Dividends),
-			roth: gSchema.tuplesOf(Account.relations.Roth),
-			ipoRequest: gSchema.tuplesOf(Account.relations.IpoRequest)
+			lastYearTax: g.tuplesOf(Account.relations.LastYearTax),
+			withheld: g.tuplesOf(Account.relations.Withheld),
+			carriedIn: g.tuplesOf(Account.relations.CarriedIn),
+			realizedOutside: g.tuplesOf(Account.relations.RealizedOutside),
+			dividends: g.tuplesOf(Account.relations.Dividends),
+			roth: g.tuplesOf(Account.relations.Roth),
+			ipoRequest: g.tuplesOf(Account.relations.IpoRequest)
 		})
 		.changes((u, p) => [
 			u.insert(Account.relations.LastYearTax, p.lastYearTax),
@@ -623,39 +612,39 @@ export const state = gSchema.updateProgram(
 			u.readBack("changes", (q) =>
 				q
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.LastYearTax)
+						const added = g.added(Account.relations.LastYearTax)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.Withheld)
+						const added = g.added(Account.relations.Withheld)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.CarriedIn)
+						const added = g.added(Account.relations.CarriedIn)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.RealizedOutside)
+						const added = g.added(Account.relations.RealizedOutside)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.Dividends)
+						const added = g.added(Account.relations.Dividends)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.Roth)
+						const added = g.added(Account.relations.Roth)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Account.relations.IpoRequest)
+						const added = g.added(Account.relations.IpoRequest)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 			)
 		]),
@@ -664,20 +653,20 @@ export const state = gSchema.updateProgram(
 	() => []
 )
 
-export const oneRefresh = gSchema.updateProgram(
+export const oneRefresh = g.updateProgram(
 	"publishRefresh",
 	Sec,
-	gSchema.call,
-	gSchema
+	g.call,
+	g
 		.transition(Sec)
 		.params({
-			refresh: gSchema.tuplesOf(Sec.relations.Refresh),
-			fetched: gSchema.tuplesOf(Sec.relations.Fetched),
-			coverCount: gSchema.tuplesOf(Sec.relations.CoverCount),
-			weightedCount: gSchema.tuplesOf(Sec.relations.WeightedCount),
-			annualIntensity: gSchema.tuplesOf(Sec.relations.AnnualIntensity),
-			spanned: gSchema.tuplesOf(Sec.relations.Spanned),
-			stated: gSchema.tuplesOf(Sec.relations.Stated)
+			refresh: g.tuplesOf(Sec.relations.Refresh),
+			fetched: g.tuplesOf(Sec.relations.Fetched),
+			coverCount: g.tuplesOf(Sec.relations.CoverCount),
+			weightedCount: g.tuplesOf(Sec.relations.WeightedCount),
+			annualIntensity: g.tuplesOf(Sec.relations.AnnualIntensity),
+			spanned: g.tuplesOf(Sec.relations.Spanned),
+			stated: g.tuplesOf(Sec.relations.Stated)
 		})
 		.changes((u, p) => [
 			u.insert(Sec.relations.Refresh, p.refresh),
@@ -690,39 +679,39 @@ export const oneRefresh = gSchema.updateProgram(
 			u.readBack("changes", (q) =>
 				q
 					.rule((r) => {
-						const added = gSchema.added(Sec.relations.Refresh)
+						const added = g.added(Sec.relations.Refresh)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Sec.relations.Fetched)
+						const added = g.added(Sec.relations.Fetched)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Sec.relations.CoverCount)
+						const added = g.added(Sec.relations.CoverCount)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Sec.relations.WeightedCount)
+						const added = g.added(Sec.relations.WeightedCount)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Sec.relations.AnnualIntensity)
+						const added = g.added(Sec.relations.AnnualIntensity)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Sec.relations.Spanned)
+						const added = g.added(Sec.relations.Spanned)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Sec.relations.Stated)
+						const added = g.added(Sec.relations.Stated)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 			)
 		]),
@@ -731,33 +720,33 @@ export const oneRefresh = gSchema.updateProgram(
 	() => []
 )
 
-export const begin = gSchema.updateProgram(
+export const begin = g.updateProgram(
 	"begin",
 	Desk,
-	gSchema.call,
-	gSchema
+	g.call,
+	g
 		.transition(Desk)
-		.params({ run: gSchema.tuplesOf(Desk.relations.Run) })
+		.params({ run: g.tuplesOf(Desk.relations.Run) })
 		.changes((u, p) => [u.insert(Desk.relations.Run, p.run)]),
 	[],
 	[],
 	() => []
 )
 
-export const finish = gSchema.updateProgram(
+export const finish = g.updateProgram(
 	"finish",
 	Desk,
-	gSchema.call,
-	gSchema
+	g.call,
+	g
 		.transition(Desk)
-		.params({ finished: gSchema.tuplesOf(Desk.relations.Finished) })
+		.params({ finished: g.tuplesOf(Desk.relations.Finished) })
 		.changes((u, p) => [
 			u.insert(Desk.relations.Finished, p.finished),
 			u.readBack("changes", (q) =>
 				q.rule((r) => {
-					const added = gSchema.added(Desk.relations.Finished)
+					const added = g.added(Desk.relations.Finished)
 					const { row } = r.vars({ row: added })
-					return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+					return r.atom(added, row).project({ changed: g.bool.of(true) })
 				})
 			)
 		]),
@@ -766,22 +755,22 @@ export const finish = gSchema.updateProgram(
 	() => []
 )
 
-export const decide = gSchema.updateProgram(
+export const decide = g.updateProgram(
 	"decide",
 	Desk,
-	gSchema.call,
-	gSchema
+	g.call,
+	g
 		.transition(Desk)
 		.params({
-			decided: gSchema.tuplesOf(Desk.relations.Decided),
-			stood: gSchema.tuplesOf(Desk.relations.Stood),
-			target: gSchema.tuplesOf(Desk.relations.Target),
-			held: gSchema.tuplesOf(Desk.relations.Held),
-			purchase: gSchema.tuplesOf(Desk.relations.Purchase),
-			sale: gSchema.tuplesOf(Desk.relations.Sale),
-			part: gSchema.tuplesOf(Desk.relations.Part),
-			names: gSchema.tuplesOf(Desk.relations.Names),
-			paired: gSchema.tuplesOf(Desk.relations.Paired)
+			decided: g.tuplesOf(Desk.relations.Decided),
+			stood: g.tuplesOf(Desk.relations.Stood),
+			target: g.tuplesOf(Desk.relations.Target),
+			held: g.tuplesOf(Desk.relations.Held),
+			purchase: g.tuplesOf(Desk.relations.Purchase),
+			sale: g.tuplesOf(Desk.relations.Sale),
+			part: g.tuplesOf(Desk.relations.Part),
+			names: g.tuplesOf(Desk.relations.Names),
+			paired: g.tuplesOf(Desk.relations.Paired)
 		})
 		.changes((u, p) => [
 			u.insert(Desk.relations.Decided, p.decided),
@@ -796,49 +785,49 @@ export const decide = gSchema.updateProgram(
 			u.readBack("changes", (q) =>
 				q
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Decided)
+						const added = g.added(Desk.relations.Decided)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Stood)
+						const added = g.added(Desk.relations.Stood)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Target)
+						const added = g.added(Desk.relations.Target)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Held)
+						const added = g.added(Desk.relations.Held)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Purchase)
+						const added = g.added(Desk.relations.Purchase)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Sale)
+						const added = g.added(Desk.relations.Sale)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Part)
+						const added = g.added(Desk.relations.Part)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Names)
+						const added = g.added(Desk.relations.Names)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Paired)
+						const added = g.added(Desk.relations.Paired)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 			)
 		]),
@@ -847,13 +836,13 @@ export const decide = gSchema.updateProgram(
 	() => []
 )
 
-export const claim = gSchema.updateProgram(
+export const claim = g.updateProgram(
 	"claim",
 	Desk,
-	gSchema.call,
-	gSchema
+	g.call,
+	g
 		.transition(Desk)
-		.params({ on: TradingDay, cik: Cik, side: Side.one, part: gSchema.natural, holder: Instant })
+		.params({ on: TradingDay, cik: Cik, side: Side.one, part: g.natural, holder: Instant })
 		.changes((u, p) => [
 			u.insert(Desk.relations.Claim, (r) =>
 				r.project({ on: p.on, cik: p.cik, side: p.side, part: p.part, holder: p.holder })
@@ -878,16 +867,16 @@ export const claim = gSchema.updateProgram(
 	() => []
 )
 
-export const answer = gSchema.updateProgram(
+export const answer = g.updateProgram(
 	"answer",
 	Desk,
-	gSchema.call,
-	gSchema
+	g.call,
+	g
 		.transition(Desk)
 		.params({
-			placed: gSchema.tuplesOf(Desk.relations.Placed),
-			awaiting: gSchema.tuplesOf(Desk.relations.Awaiting),
-			refused: gSchema.tuplesOf(Desk.relations.Refused)
+			placed: g.tuplesOf(Desk.relations.Placed),
+			awaiting: g.tuplesOf(Desk.relations.Awaiting),
+			refused: g.tuplesOf(Desk.relations.Refused)
 		})
 		.changes((u, p) => [
 			u.insert(Desk.relations.Placed, p.placed),
@@ -896,19 +885,19 @@ export const answer = gSchema.updateProgram(
 			u.readBack("changes", (q) =>
 				q
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Placed)
+						const added = g.added(Desk.relations.Placed)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Awaiting)
+						const added = g.added(Desk.relations.Awaiting)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Refused)
+						const added = g.added(Desk.relations.Refused)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 			)
 		]),
@@ -917,22 +906,22 @@ export const answer = gSchema.updateProgram(
 	() => []
 )
 
-export const record = gSchema.updateProgram(
+export const record = g.updateProgram(
 	"record",
 	Desk,
-	gSchema.call,
-	gSchema
+	g.call,
+	g
 		.transition(Desk)
 		.params({
-			issuer: gSchema.tuplesOf(Desk.relations.Issuer),
-			tick: gSchema.tuplesOf(Desk.relations.Tick),
-			event: gSchema.tuplesOf(Desk.relations.Event),
-			bought: gSchema.tuplesOf(Desk.relations.Bought),
-			sold: gSchema.tuplesOf(Desk.relations.Sold),
-			relief: gSchema.tuplesOf(Desk.relations.Relief),
-			adopted: gSchema.tuplesOf(Desk.relations.Adopted),
-			lot: gSchema.tuplesOf(Desk.relations.Lot),
-			split: gSchema.tuplesOf(Desk.relations.Split)
+			issuer: g.tuplesOf(Desk.relations.Issuer),
+			tick: g.tuplesOf(Desk.relations.Tick),
+			event: g.tuplesOf(Desk.relations.Event),
+			bought: g.tuplesOf(Desk.relations.Bought),
+			sold: g.tuplesOf(Desk.relations.Sold),
+			relief: g.tuplesOf(Desk.relations.Relief),
+			adopted: g.tuplesOf(Desk.relations.Adopted),
+			lot: g.tuplesOf(Desk.relations.Lot),
+			split: g.tuplesOf(Desk.relations.Split)
 		})
 		.changes((u, p) => [
 			u.insert(Desk.relations.Issuer, p.issuer),
@@ -947,49 +936,49 @@ export const record = gSchema.updateProgram(
 			u.readBack("changes", (q) =>
 				q
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Issuer)
+						const added = g.added(Desk.relations.Issuer)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Tick)
+						const added = g.added(Desk.relations.Tick)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Event)
+						const added = g.added(Desk.relations.Event)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Bought)
+						const added = g.added(Desk.relations.Bought)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Sold)
+						const added = g.added(Desk.relations.Sold)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Relief)
+						const added = g.added(Desk.relations.Relief)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Adopted)
+						const added = g.added(Desk.relations.Adopted)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Lot)
+						const added = g.added(Desk.relations.Lot)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 					.rule((r) => {
-						const added = gSchema.added(Desk.relations.Split)
+						const added = g.added(Desk.relations.Split)
 						const { row } = r.vars({ row: added })
-						return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+						return r.atom(added, row).project({ changed: g.bool.of(true) })
 					})
 			)
 		]),
@@ -998,20 +987,20 @@ export const record = gSchema.updateProgram(
 	() => []
 )
 
-export const mail = gSchema.updateProgram(
+export const mail = g.updateProgram(
 	"mail",
 	Desk,
-	gSchema.call,
-	gSchema
+	g.call,
+	g
 		.transition(Desk)
-		.params({ mailed: gSchema.tuplesOf(Desk.relations.Mailed) })
+		.params({ mailed: g.tuplesOf(Desk.relations.Mailed) })
 		.changes((u, p) => [
 			u.insert(Desk.relations.Mailed, p.mailed),
 			u.readBack("changes", (q) =>
 				q.rule((r) => {
-					const added = gSchema.added(Desk.relations.Mailed)
+					const added = g.added(Desk.relations.Mailed)
 					const { row } = r.vars({ row: added })
-					return r.atom(added, row).project({ changed: gSchema.bool.of(true) })
+					return r.atom(added, row).project({ changed: g.bool.of(true) })
 				})
 			)
 		]),
@@ -1020,12 +1009,12 @@ export const mail = gSchema.updateProgram(
 	() => []
 )
 
-export const grant = gSchema.updateProgram(
+export const grant = g.updateProgram(
 	"grant",
 	Desk,
-	gSchema.call,
-	gSchema.sequential(
-		gSchema
+	g.call,
+	g.sequential(
+		g
 			.transition(Desk)
 			.params({ server: Server.one })
 			.changes((u, p) => [
@@ -1033,23 +1022,23 @@ export const grant = gSchema.updateProgram(
 					const { row } = r.vars({ row: Desk.relations.ClientSecret })
 					return r
 						.atom(Desk.relations.ClientSecret, row)
-						.select(gSchema.eq(row.server, p.server))
+						.select(g.eq(row.server, p.server))
 						.project({ server: row.server })
 				}),
 				u.delete(Desk.relations.GrantedScope, (r) => {
 					const { row } = r.vars({ row: Desk.relations.GrantedScope })
 					return r
 						.atom(Desk.relations.GrantedScope, row)
-						.select(gSchema.eq(row.server, p.server))
+						.select(g.eq(row.server, p.server))
 						.project({ server: row.server, scope: row.scope })
 				})
 			]),
-		gSchema
+		g
 			.transition(Desk)
 			.params({
-				grant: gSchema.tuplesOf(Desk.relations.Grant),
-				clientSecret: gSchema.tuplesOf(Desk.relations.ClientSecret),
-				grantedScope: gSchema.tuplesOf(Desk.relations.GrantedScope)
+				grant: g.tuplesOf(Desk.relations.Grant),
+				clientSecret: g.tuplesOf(Desk.relations.ClientSecret),
+				grantedScope: g.tuplesOf(Desk.relations.GrantedScope)
 			})
 			.changes((u, p) => [
 				u.put(Desk.relations.Grant, p.grant),
@@ -1062,7 +1051,7 @@ export const grant = gSchema.updateProgram(
 	() => []
 )
 
-export const editorPrincipal = gSchema.principal(
+export const editorPrincipal = g.principal(
 	"editor",
 	Account,
 	[],
@@ -1071,38 +1060,38 @@ export const editorPrincipal = gSchema.principal(
 	[],
 	[],
 	[
-		gSchema.policy(Account.relations.Alerts, gSchema.allTuples),
-		gSchema.policy(Account.relations.Alias, gSchema.allTuples),
-		gSchema.policy(Account.relations.Candidate, gSchema.allTuples),
-		gSchema.policy(Account.relations.CarriedIn, gSchema.allTuples),
-		gSchema.policy(Account.relations.Decision, gSchema.allTuples),
-		gSchema.policy(Account.relations.Depositary, gSchema.allTuples),
-		gSchema.policy(Account.relations.Dividends, gSchema.allTuples),
-		gSchema.policy(Account.relations.Edition, gSchema.allTuples),
-		gSchema.policy(Account.relations.HandIntensity, gSchema.allTuples),
-		gSchema.policy(Account.relations.HandShares, gSchema.allTuples),
-		gSchema.policy(Account.relations.Identity, gSchema.allTuples),
-		gSchema.policy(Account.relations.IndexRule, gSchema.allTuples),
-		gSchema.policy(Account.relations.IpoRequest, gSchema.allTuples),
-		gSchema.policy(Account.relations.LastYearTax, gSchema.allTuples),
-		gSchema.policy(Account.relations.Law, gSchema.allTuples),
-		gSchema.policy(Account.relations.Listing, gSchema.allTuples),
-		gSchema.policy(Account.relations.Operations, gSchema.allTuples),
-		gSchema.policy(Account.relations.RdConcept, gSchema.allTuples),
-		gSchema.policy(Account.relations.RdOverride, gSchema.allTuples),
-		gSchema.policy(Account.relations.RealizedOutside, gSchema.allTuples),
-		gSchema.policy(Account.relations.Recipient, gSchema.allTuples),
-		gSchema.policy(Account.relations.Roth, gSchema.allTuples),
-		gSchema.policy(Account.relations.Sender, gSchema.allTuples),
-		gSchema.policy(Account.relations.Trading, gSchema.allTuples),
-		gSchema.policy(Account.relations.Withheld, gSchema.allTuples)
+		g.policy(Account.relations.Alerts, g.allTuples),
+		g.policy(Account.relations.Alias, g.allTuples),
+		g.policy(Account.relations.Candidate, g.allTuples),
+		g.policy(Account.relations.CarriedIn, g.allTuples),
+		g.policy(Account.relations.Decision, g.allTuples),
+		g.policy(Account.relations.Depositary, g.allTuples),
+		g.policy(Account.relations.Dividends, g.allTuples),
+		g.policy(Account.relations.Edition, g.allTuples),
+		g.policy(Account.relations.HandIntensity, g.allTuples),
+		g.policy(Account.relations.HandShares, g.allTuples),
+		g.policy(Account.relations.Identity, g.allTuples),
+		g.policy(Account.relations.IndexRule, g.allTuples),
+		g.policy(Account.relations.IpoRequest, g.allTuples),
+		g.policy(Account.relations.LastYearTax, g.allTuples),
+		g.policy(Account.relations.Law, g.allTuples),
+		g.policy(Account.relations.Listing, g.allTuples),
+		g.policy(Account.relations.Operations, g.allTuples),
+		g.policy(Account.relations.RdConcept, g.allTuples),
+		g.policy(Account.relations.RdOverride, g.allTuples),
+		g.policy(Account.relations.RealizedOutside, g.allTuples),
+		g.policy(Account.relations.Recipient, g.allTuples),
+		g.policy(Account.relations.Roth, g.allTuples),
+		g.policy(Account.relations.Sender, g.allTuples),
+		g.policy(Account.relations.Trading, g.allTuples),
+		g.policy(Account.relations.Withheld, g.allTuples)
 	],
 	[],
 	[]
 )
-export const Owner = gSchema.loginRole("owner", Desk, [editorPrincipal], 4, 30_000)
+export const Owner = g.loginRole("owner", Desk, [editorPrincipal], 4, 30_000)
 
-export const refresherPrincipal = gSchema.principal(
+export const refresherPrincipal = g.principal(
 	"refresher",
 	Sec,
 	[],
@@ -1111,38 +1100,38 @@ export const refresherPrincipal = gSchema.principal(
 	[],
 	[],
 	[
-		gSchema.policy(Sec.relations.Alerts, gSchema.allTuples),
-		gSchema.policy(Sec.relations.Alias, gSchema.allTuples),
-		gSchema.policy(Sec.relations.AnnualIntensity, gSchema.allTuples),
-		gSchema.policy(Sec.relations.Candidate, gSchema.allTuples),
-		gSchema.policy(Sec.relations.CoverCount, gSchema.allTuples),
-		gSchema.policy(Sec.relations.Decision, gSchema.allTuples),
-		gSchema.policy(Sec.relations.Depositary, gSchema.allTuples),
-		gSchema.policy(Sec.relations.Edition, gSchema.allTuples),
-		gSchema.policy(Sec.relations.Fetched, gSchema.allTuples),
-		gSchema.policy(Sec.relations.HandIntensity, gSchema.allTuples),
-		gSchema.policy(Sec.relations.HandShares, gSchema.allTuples),
-		gSchema.policy(Sec.relations.Identity, gSchema.allTuples),
-		gSchema.policy(Sec.relations.IndexRule, gSchema.allTuples),
-		gSchema.policy(Sec.relations.Law, gSchema.allTuples),
-		gSchema.policy(Sec.relations.Listing, gSchema.allTuples),
-		gSchema.policy(Sec.relations.Operations, gSchema.allTuples),
-		gSchema.policy(Sec.relations.RdConcept, gSchema.allTuples),
-		gSchema.policy(Sec.relations.RdOverride, gSchema.allTuples),
-		gSchema.policy(Sec.relations.Recipient, gSchema.allTuples),
-		gSchema.policy(Sec.relations.Refresh, gSchema.allTuples),
-		gSchema.policy(Sec.relations.Sender, gSchema.allTuples),
-		gSchema.policy(Sec.relations.Spanned, gSchema.allTuples),
-		gSchema.policy(Sec.relations.Stated, gSchema.allTuples),
-		gSchema.policy(Sec.relations.Trading, gSchema.allTuples),
-		gSchema.policy(Sec.relations.WeightedCount, gSchema.allTuples)
+		g.policy(Sec.relations.Alerts, g.allTuples),
+		g.policy(Sec.relations.Alias, g.allTuples),
+		g.policy(Sec.relations.AnnualIntensity, g.allTuples),
+		g.policy(Sec.relations.Candidate, g.allTuples),
+		g.policy(Sec.relations.CoverCount, g.allTuples),
+		g.policy(Sec.relations.Decision, g.allTuples),
+		g.policy(Sec.relations.Depositary, g.allTuples),
+		g.policy(Sec.relations.Edition, g.allTuples),
+		g.policy(Sec.relations.Fetched, g.allTuples),
+		g.policy(Sec.relations.HandIntensity, g.allTuples),
+		g.policy(Sec.relations.HandShares, g.allTuples),
+		g.policy(Sec.relations.Identity, g.allTuples),
+		g.policy(Sec.relations.IndexRule, g.allTuples),
+		g.policy(Sec.relations.Law, g.allTuples),
+		g.policy(Sec.relations.Listing, g.allTuples),
+		g.policy(Sec.relations.Operations, g.allTuples),
+		g.policy(Sec.relations.RdConcept, g.allTuples),
+		g.policy(Sec.relations.RdOverride, g.allTuples),
+		g.policy(Sec.relations.Recipient, g.allTuples),
+		g.policy(Sec.relations.Refresh, g.allTuples),
+		g.policy(Sec.relations.Sender, g.allTuples),
+		g.policy(Sec.relations.Spanned, g.allTuples),
+		g.policy(Sec.relations.Stated, g.allTuples),
+		g.policy(Sec.relations.Trading, g.allTuples),
+		g.policy(Sec.relations.WeightedCount, g.allTuples)
 	],
 	[],
 	[]
 )
-export const Refreshing = gSchema.loginRole("refresh", Desk, [refresherPrincipal], 2, 60_000)
+export const Refreshing = g.loginRole("refresh", Desk, [refresherPrincipal], 2, 60_000)
 
-export const keeperPrincipal = gSchema.principal(
+export const keeperPrincipal = g.principal(
 	"keeper",
 	Desk,
 	[],
@@ -1165,65 +1154,65 @@ export const keeperPrincipal = gSchema.principal(
 	[],
 	[],
 	[
-		gSchema.policy(Desk.relations.Adopted, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Alerts, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Alias, gSchema.allTuples),
-		gSchema.policy(Desk.relations.AnnualIntensity, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Awaiting, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Bought, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Candidate, gSchema.allTuples),
-		gSchema.policy(Desk.relations.CarriedIn, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Claim, gSchema.allTuples),
-		gSchema.policy(Desk.relations.ClientSecret, gSchema.allTuples),
-		gSchema.policy(Desk.relations.CoverCount, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Decided, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Decision, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Depositary, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Dividends, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Edition, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Event, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Finished, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Grant, gSchema.allTuples),
-		gSchema.policy(Desk.relations.GrantedScope, gSchema.allTuples),
-		gSchema.policy(Desk.relations.HandIntensity, gSchema.allTuples),
-		gSchema.policy(Desk.relations.HandShares, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Held, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Identity, gSchema.allTuples),
-		gSchema.policy(Desk.relations.IndexRule, gSchema.allTuples),
-		gSchema.policy(Desk.relations.IpoRequest, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Issuer, gSchema.allTuples),
-		gSchema.policy(Desk.relations.LastYearTax, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Law, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Listing, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Lot, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Mailed, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Names, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Operations, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Paired, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Part, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Placed, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Purchase, gSchema.allTuples),
-		gSchema.policy(Desk.relations.RdConcept, gSchema.allTuples),
-		gSchema.policy(Desk.relations.RdOverride, gSchema.allTuples),
-		gSchema.policy(Desk.relations.RealizedOutside, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Recipient, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Refresh, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Refused, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Relief, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Roth, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Run, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Sale, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Sender, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Sold, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Split, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Stood, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Target, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Tick, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Trading, gSchema.allTuples),
-		gSchema.policy(Desk.relations.WeightedCount, gSchema.allTuples),
-		gSchema.policy(Desk.relations.Withheld, gSchema.allTuples)
+		g.policy(Desk.relations.Adopted, g.allTuples),
+		g.policy(Desk.relations.Alerts, g.allTuples),
+		g.policy(Desk.relations.Alias, g.allTuples),
+		g.policy(Desk.relations.AnnualIntensity, g.allTuples),
+		g.policy(Desk.relations.Awaiting, g.allTuples),
+		g.policy(Desk.relations.Bought, g.allTuples),
+		g.policy(Desk.relations.Candidate, g.allTuples),
+		g.policy(Desk.relations.CarriedIn, g.allTuples),
+		g.policy(Desk.relations.Claim, g.allTuples),
+		g.policy(Desk.relations.ClientSecret, g.allTuples),
+		g.policy(Desk.relations.CoverCount, g.allTuples),
+		g.policy(Desk.relations.Decided, g.allTuples),
+		g.policy(Desk.relations.Decision, g.allTuples),
+		g.policy(Desk.relations.Depositary, g.allTuples),
+		g.policy(Desk.relations.Dividends, g.allTuples),
+		g.policy(Desk.relations.Edition, g.allTuples),
+		g.policy(Desk.relations.Event, g.allTuples),
+		g.policy(Desk.relations.Finished, g.allTuples),
+		g.policy(Desk.relations.Grant, g.allTuples),
+		g.policy(Desk.relations.GrantedScope, g.allTuples),
+		g.policy(Desk.relations.HandIntensity, g.allTuples),
+		g.policy(Desk.relations.HandShares, g.allTuples),
+		g.policy(Desk.relations.Held, g.allTuples),
+		g.policy(Desk.relations.Identity, g.allTuples),
+		g.policy(Desk.relations.IndexRule, g.allTuples),
+		g.policy(Desk.relations.IpoRequest, g.allTuples),
+		g.policy(Desk.relations.Issuer, g.allTuples),
+		g.policy(Desk.relations.LastYearTax, g.allTuples),
+		g.policy(Desk.relations.Law, g.allTuples),
+		g.policy(Desk.relations.Listing, g.allTuples),
+		g.policy(Desk.relations.Lot, g.allTuples),
+		g.policy(Desk.relations.Mailed, g.allTuples),
+		g.policy(Desk.relations.Names, g.allTuples),
+		g.policy(Desk.relations.Operations, g.allTuples),
+		g.policy(Desk.relations.Paired, g.allTuples),
+		g.policy(Desk.relations.Part, g.allTuples),
+		g.policy(Desk.relations.Placed, g.allTuples),
+		g.policy(Desk.relations.Purchase, g.allTuples),
+		g.policy(Desk.relations.RdConcept, g.allTuples),
+		g.policy(Desk.relations.RdOverride, g.allTuples),
+		g.policy(Desk.relations.RealizedOutside, g.allTuples),
+		g.policy(Desk.relations.Recipient, g.allTuples),
+		g.policy(Desk.relations.Refresh, g.allTuples),
+		g.policy(Desk.relations.Refused, g.allTuples),
+		g.policy(Desk.relations.Relief, g.allTuples),
+		g.policy(Desk.relations.Roth, g.allTuples),
+		g.policy(Desk.relations.Run, g.allTuples),
+		g.policy(Desk.relations.Sale, g.allTuples),
+		g.policy(Desk.relations.Sender, g.allTuples),
+		g.policy(Desk.relations.Sold, g.allTuples),
+		g.policy(Desk.relations.Split, g.allTuples),
+		g.policy(Desk.relations.Stood, g.allTuples),
+		g.policy(Desk.relations.Target, g.allTuples),
+		g.policy(Desk.relations.Tick, g.allTuples),
+		g.policy(Desk.relations.Trading, g.allTuples),
+		g.policy(Desk.relations.WeightedCount, g.allTuples),
+		g.policy(Desk.relations.Withheld, g.allTuples)
 	],
 	[],
 	[]
 )
-export const Bot = gSchema.loginRole("bot", Desk, [keeperPrincipal], 6, 30_000)
+export const Bot = g.loginRole("bot", Desk, [keeperPrincipal], 6, 30_000)
