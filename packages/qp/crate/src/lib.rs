@@ -11,11 +11,13 @@
 //! answer out of linear memory. One instance serves one solve and is then dropped, so nothing is ever freed and a trap
 //! leaves nothing behind.
 
-use clarabel::algebra::CscMatrix;
+use clarabel::algebra::{CscMatrix, SparseFormatError};
 use clarabel::solver::{
-    DefaultSettings, DefaultSolver, IPSolver, NonnegativeConeT, SolverStatus, SupportedConeT, ZeroConeT,
+    DefaultSettings, DefaultSolver, IPSolver, NonnegativeConeT, SolverError, SolverStatus,
+    SupportedConeT, ZeroConeT,
 };
 use std::alloc::{Layout, alloc_zeroed};
+use thiserror::Error;
 
 /// The alignment of every block `qp_alloc` hands out: an `f64`'s, which also serves `u32`.
 const ALIGN: usize = 8;
@@ -75,12 +77,37 @@ fn slice<'a, T>(data: *const T, len: u32) -> &'a [T] {
     unsafe { std::slice::from_raw_parts(data, len as usize) }
 }
 
-fn matrix(csc: &Csc) -> Result<CscMatrix<f64>, String> {
+#[derive(Debug, Error)]
+enum MatrixError {
+    #[error("{indices} row indices beside {values} values")]
+    LengthMismatch { indices: usize, values: usize },
+    #[error("{0:?}")]
+    Format(#[from] SparseFormatError),
+}
+
+#[derive(Debug, Error)]
+enum SolveError {
+    #[error(transparent)]
+    InvalidP(MatrixError),
+    #[error(transparent)]
+    InvalidA(MatrixError),
+    #[error("no cone {0:?}")]
+    UnsupportedCone([u32; 2]),
+    #[error("no cone {0:?}")]
+    MalformedCone(Box<[u32]>),
+    #[error("{0:?}")]
+    SolverSetup(#[from] SolverError),
+}
+
+fn matrix(csc: &Csc) -> Result<CscMatrix<f64>, MatrixError> {
     let widen = |values: &[u32]| values.iter().map(|value| *value as usize).collect::<Vec<_>>();
     let indices = slice(csc.indices, csc.indices_len);
     let values = slice(csc.values, csc.values_len);
     if indices.len() != values.len() {
-        return Err(format!("{} row indices beside {} values", indices.len(), values.len()));
+        return Err(MatrixError::LengthMismatch {
+            indices: indices.len(),
+            values: values.len(),
+        });
     }
     let matrix = CscMatrix::new(
         csc.rows as usize,
@@ -89,15 +116,16 @@ fn matrix(csc: &Csc) -> Result<CscMatrix<f64>, String> {
         widen(indices),
         values.to_vec(),
     );
-    matrix.check_format().map_err(|error| format!("{error:?}"))?;
+    matrix.check_format()?;
     Ok(matrix)
 }
 
-fn cone(pair: &[u32]) -> Result<SupportedConeT<f64>, String> {
+fn cone(pair: &[u32]) -> Result<SupportedConeT<f64>, SolveError> {
     match pair {
         [0, dimension] => Ok(ZeroConeT(*dimension as usize)),
         [1, dimension] => Ok(NonnegativeConeT(*dimension as usize)),
-        other => Err(format!("no cone {other:?}")),
+        [kind, dimension] => Err(SolveError::UnsupportedCone([*kind, *dimension])),
+        other => Err(SolveError::MalformedCone(other.into())),
     }
 }
 
@@ -118,9 +146,9 @@ fn status(status: SolverStatus) -> &'static str {
     }
 }
 
-fn solved(problem: &Problem) -> Result<Answer, String> {
-    let p = matrix(&problem.p)?;
-    let a = matrix(&problem.a)?;
+fn solved(problem: &Problem) -> Result<Answer, SolveError> {
+    let p = matrix(&problem.p).map_err(SolveError::InvalidP)?;
+    let a = matrix(&problem.a).map_err(SolveError::InvalidA)?;
     let cones = slice(problem.cones, problem.cones_len)
         .chunks(2)
         .map(cone)
@@ -133,8 +161,7 @@ fn solved(problem: &Problem) -> Result<Answer, String> {
         slice(problem.b, problem.b_len),
         &cones,
         settings,
-    )
-    .map_err(|error| format!("{error:?}"))?;
+    )?;
     solver.solve();
     let text = status(solver.solution.status);
     let x = solver.solution.x.clone().leak();
@@ -159,7 +186,7 @@ fn solved(problem: &Problem) -> Result<Answer, String> {
 #[unsafe(no_mangle)]
 pub extern "C" fn qp_solve(problem: *const Problem) -> *const Answer {
     let answer = solved(unsafe { &*problem }).unwrap_or_else(|reason| {
-        let text = reason.leak();
+        let text = reason.to_string().leak();
         Answer {
             refused: 1,
             text: text.as_ptr(),
@@ -175,3 +202,6 @@ pub extern "C" fn qp_solve(problem: *const Problem) -> *const Answer {
     });
     Box::leak(Box::new(answer))
 }
+
+#[cfg(test)]
+mod tests;

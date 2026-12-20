@@ -251,6 +251,7 @@ name = "rdx25-qp"
 version = "0.0.0"
 dependencies = [
  "clarabel",
+ "thiserror",
 ]
 
 [[package]]
